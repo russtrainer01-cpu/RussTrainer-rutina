@@ -1498,6 +1498,24 @@
   @media (prefers-reduced-motion:reduce){ body.home-v2 .hero-today-card::after{ animation:none; display:none; } }
   body.home-v2 .stat-card{ padding:11px 8px; border:1px solid #f1e8e8; box-shadow:none; background:rgba(255,255,255,.75); }
   body.home-v2 .stat-num{ font-size:22px; }
+
+  /* fondo blanco y tipografía del inicio alumna */
+  body.home-v2{ background:#fff; }
+  body.home-v2 .home-bg{ display:none; }
+  body.home-v2 .wk-title{ font-family:'Playfair Display',Georgia,serif; font-size:24px; font-weight:700; color:#3b2a24; }
+  body.home-v2 .wk-chip{ background:#e4f1e6; color:#4f8a5f; font-size:11px; font-weight:800; }
+  body.home-v2 .wk-count{ color:#8a7378; font-weight:800; font-size:13px; }
+  body.home-v2 .wk-seg{ background:#f1e8e8; height:5px; border-radius:5px; }
+  body.home-v2 .wk-seg.done{ background:#a9cfb2; }
+  body.home-v2 .wk-seg.today{ background:#d4848f; }
+  body.home-v2 .wk-dot.done{ background:#e4f1e6; }
+  body.home-v2 .wk-dot.done svg{ stroke:#4f8a5f; }
+  body.home-v2 .wk-line.done{ background:#a9cfb2; } body.home-v2 .wk-line{ background:#efe4e6; }
+  body.home-v2 .wk-dot.today{ background:linear-gradient(150deg,#8a5548,#5a3a2e); }
+  body.home-v2 .wk-dot.pending{ border-color:#e0cfd2; color:#8a7378; }
+  body.home-v2 .wk-card{ background:#fff; border:1px solid #f1e8e8; box-shadow:none; border-radius:16px; }
+  body.home-v2 .wk-card.today{ background:#fdeef0; border-color:#efc6ce; box-shadow:none; }
+  body.home-v2 .wk-name{ font-family:'Nunito',sans-serif; font-size:14.5px; font-weight:800; color:#3b2a24; }
 </style>
 </head>
 <body>
@@ -5601,17 +5619,6 @@ function renderMain(){
       ` : ''}
 
       <div id="reto-box"></div>
-
-      <div class="stat-grid">
-        <div class="stat-card">
-          <div class="stat-num">${weekCount}/${target}</div>
-          <div class="stat-label">DÍAS ESTA SEMANA</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-num" style="color:#3f6b3f;">${streak > 0 ? '🔥 ' + streak : streak}</div>
-          <div class="stat-label">${streak === 1 ? 'DÍA SEGUIDO' : 'DÍAS SEGUIDOS'}</div>
-        </div>
-      </div>
 
       ${newHome ? `<div id="week-timeline"></div>` : ''}
       ${myRoutine && !newHome ? `
