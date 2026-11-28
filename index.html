@@ -6255,9 +6255,9 @@ function renderMain(){
         if(!open) body.style.display = 'none';
         group.forEach(g=> body.appendChild(g));
         h.classList.add('sec-toggle');
-        const pend = /movilidad/i.test(name) && !open && dn < tot;
+        const pend = !open && dn < tot;
         if(pend) h.classList.add('sec-pulse');
-        h.innerHTML = `<span>${escapeHtml(name)}${pend ? '<small class="sec-hint">Empieza aquí</small>' : ''}</span><span class="sec-meta">${dn}/${tot} <i class="sec-chev">${open ? '▴' : '▾'}</i></span>`;
+        h.innerHTML = `<span>${escapeHtml(name)}${pend ? '<small class="sec-hint">' + (/movilidad/i.test(name) ? 'Empieza aquí' : 'Termina aquí') + '</small>' : ''}</span><span class="sec-meta">${dn}/${tot} <i class="sec-chev">${open ? '▴' : '▾'}</i></span>`;
         h.onclick = ()=>{ state.uiSecOpen[key] = !open; render(); };
         h.after(body);
       });
