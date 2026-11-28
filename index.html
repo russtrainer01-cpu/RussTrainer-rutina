@@ -1548,6 +1548,10 @@
   body.routine-v2 .sec-meta{ font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; color:#8a5548; display:flex; gap:8px; align-items:center; }
   body.routine-v2 .sec-chev{ font-style:normal; font-size:14px; }
   body.routine-v2 .tip{ background:#fdf3f4; border-left:3px solid #d4848f; color:#5a3a2e; border-radius:12px; }
+  body.routine-v2 .sec-hint{ display:block; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; color:#a8505f; margin-top:2px; }
+  body.routine-v2 .sec-pulse{ border-color:#d4848f; animation:secPulse 1.6s ease-in-out infinite; }
+  @keyframes secPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(212,132,143,.55); background:#fff; } 50%{ box-shadow:0 0 0 9px rgba(212,132,143,0); background:#fdeef0; } }
+  @media (prefers-reduced-motion:reduce){ body.routine-v2 .sec-pulse{ animation:none; background:#fdeef0; } }
 </style>
 </head>
 <body>
@@ -6251,7 +6255,9 @@ function renderMain(){
         if(!open) body.style.display = 'none';
         group.forEach(g=> body.appendChild(g));
         h.classList.add('sec-toggle');
-        h.innerHTML = `<span>${escapeHtml(name)}</span><span class="sec-meta">${dn}/${tot} <i class="sec-chev">${open ? '▴' : '▾'}</i></span>`;
+        const pend = /movilidad/i.test(name) && !open && dn < tot;
+        if(pend) h.classList.add('sec-pulse');
+        h.innerHTML = `<span>${escapeHtml(name)}${pend ? '<small class="sec-hint">Empieza aquí</small>' : ''}</span><span class="sec-meta">${dn}/${tot} <i class="sec-chev">${open ? '▴' : '▾'}</i></span>`;
         h.onclick = ()=>{ state.uiSecOpen[key] = !open; render(); };
         h.after(body);
       });
