@@ -915,6 +915,10 @@
   .rs-stat{ display:flex; align-items:center; gap:14px; margin-top:14px; background:#fdeef0; border:1px solid #efc6ce; border-radius:16px; padding:12px 14px; }
   .rs-n{ font-family:'Playfair Display',serif; font-size:44px; font-weight:600; color:#a8505f; line-height:1; }
   .rs-st{ font-size:14px; line-height:1.3; color:#5a3a2e; }
+  .rs-gan{ display:flex; gap:12px; align-items:center; background:#fdeef0; border:1px solid #efc6ce; border-radius:16px; padding:12px 14px; margin-bottom:10px; }
+  .rs-gic{ width:44px; height:44px; border-radius:50%; background:#fff; border:1.5px solid #e8c7ce; display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .rs-gt{ font-family:'Playfair Display',serif; font-size:19px; font-weight:600; color:#4a3228; line-height:1.15; }
+  .rs-gd{ font-size:13px; color:#5a3a2e; line-height:1.35; margin-top:2px; }
   .rs-lab{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#a8505f; font-weight:700; margin:16px 0 8px; }
   .rs-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px solid #f3e1e4; font-size:14px; }
   .rs-row:last-child{ border-bottom:0; }
@@ -4230,9 +4234,11 @@ function respExHtml(name){
 function resumenInnerHtml(rs){
   const subio = (rs.subio || []).map(r=> `<div class="rs-row"><span class="rs-e">${escapeHtml(r.e)}</span><span class="rs-chg"><span class="rs-old">${escapeHtml(r.de)}</span>→<span class="rs-new">▲ ${escapeHtml(r.a)}</span></span></div>`).join('');
   const igual = (rs.mantuvo || []).map(r=> `<div class="rs-row"><span class="rs-e">${escapeHtml(r.e)}</span><span class="rs-chg"><span class="rs-eq">= ${escapeHtml(r.v)}</span></span></div>`).join('');
+  const gan = (rs.ganaste || []).map(g=> `<div class="rs-gan"><div class="rs-gic">${escapeHtml(g.ic || '')}</div><div><div class="rs-gt">${escapeHtml(g.t)}</div><div class="rs-gd">${escapeHtml(g.d || '')}</div></div></div>`).join('');
   const mej = rs.mejorar ? `<div class="rs-lab rs-lab-y">⭐ Para mejorar</div><div class="rs-mej"><div class="rs-mt">${escapeHtml(rs.mejorar.titulo || '')}</div>${(rs.mejorar.dias || []).length ? `<div class="rs-dias">${rs.mejorar.dias.map(d=>`<div class="rs-dia">${escapeHtml(d)}</div>`).join('')}</div>` : ''}<div class="rs-tx">${escapeHtml(rs.mejorar.txt || '')}</div></div>` : '';
   return `<div class="rs-h">💛 ${escapeHtml(rs.titulo || '')}</div>${rs.sub ? `<div class="rs-sub">${escapeHtml(rs.sub)}</div>` : ''}`
     + (rs.stat ? `<div class="rs-stat"><div class="rs-n">${escapeHtml(rs.stat.n)}</div><div class="rs-st">${escapeHtml(rs.stat.txt)}</div></div>` : '')
+    + (gan ? `<div class="rs-lab">Lo que ganaste</div>${gan}` : '')
     + (subio ? `<div class="rs-lab">Lo que subiste</div>${subio}` : '')
     + (igual ? `<div class="rs-lab">Lo que mantuviste</div>${igual}` : '')
     + mej
