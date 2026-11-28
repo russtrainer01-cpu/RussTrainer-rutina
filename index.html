@@ -1556,6 +1556,20 @@
   body.routine-v2 .alerta-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
   body.routine-v2 .alerta-row i{ font-style:normal; }
   body.routine-v2 .alerta-txt{ margin-top:8px; font-weight:600; font-size:13px; line-height:1.5; color:#5a3a2e; }
+  /* circuitos y superseries con el mismo estilo */
+  body.routine-v2 .circuit-banner{ background:#fff; border:1.5px solid #e8c7ce; border-left:4px solid #a8505f; border-radius:16px; padding:12px 14px; }
+  body.routine-v2 .circuit-banner > div:first-child{ font-family:'Playfair Display',serif; font-size:18px !important; color:#4a3228; }
+  body.routine-v2 .circuit-banner .sub{ font-size:14px; color:#5a3a2e; }
+  body.routine-v2 .circuit-round-row{ background:linear-gradient(135deg,#8a5548,#5a3a2e); border-radius:999px; box-shadow:0 8px 20px rgba(90,58,46,.25); }
+  body.routine-v2 .circuit-round-plus{ color:#5a3a2e; }
+  body.routine-v2 .circuit-item{ background:#fff; border:1.5px solid #f1e8e8; border-radius:16px; }
+  body.routine-v2 .circuit-item.circuit-active{ background:#fff; border:1.5px solid #e8c7ce; box-shadow:0 8px 24px rgba(120,60,70,.07); }
+  body.routine-v2 .circuit-item.circuit-active > div:first-child{ font-family:'Playfair Display',serif; font-size:19px !important; color:#4a3228 !important; }
+  body.routine-v2 .circuit-item.circuit-active > .sub{ color:#8a5548 !important; font-weight:700; }
+  body.routine-v2 .circuit-item::before{ background:#e8c7ce; }
+  body.routine-v2 .circuit-item.circuit-active::before{ background:#a8505f; box-shadow:0 0 0 3px #fff; }
+  body.routine-v2 .circuit-list::before{ background:#f1e8e8; }
+  body.routine-v2 .circuit-finish-btn{ color:#a8505f; }
 </style>
 </head>
 <body>
