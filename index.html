@@ -1552,6 +1552,14 @@
   body.routine-v2 .sec-pulse{ border-color:#d4848f; animation:secPulse 1.6s ease-in-out infinite; }
   @keyframes secPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(212,132,143,.55); background:#fff; } 50%{ box-shadow:0 0 0 9px rgba(212,132,143,0); background:#fdeef0; } }
   @media (prefers-reduced-motion:reduce){ body.routine-v2 .sec-pulse{ animation:none; background:#fdeef0; } }
+  .pod-card{ margin-top:14px; background:#fdeef0; border:1px solid #efc6ce; border-radius:16px; padding:14px; }
+  .pod-lab{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#a8505f; font-weight:700; }
+  .pod-row{ display:flex; gap:12px; align-items:center; margin-top:10px; }
+  .pod-cov{ width:52px; height:52px; border-radius:12px; background:linear-gradient(135deg,#d4848f,#8a5548); display:flex; align-items:center; justify-content:center; color:#fff; font-size:22px; flex:none; }
+  .pod-tit{ font-family:'Playfair Display',serif; font-size:16px; font-weight:600; color:#4a3228; line-height:1.2; }
+  .pod-sub{ font-size:12.5px; margin-top:3px; color:#5a3a2e; }
+  .pod-btn{ display:block; margin-top:12px; text-align:center; background:#8a5548; color:#fff !important; border-radius:999px; padding:11px; font-weight:700; font-size:14px; text-decoration:none; }
+  .pod-note{ font-size:11.5px; text-align:center; margin-top:7px; color:#8a5548; }
   body.routine-v2 .alerta-chip{ margin:16px 0 8px; background:#fdf3f4; border:1px solid #efc6ce; border-radius:14px; padding:10px 14px; color:#8a5548; font-size:13px; font-weight:800; cursor:pointer; }
   body.routine-v2 .alerta-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
   body.routine-v2 .alerta-row i{ font-style:normal; }
@@ -6161,12 +6169,21 @@ function renderMain(){
         const isDone = !!(doneToday[idx] && doneToday[idx].done);
         const card = document.createElement('div');
         card.className = 'card';
+        const pod = item.podcast;
+        const podHtml = (pod && /^https:\/\/open\.spotify\.com\//.test(pod.url || '')) ? `
+          <div class="pod-card">
+            <div class="pod-lab">🎧 Para escuchar mientras caminas</div>
+            <div class="pod-row"><div class="pod-cov">♪</div><div><div class="pod-tit">${escapeHtml(pod.titulo || '')}</div><div class="pod-sub">${escapeHtml(pod.programa || '')}${pod.duracion ? ' · ' + escapeHtml(pod.duracion) : ''}</div></div></div>
+            <a class="pod-btn" href="${escapeHtml(pod.url)}" target="_blank" rel="noopener">▶ Escuchar en Spotify</a>
+            <div class="pod-note">${escapeHtml(pod.nota || 'Se abre en Spotify, o en el navegador si no la tienes')}</div>
+          </div>` : '';
         card.innerHTML = `
           <div class="ex-title">${escapeHtml(item.ejercicio)}</div>
           <div class="sub" style="margin:0 0 10px;">${escapeHtml(item.reps)}</div>
           ${videoLink}
           ${russHtml}
           ${tipHtml}
+          ${podHtml}
           <button class="btn-primary check-btn" data-idx="${idx}" style="${isDone ? 'background:#5b8f6f;color:#0d1a12;' : ''} margin-top:8px;">${isDone ? 'Hecho ✓' : 'Marcar como hecho'}</button>
         `;
         wrap.appendChild(card);
