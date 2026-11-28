@@ -1516,6 +1516,9 @@
   body.home-v2 .wk-card{ background:#fff; border:1px solid #f1e8e8; box-shadow:none; border-radius:16px; }
   body.home-v2 .wk-card.today{ background:#fdeef0; border-color:#efc6ce; box-shadow:none; }
   body.home-v2 .wk-name{ font-family:'Nunito',sans-serif; font-size:14.5px; font-weight:800; color:#3b2a24; }
+  body.home-v2 .hv-hola{ font-family:'Playfair Display',Georgia,serif; font-size:30px; font-weight:700; letter-spacing:0; color:#3b2a24; margin:12px 0 0; }
+  body.home-v2 .hv-hola i{ color:#a8505f; font-weight:600; text-transform:capitalize; }
+  body.home-v2 .month-badge{ background:linear-gradient(135deg,#8a5548,#5a3a2e) !important; color:#fff; font-weight:800; }
 </style>
 </head>
 <body>
@@ -5594,7 +5597,7 @@ function renderMain(){
       <div class="topbar" style="align-items:flex-start;position:relative;z-index:1;">
         <div>
           <div class="hv-logo"><span class="hv-mono">R</span><span class="hv-word">Russ<i>Trainer</i></span></div>
-          <div class="hv-hola">Hola, ${escapeHtml(state.clienta)}</div>
+          <div class="hv-hola">Hola, <i>${escapeHtml(state.clienta)}</i></div>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
           ${monthNum ? `<span class="month-badge" style="background:${monthColor(monthNum)};">Mes ${monthNum}</span>` : ''}
