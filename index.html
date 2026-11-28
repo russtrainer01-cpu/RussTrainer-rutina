@@ -1552,6 +1552,10 @@
   body.routine-v2 .sec-pulse{ border-color:#d4848f; animation:secPulse 1.6s ease-in-out infinite; }
   @keyframes secPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(212,132,143,.55); background:#fff; } 50%{ box-shadow:0 0 0 9px rgba(212,132,143,0); background:#fdeef0; } }
   @media (prefers-reduced-motion:reduce){ body.routine-v2 .sec-pulse{ animation:none; background:#fdeef0; } }
+  body.routine-v2 .alerta-chip{ margin:16px 0 8px; background:#fdf3f4; border:1px solid #efc6ce; border-radius:14px; padding:10px 14px; color:#8a5548; font-size:13px; font-weight:800; cursor:pointer; }
+  body.routine-v2 .alerta-row{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  body.routine-v2 .alerta-row i{ font-style:normal; }
+  body.routine-v2 .alerta-txt{ margin-top:8px; font-weight:600; font-size:13px; line-height:1.5; color:#5a3a2e; }
 </style>
 </head>
 <body>
@@ -4623,14 +4627,18 @@ function isDayEverComplete(data, day, items){
 const GUIDE_STEPS = [
   { screen:'home',    sel:'#g-hero',   title:'Aquí ves tu rutina del día', text:'La tarjeta "Hoy toca" te dice qué entrenas hoy. Toca Empezar y te lleva directo a tus ejercicios.' },
   { screen:'home',    sel:'#g-week',   title:'Tus días de la semana', text:'Aquí están todos los días de tu semana. El rosado es el que toca hoy y los verdes ya los terminaste.' },
+  { screen:'routine', sel:'#g-msg',    title:'Mensajes importantes', text:'A veces te dejo un mensaje al empezar el día. Léelo y toca Entendido. Cuando lo marcas desaparece y no vuelve a salir.' },
+  { screen:'routine', sel:'#g-mov',    title:'Movilidad al empezar', text:'Esta tarjeta titila para que no se te olvide. Tócala y se abren los ejercicios de movilidad. Hazlos antes de la fuerza para calentar el cuerpo.' },
   { screen:'routine', sel:'#g-ex',     title:'Aquí está el ejercicio', text:'Ves el nombre, cuántas series y repeticiones te tocan, y el peso sugerido.' },
   { screen:'routine', sel:'#g-video',  title:'Aquí ves el video', text:'Toca Ver técnica y mira cómo se hace el ejercicio antes de empezar.' },
+  { screen:'routine', sel:'#g-consejo', title:'Consejo técnico', text:'Toca Ver consejo técnico para leer cómo hacer bien el ejercicio. Cuando lo leas, toca Ocultar consejo y la tarjeta vuelve a quedar chiquita.' },
   { screen:'routine', sel:'#g-rest',   title:'Aquí está el tiempo de descanso', text:'Toca Iniciar descanso al terminar una serie. Cuenta el tiempo y suena cuando puedes seguir.' },
   { screen:'routine', sel:'#g-sets',   title:'Anota cada serie', text:'Con el + sumas una serie hecha y con el − la restas. Ves cuántas llevas de las que te tocan.' },
   { screen:'routine', sel:'#g-done',   title:'Lo cumplí', text:'Si hiciste todas las series del objetivo, toca Lo cumplí y se completan solas, sin tocar el + varias veces.' },
   { screen:'routine', sel:'#g-feel',   title:'Cuéntame cómo te sentiste', text:'Elige fácil, justo, difícil o al límite. Así sé cómo ajustar tu plan.' },
   { screen:'routine', sel:'#g-weight', title:'Peso y comentario', text:'Escribe el peso que usaste y, si quieres, un comentario para mí. Por ejemplo si cambiaste de peso o algo te molestó.' },
   { screen:'routine', sel:'#g-reg',    title:'Registrar', text:'Cuando termines el ejercicio toca Registrar y queda guardado en tu progreso.' },
+  { screen:'routine', sel:'#g-est', title:'Estiramientos al terminar', text:'Esta tarjeta también titila. Cuando termines la fuerza ábrela y haz tus estiramientos para cerrar el día.' },
   { screen:'routine', sel:'#g-progress', title:'Tu avance del día', text:'Esta barra de arriba muestra cuánto llevas de tu rutina de hoy. Cuando llegue al 100% terminaste.' },
   { screen:'routine', sel:'#g-dl', title:'Descarga tu rutina', text:'Toca este icono de la señal sin wifi y tu rutina se descarga en PDF. Queda en Descargas para que la veas aunque te quedes sin datos. Además la app guarda tu rutina sola por 24 horas.' },
   { screen:'final' }
@@ -4662,10 +4670,6 @@ function guideHomeHtml(){
         <div class="hero-sub">3 ejercicios</div>
         <button class="hero-btn">Empezar →</button>
       </div>
-      <div class="stat-grid">
-        <div class="stat-card"><div class="stat-num">1/4</div><div class="stat-label">DÍAS ESTA SEMANA</div></div>
-        <div class="stat-card"><div class="stat-num" style="color:#3f6b3f;">🔥 3</div><div class="stat-label">DÍAS SEGUIDOS</div></div>
-      </div>
       <div id="g-week">
         <div class="wk-head"><h2 class="wk-title">Semana 4</h2><span class="wk-chip">Actual</span><span class="wk-count">1 de 4</span></div>
         <div class="wk-bar" style="grid-template-columns:repeat(4,minmax(0,1fr));"><div class="wk-seg done"></div><div class="wk-seg today"></div><div class="wk-seg"></div><div class="wk-seg"></div></div>
@@ -4690,13 +4694,16 @@ function guideRoutineHtml(){
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><h1 style="flex:1;min-width:0;">Día 2 - Glúteos</h1><button class="dl-icon" id="g-dl" aria-label="Descargar rutina">${NOWIFI_SVG}</button></div>
       <span class="guide-chip">RUTINA DE PRUEBA</span>
       <div class="guide-demo-nota">Es un ejemplo, no se guarda nada.</div>
+      <div class="personal-message-card" id="g-msg">💛 Aquí puede aparecer un mensaje mío para ti. Léelo con calma.<div style="margin-top:10px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div></div>
+      <h2 class="sec-h sec-toggle sec-pulse" id="g-mov" style="margin-top:14px;"><span>🤸 Movilidad<small class="sec-hint">Empieza aquí</small></span><span class="sec-meta">0/5 <i class="sec-chev">▾</i></span></h2>
       <h2 style="margin-top:10px;">🍑 Glúteos</h2>
       <div class="card">
         <div id="g-ex">
-          <div style="font-weight:700; margin-bottom:4px;">Hip Thrust</div>
+          <div class="ex-title">Hip Thrust</div>
           <div class="sub" style="margin:0 0 10px;">Objetivo: 3 series &times; 12 &middot; 20kg</div>
         </div>
         <div id="g-video" style="display:inline-block;"><button class="video-btn">🎥 Ver técnica</button></div>
+        <button class="tip-toggle" id="g-consejo">💡 Ver consejo técnico</button>
         <div class="rest-row" id="g-rest" style="display:inline-block;"><button class="rest-start-btn">⏱️ Iniciar descanso (1 min)</button></div>
         <div class="sub" style="margin:8px 0 6px;">Series hechas</div>
         <div class="set-counter">
@@ -4713,10 +4720,11 @@ function guideRoutineHtml(){
         <button class="btn-primary" id="g-reg" style="margin-top:12px;">Registrar</button>
       </div>
       <div class="card">
-        <div style="font-weight:700; margin-bottom:4px;">Clamshell con mancuerna</div>
+        <div class="ex-title">Clamshell con mancuerna</div>
         <div class="sub" style="margin:0 0 10px;">Objetivo: 3 series &times; 15 &middot; 5kg</div>
         <button class="video-btn">🎥 Ver técnica</button>
       </div>
+      <h2 class="sec-h sec-toggle sec-pulse" id="g-est" style="margin-top:14px;"><span>🧘 Estiramientos<small class="sec-hint">Termina aquí</small></span><span class="sec-meta">0/4 <i class="sec-chev">▾</i></span></h2>
       <div style="height:30px;"></div>
     </div>`;
 }
@@ -5265,9 +5273,10 @@ function descargarRutinaPDF(items){
   }catch(e){ console.error(e); rtToast('No se pudo descargar la rutina'); }
 }
 function msgReadKey(day, texto){
+  // una vez leído, no vuelve a salir en ningún día (la clave solo depende del texto)
   let h = 5381; const t = String(texto || '');
   for(let i = 0; i < t.length; i++){ h = ((h << 5) + h + t.charCodeAt(i)) | 0; }
-  return String(day) + '|' + (h >>> 0).toString(36);
+  return 'm|' + (h >>> 0).toString(36);
 }
 function persistUiProgress(){
   if(!state.clienta) return;
@@ -5954,6 +5963,7 @@ function renderMain(){
     const overlayIdx = restingIdxs.length ? restingIdxs[0] : null;
     const overlayItem = overlayIdx !== null ? items[Number(overlayIdx)] : null;
     let currentSeccion = null;
+    let alertaItem = null;
     app.innerHTML = `
       <div class="home-bg" aria-hidden="true"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i></div>
       <div class="workout-progress-wrap">
@@ -6092,7 +6102,12 @@ function renderMain(){
       }
       if(item.tipo === 'mensaje'){
         const mkey = msgReadKey(state.routineDay, item.texto);
-        if(state.data.mensajesLeidos && state.data.mensajesLeidos[mkey]) return;
+        const _ml = state.data.mensajesLeidos || {};
+        const _legacy = Object.keys(_ml).some(k=> k.indexOf('|') > 0 && k.slice(k.indexOf('|')+1) === mkey.slice(2) && k.indexOf('m|') !== 0);
+        if(_ml[mkey] || _legacy){
+          if(/alerta/i.test(item.ejercicio || '') && !alertaItem) alertaItem = item;
+          return;
+        }
         const card = document.createElement('div');
         card.className = 'personal-message-card';
         card.innerHTML = `💛 ${escapeHtml(item.texto)}<div style="margin-top:10px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div>`;
@@ -6262,6 +6277,14 @@ function renderMain(){
         h.after(body);
       });
     }catch(e){}
+    if(alertaItem){
+      const open = !!state.uiExpanded['alerta'];
+      const chip = document.createElement('div');
+      chip.className = 'alerta-chip' + (open ? ' open' : '');
+      chip.innerHTML = `<div class="alerta-row"><span>⚠️ Recuerda las señales de alerta</span><i>${open ? '▴' : '▾'}</i></div>${open ? `<div class="alerta-txt">${escapeHtml(alertaItem.texto)}</div>` : ''}`;
+      chip.onclick = ()=>{ state.uiExpanded['alerta'] = !open; render(); };
+      wrap.appendChild(chip);
+    }
     wrap.querySelectorAll('.check-btn').forEach(btn=>{
       btn.onclick = ()=> onToggleChecklist(btn.dataset.idx);
     });
