@@ -908,6 +908,28 @@
     animation-fill-mode:forwards, none;
   }
   .msg-read-btn{background:transparent;border:1px solid currentColor;color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer;opacity:.85}
+  #resumen-mes{ margin:16px 0; }
+  .personal-message-card.resumen-card{ background:#fff; border:1.5px solid #e8c7ce; font-style:normal; padding:18px; color:#3b2a24; }
+  .rs-h{ font-family:'Playfair Display',serif; font-size:24px; font-weight:600; color:#4a3228; line-height:1.15; }
+  .rs-sub{ font-size:13px; color:#8a5548; margin-top:2px; font-weight:300; }
+  .rs-stat{ display:flex; align-items:center; gap:14px; margin-top:14px; background:#fdeef0; border:1px solid #efc6ce; border-radius:16px; padding:12px 14px; }
+  .rs-n{ font-family:'Playfair Display',serif; font-size:44px; font-weight:600; color:#a8505f; line-height:1; }
+  .rs-st{ font-size:14px; line-height:1.3; color:#5a3a2e; }
+  .rs-lab{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#a8505f; font-weight:700; margin:16px 0 8px; }
+  .rs-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px solid #f3e1e4; font-size:14px; }
+  .rs-row:last-child{ border-bottom:0; }
+  .rs-e{ font-weight:600; color:#4a3228; }
+  .rs-chg{ display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:13px; }
+  .rs-old{ color:#8a5548; text-decoration:line-through; text-decoration-color:#d4848f; }
+  .rs-new{ background:#e4f1e6; color:#4f8a5f; font-weight:700; border-radius:999px; padding:3px 10px; }
+  .rs-eq{ background:#fdeef0; color:#8a5548; font-weight:700; border-radius:999px; padding:3px 10px; }
+  .rs-mej{ background:#fff3c4; border:1.5px solid #f0cf5a; border-left:5px solid #e8b923; border-radius:14px; padding:12px 14px; box-shadow:0 4px 14px rgba(232,185,35,.25); }
+  .rs-lab.rs-lab-y{ color:#a77a00; }
+  .rs-mt{ font-family:'Playfair Display',serif; font-size:17px; font-weight:600; color:#4a3228; }
+  .rs-dias{ display:flex; gap:8px; margin:10px 0; }
+  .rs-dia{ flex:1; text-align:center; border:1.5px solid #e8b923; border-radius:12px; padding:8px 0; font-size:13px; font-weight:700; color:#6b4a00; background:#fffbe8; }
+  .rs-tx{ font-size:13px; color:#4a3228; line-height:1.4; }
+  .rs-cierre{ margin-top:14px; font-family:'Playfair Display',serif; font-style:italic; font-size:16px; color:#a8505f; text-align:center; }
   .personal-message-card{
     background:linear-gradient(135deg, rgba(212,132,143,0.15), rgba(212,132,143,0.05));
     border:1px solid rgba(212,132,143,0.3);
@@ -4205,6 +4227,34 @@ function respExHtml(name){
   const r = arr[arr.length - 1];
   return `<div class="resp-ex-b"><b>Russ ${r.leido ? '' : '<span class="resp-new">Nuevo</span>'}</b>${escapeHtml(r.text)}<small>${formatDate(r.date)}</small>${r.leido ? '' : `<button type="button" class="resp-read" data-rts="${escapeHtml(r.ts)}">Entendido ✓</button>`}</div>`;
 }
+function resumenInnerHtml(rs){
+  const subio = (rs.subio || []).map(r=> `<div class="rs-row"><span class="rs-e">${escapeHtml(r.e)}</span><span class="rs-chg"><span class="rs-old">${escapeHtml(r.de)}</span>→<span class="rs-new">▲ ${escapeHtml(r.a)}</span></span></div>`).join('');
+  const igual = (rs.mantuvo || []).map(r=> `<div class="rs-row"><span class="rs-e">${escapeHtml(r.e)}</span><span class="rs-chg"><span class="rs-eq">= ${escapeHtml(r.v)}</span></span></div>`).join('');
+  const mej = rs.mejorar ? `<div class="rs-lab rs-lab-y">⭐ Para mejorar</div><div class="rs-mej"><div class="rs-mt">${escapeHtml(rs.mejorar.titulo || '')}</div>${(rs.mejorar.dias || []).length ? `<div class="rs-dias">${rs.mejorar.dias.map(d=>`<div class="rs-dia">${escapeHtml(d)}</div>`).join('')}</div>` : ''}<div class="rs-tx">${escapeHtml(rs.mejorar.txt || '')}</div></div>` : '';
+  return `<div class="rs-h">💛 ${escapeHtml(rs.titulo || '')}</div>${rs.sub ? `<div class="rs-sub">${escapeHtml(rs.sub)}</div>` : ''}`
+    + (rs.stat ? `<div class="rs-stat"><div class="rs-n">${escapeHtml(rs.stat.n)}</div><div class="rs-st">${escapeHtml(rs.stat.txt)}</div></div>` : '')
+    + (subio ? `<div class="rs-lab">Lo que subiste</div>${subio}` : '')
+    + (igual ? `<div class="rs-lab">Lo que mantuviste</div>${igual}` : '')
+    + mej
+    + (rs.cierre ? `<div class="rs-cierre">${escapeHtml(rs.cierre)}</div>` : '')
+    + `<div style="margin-top:12px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div>`;
+}
+function mountResumenMes(){
+  const rm = state.data && state.data.resumenMes; if(!rm || !rm.resumen || !rm.id) return;
+  const key = 'r|' + rm.id;
+  if(state.data.mensajesLeidos && state.data.mensajesLeidos[key]) return;
+  const app = document.getElementById('app'); if(!app) return;
+  const card = document.createElement('div'); card.className = 'personal-message-card resumen-card'; card.id = 'resumen-mes';
+  card.innerHTML = resumenInnerHtml(rm.resumen);
+  const hero = app.querySelector('.hero-today-card');
+  if(hero) hero.parentNode.insertBefore(card, hero); else app.insertBefore(card, app.firstChild);
+  card.querySelector('.msg-read-btn').onclick = async ()=>{
+    if(!state.data.mensajesLeidos) state.data.mensajesLeidos = {};
+    state.data.mensajesLeidos[key] = todayISO();
+    try{ await saveClienta(state.clienta, state.data); }catch(e){}
+    render();
+  };
+}
 function mountRespuestas(){
   const un = respUnread(); if(!un.length) return;
   const app = document.getElementById('app'); if(!app) return;
@@ -5705,6 +5755,7 @@ function renderMain(){
     `;
     mountAvisoPago();
     mountRespuestas();
+    mountResumenMes();
     if(heroDay){
       document.getElementById('hero-start-btn').onclick = ()=>{ state.view='routine-day'; state.routineDay=heroDay; render(); };
     }
@@ -6134,7 +6185,13 @@ function renderMain(){
         }
         const card = document.createElement('div');
         card.className = 'personal-message-card';
-        card.innerHTML = `💛 ${escapeHtml(item.texto)}<div style="margin-top:10px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div>`;
+        const rs = item.resumen;
+        if(rs){
+          card.className = 'personal-message-card resumen-card';
+          card.innerHTML = resumenInnerHtml(rs);
+        } else {
+          card.innerHTML = `💛 ${escapeHtml(item.texto)}<div style="margin-top:10px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div>`;
+        }
         card.querySelector('.msg-read-btn').onclick = async ()=>{
           if(!state.data.mensajesLeidos) state.data.mensajesLeidos = {};
           state.data.mensajesLeidos[mkey] = todayISO();
