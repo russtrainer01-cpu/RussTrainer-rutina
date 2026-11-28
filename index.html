@@ -4654,29 +4654,31 @@ function guideScreen(){
 }
 function guideHomeHtml(){
   const who = escapeHtml(state.clienta || '');
+  const dd = ['LUN|ok|✓','MAR|hoy|HOY','MIÉ||·','JUE||·','VIE||·','SÁB||·','DOM||·'].map(x=>{ const p = x.split('|'); return '<div class="' + p[1] + '">' + p[0] + '<b>' + p[2] + '</b></div>'; }).join('');
+  const tl = (n, name, sub, cls) => `<div class="wk-row"><div class="wk-rail"><div class="wk-dot ${cls}">${cls === 'done' ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : n}</div><div class="wk-line${n === 4 ? ' none' : (cls === 'done' ? ' done' : '')}"></div></div><button class="wk-card${cls === 'today' ? ' today' : ''}"><div class="wk-card-text"><div class="wk-name">${name}</div><div class="wk-sub ${cls === 'done' ? 'done' : cls === 'today' ? 'today' : ''}">${sub}</div></div></button></div>`;
   return `
     <div class="home-bg" aria-hidden="true"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i></div>
     <div class="guide-demo">
       <div class="topbar" style="align-items:flex-start;position:relative;z-index:1;">
         <div>
           <div class="hv-logo"><span class="hv-mono">R</span><span class="hv-word">Russ<i>Trainer</i></span></div>
-          <div class="hv-hola">Hola, ${who}</div>
+          <div class="hv-hola">Hola, <i>${who}</i></div>
         </div>
+        <div style="display:flex; align-items:center; gap:10px;"><span class="month-badge">Mes 2</span></div>
       </div>
       <span class="guide-chip">RUTINA DE PRUEBA</span>
-      <div class="hero-today-card" id="g-hero" style="margin-top:14px;">
-        <div class="hero-kicker">HOY TOCA</div>
-        <div class="hero-title">Día 2 - Glúteos</div>
-        <div class="hero-sub">3 ejercicios</div>
-        <button class="hero-btn">Empezar →</button>
+      <div class="hv-wk-t">Tu semana</div><div class="hv-dd">${dd}</div>
+      <div class="hero-today-card" id="g-hero">
+        <div class="hero-in"><div class="hero-tx"><div class="hero-kicker">DÍA 2 · HOY · 3 EJERCICIOS</div><div class="hero-title">Glúteos</div></div>
+        <button class="hero-btn">Empezar</button></div>
       </div>
       <div id="g-week">
         <div class="wk-head"><h2 class="wk-title">Semana 4</h2><span class="wk-chip">Actual</span><span class="wk-count">1 de 4</span></div>
         <div class="wk-bar" style="grid-template-columns:repeat(4,minmax(0,1fr));"><div class="wk-seg done"></div><div class="wk-seg today"></div><div class="wk-seg"></div><div class="wk-seg"></div></div>
-        <div class="wk-row"><div class="wk-rail"><div class="wk-dot done"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div class="wk-line done"></div></div><button class="wk-card"><div class="wk-card-text"><div class="wk-name">Día 1 - Espalda + Hombros</div><div class="wk-sub done">Completado</div></div></button></div>
-        <div class="wk-row"><div class="wk-rail"><div class="wk-dot today">2</div><div class="wk-line"></div></div><button class="wk-card today"><div class="wk-card-text"><div class="wk-name">Día 2 - Glúteos</div><div class="wk-sub today">Hoy toca</div></div></button></div>
-        <div class="wk-row"><div class="wk-rail"><div class="wk-dot pending">3</div><div class="wk-line"></div></div><button class="wk-card"><div class="wk-card-text"><div class="wk-name">Día 3 - Tríceps + Abs</div><div class="wk-sub">Pendiente</div></div></button></div>
-        <div class="wk-row"><div class="wk-rail"><div class="wk-dot pending">4</div><div class="wk-line none"></div></div><button class="wk-card"><div class="wk-card-text"><div class="wk-name">Día 4 - Piernas</div><div class="wk-sub">Pendiente</div></div></button></div>
+        ${tl(1, 'Día 1 - Espalda + Hombros', 'Completado', 'done')}
+        ${tl(2, 'Día 2 - Glúteos', 'Hoy toca', 'today')}
+        ${tl(3, 'Día 3 - Tríceps + Abs', 'Pendiente', 'pending')}
+        ${tl(4, 'Día 4 - Piernas', 'Pendiente', 'pending')}
       </div>
     </div>`;
 }
