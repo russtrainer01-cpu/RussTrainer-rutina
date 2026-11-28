@@ -1539,6 +1539,15 @@
   body.routine-v2 .rest-start-btn{ background:#fdeef0; color:#8a5548; }
   body.routine-v2 input, body.routine-v2 select, body.routine-v2 textarea{ border-radius:16px; box-shadow:inset 0 0 0 1.5px #f1e8e8; }
   body.routine-v2 .video-btn{ background:#fdeef0; border:1px solid #efc6ce; color:#8a5548; font-weight:800; border-radius:999px; }
+  /* tarjetas de ejercicio: título protagonista, borde marcado, secciones plegables */
+  body.routine-v2 .card{ border:1.5px solid #e8c7ce; box-shadow:0 8px 24px rgba(120,60,70,.07); }
+  body.routine-v2 .ex-title{ font-family:'Playfair Display',serif; font-weight:700; font-size:21px; line-height:1.2; color:#4a3228; margin:0 0 6px; }
+  body.routine-v2 .tip-toggle{ color:#8a5548; font-weight:700; }
+  body.routine-v2 .tip-toggle[data-hide]{ display:block; margin:-4px 0 10px; font-size:12px; color:#a8505f; }
+  body.routine-v2 .sec-toggle{ display:flex; align-items:center; justify-content:space-between; cursor:pointer; background:#fff; border:1.5px solid #e8c7ce; border-radius:18px; padding:14px 16px; margin:14px 0 10px !important; font-size:19px; }
+  body.routine-v2 .sec-meta{ font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; color:#8a5548; display:flex; gap:8px; align-items:center; }
+  body.routine-v2 .sec-chev{ font-style:normal; font-size:14px; }
+  body.routine-v2 .tip{ background:#fdf3f4; border-left:3px solid #d4848f; color:#5a3a2e; border-radius:12px; }
 </style>
 </head>
 <body>
@@ -4922,7 +4931,7 @@ function renderWeekTimeline(box, routine){
   renderGroup('SEMANAS ANTERIORES', prevKeys, false);
 }
 
-let state = { clienta: null, data: null, view: 'login', exercise: null, routineDay: null, uiExpanded: {}, uiFeeling: {}, uiSets: {}, uiResting: {}, uiRestAlert: {}, uiWeightPrefill: {}, uiCircuit: {}, uiVideoOpen: {}, adminData: null, adminSelected: null, trainerEvents: null, calendarYear: null, calendarMonth: null, calendarSelectedDate: null };
+let state = { clienta: null, data: null, view: 'login', exercise: null, routineDay: null, uiExpanded: {}, uiFeeling: {}, uiSets: {}, uiResting: {}, uiRestAlert: {}, uiWeightPrefill: {}, uiCircuit: {}, uiVideoOpen: {}, uiSecOpen: {}, adminData: null, adminSelected: null, trainerEvents: null, calendarYear: null, calendarMonth: null, calendarSelectedDate: null };
 let chartInstance = null;
 
 const EXERCISE_LIBRARY = {
@@ -5983,6 +5992,7 @@ function renderMain(){
           currentSeccion = item.seccion;
           const h = document.createElement('h2');
           h.style.marginTop = '18px';
+          h.className = 'sec-h'; h.dataset.sec = currentSeccion;
           h.textContent = currentSeccion;
           wrap.appendChild(h);
         }
@@ -6095,6 +6105,7 @@ function renderMain(){
         currentSeccion = item.seccion;
         const h = document.createElement('h2');
         h.style.marginTop = '18px';
+        h.className = 'sec-h'; h.dataset.sec = currentSeccion;
         h.textContent = currentSeccion;
         wrap.appendChild(h);
       }
@@ -6106,7 +6117,7 @@ function renderMain(){
       const tipShown = state.uiExpanded[`tip-${idx}`];
       const tipHtml = item.nota ? (
         tipShown
-          ? `<div class="tip">💡 ${escapeHtml(item.nota)}</div>`
+          ? `<div class="tip">💡 ${escapeHtml(item.nota)}</div><button class="tip-toggle" data-tipidx="${idx}" data-hide="1">Ocultar consejo</button>`
           : `<button class="tip-toggle" data-tipidx="${idx}">💡 Ver consejo técnico</button>`
       ) : '';
       const russHtml = (item.comentario ? `<div class="russ-nota"><b>NOTA DE RUSS</b>${escapeHtml(item.comentario)}</div>` : '') + respExHtml(item.ejercicio);
@@ -6116,7 +6127,7 @@ function renderMain(){
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `
-          <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(item.ejercicio)}</div>
+          <div class="ex-title">${escapeHtml(item.ejercicio)}</div>
           <div class="sub" style="margin:0 0 10px;">${escapeHtml(item.reps)}</div>
           ${videoLink}
           ${russHtml}
@@ -6138,7 +6149,7 @@ function renderMain(){
       const card = document.createElement('div');
       card.className = 'card';
       let bodyHtml = `
-        <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(item.ejercicio)}</div>
+        <div class="ex-title">${escapeHtml(item.ejercicio)}</div>
         <div class="sub" style="margin:0 0 ${(!item.sinPeso && item.peso) ? 2 : 10}px;">Objetivo: ${escapeHtml(item.series)} &times; ${escapeHtml(item.reps)}</div>
         ${(!item.sinPeso && item.peso) ? `<div class="sub" style="margin:0 0 10px;">Peso: <b style="color:var(--rose-dark);">${escapeHtml(item.peso)}</b></div>` : ''}
         ${videoLink}
@@ -6217,11 +6228,39 @@ function renderMain(){
       state.uiRestAlert = {};
       state.view='dashboard'; state.routineDay=null; state.uiExpanded={}; state.uiFeeling={}; state.uiSets={}; state.uiWeightPrefill={}; render();
     };
+    // Movilidad y estiramientos: secciones plegables
+    try{
+      if(!state.uiSecOpen) state.uiSecOpen = {};
+      const kids = Array.from(wrap.children);
+      kids.forEach((h, hi)=>{
+        if(!h.classList || !h.classList.contains('sec-h')) return;
+        const name = h.dataset.sec || '';
+        if(!/movilidad|estir/i.test(name)) return;
+        const group = [];
+        for(let j=hi+1;j<kids.length;j++){
+          if(kids[j].classList && kids[j].classList.contains('sec-h')) break;
+          if(kids[j].classList && kids[j].classList.contains('personal-message-card')) continue;
+          group.push(kids[j]);
+        }
+        const key = state.routineDay + '|' + name;
+        const open = !!state.uiSecOpen[key];
+        const tot = items.filter(it=> it.seccion === name && it.tipo !== 'mensaje').length;
+        const dn = items.filter((it,ii)=> it.seccion === name && it.tipo === 'checklist' && doneToday[ii] && doneToday[ii].done).length;
+        const body = document.createElement('div');
+        body.className = 'sec-body';
+        if(!open) body.style.display = 'none';
+        group.forEach(g=> body.appendChild(g));
+        h.classList.add('sec-toggle');
+        h.innerHTML = `<span>${escapeHtml(name)}</span><span class="sec-meta">${dn}/${tot} <i class="sec-chev">${open ? '▴' : '▾'}</i></span>`;
+        h.onclick = ()=>{ state.uiSecOpen[key] = !open; render(); };
+        h.after(body);
+      });
+    }catch(e){}
     wrap.querySelectorAll('.check-btn').forEach(btn=>{
       btn.onclick = ()=> onToggleChecklist(btn.dataset.idx);
     });
     wrap.querySelectorAll('.tip-toggle').forEach(btn=>{
-      btn.onclick = ()=>{ state.uiExpanded[`tip-${btn.dataset.tipidx}`] = true; render(); };
+      btn.onclick = ()=>{ state.uiExpanded[`tip-${btn.dataset.tipidx}`] = !btn.dataset.hide; render(); };
     });
     wrap.querySelectorAll('.edit-btn').forEach(btn=>{
       btn.onclick = ()=>{ state.uiExpanded[btn.dataset.idx] = true; render(); };
