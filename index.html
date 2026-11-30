@@ -1604,6 +1604,15 @@
   body.routine-v2 .circuit-item.circuit-active::before{ background:#a8505f; box-shadow:0 0 0 3px #fff; }
   body.routine-v2 .circuit-list::before{ background:#f1e8e8; }
   body.routine-v2 .circuit-finish-btn{ color:#a8505f; }
+  .circuit-prep{ margin-top:10px; background:#fdf0f2; border-radius:12px; padding:9px 11px; }
+  .circuit-prep-t{ font-size:11px; letter-spacing:.09em; font-weight:700; color:#a8505f; margin-bottom:6px; }
+  .circuit-prep-r{ display:flex; gap:9px; align-items:center; font-size:14px; margin:5px 0; line-height:1.3; color:#4a3228; }
+  .circuit-prep-r i{ flex:none; width:22px; height:22px; border-radius:50%; background:#a8505f; color:#fff; font-style:normal; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .circuit-prep-r small{ display:block; color:#8a5548; font-size:12.5px; font-weight:600; }
+  .circuit-item.circuit-next{ border:1.5px dashed #d9a3ad !important; background:#fffafb !important; }
+  .circuit-next-k{ font-size:11px; letter-spacing:.09em; font-weight:700; color:#a8505f; }
+  .circuit-next-n{ font-family:'Playfair Display',serif; font-size:17px; font-weight:600; color:#4a3228; margin-top:2px; }
+  .circuit-next-s{ font-size:13.5px; color:#8a5548; font-weight:600; margin:2px 0 4px; }
 </style>
 </head>
 <body>
@@ -6118,6 +6127,7 @@ function renderMain(){
           <div class="circuit-banner">
             <div style="font-weight:700; font-size:13px;">🔄 ${escapeHtml(item.titulo || 'Circuito')}</div>
             <div class="sub" style="margin:2px 0 0;">${escapeHtml(item.reglas || 'Realiza cada ejercicio en orden.')}${item.descansoRondas ? ' · ' + escapeHtml(item.descansoRondas) + ' entre rondas' : ''}</div>
+            ${(!circuitDone && item.ejercicios.length > 1) ? `<div class="circuit-prep"><div class="circuit-prep-t">PREPARA ANTES DE EMPEZAR</div>${item.ejercicios.map((ex, i)=>`<div class="circuit-prep-r"><i>${i+1}</i><div>${escapeHtml(ex.ejercicio)}${(ex.peso && !ex.sinPeso) ? `<small>${escapeHtml(ex.peso)}</small>` : ''}</div></div>`).join('')}</div>` : ''}
           </div>
         `;
         if(circuitDone){
@@ -6141,11 +6151,20 @@ function renderMain(){
             const isActive = exIdx === activeExIdx;
             const isDone = doneThisRound(ex);
             const exKey = `c${idx}-${exIdx}`;
-            if(!isActive){
+            if(!isActive && isDone){
               inner += `
-                <div class="circuit-item${isDone ? ' circuit-done' : ''}">
+                <div class="circuit-item circuit-done">
                   <div style="font-size:12px; font-weight:700;">${exIdx+1}. ${escapeHtml(ex.ejercicio)}</div>
                   <div class="sub" style="margin:0;">${escapeHtml(ex.reps)}${ex.peso ? ' · ' + escapeHtml(ex.peso) : ''}</div>
+                </div>
+              `;
+            } else if(!isActive){
+              inner += `
+                <div class="circuit-item circuit-next">
+                  <div class="circuit-next-k">SIGUE · ${exIdx+1} DE ${item.ejercicios.length}</div>
+                  <div class="circuit-next-n">${escapeHtml(ex.ejercicio)}</div>
+                  <div class="circuit-next-s">${escapeHtml(ex.reps)}${ex.peso ? ' · ' + escapeHtml(ex.peso) : ''}</div>
+                  ${ex.video ? `<button class="video-btn" data-videotoggle="${exKey}">🎥 ${state.uiVideoOpen[exKey] ? 'Ocultar técnica' : 'Ver técnica'}</button>${state.uiVideoOpen[exKey] ? `<div class="video-embed-wrap"><iframe src="${escapeHtml(youtubeEmbedUrl(ex.video))}" allow="encrypted-media"></iframe></div>` : ''}` : ''}
                 </div>
               `;
             } else {
