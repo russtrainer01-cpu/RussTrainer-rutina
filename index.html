@@ -1175,6 +1175,12 @@
   .dl-icon:active{opacity:1;background:var(--bg-card)}
   .dl-icon svg{width:20px;height:20px}
   #offline-pill{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:70;background:#8a8078;color:#fff;font-size:12px;padding:5px 12px;border-radius:999px;display:none;align-items:center;gap:6px;white-space:nowrap}
+  .aviso-flot{position:fixed;inset:0;z-index:90;background:rgba(74,50,40,.4);display:flex;align-items:center;justify-content:center;padding:24px}
+  .aviso-card{width:100%;max-width:310px;background:#fff;border-radius:22px;padding:24px 22px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.28)}
+  .aviso-e{font-size:32px}
+  .aviso-t{font-family:'Playfair Display',serif;font-weight:600;font-size:21px;color:#4a3228;margin:6px 0 8px}
+  .aviso-x{font-size:15px;font-weight:300;line-height:1.5;color:#5a3a2e}
+  .aviso-ok{margin-top:18px;width:100%;border:0;border-radius:999px;background:#a8505f;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer}
   #rt-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:#2b2521;color:#fff;font-size:13px;padding:9px 14px;border-radius:10px;max-width:86vw;text-align:center}
 
   /* ===== Panel de Russ (escritorio) ===== */
@@ -6054,6 +6060,32 @@ function renderMain(){
     const overlayItem = overlayIdx !== null ? items[Number(overlayIdx)] : null;
     let currentSeccion = null;
     let alertaItem = null;
+    // Aviso flotante antes de los abs: sale al terminar lo anterior y antes de empezar los abs (item.aviso lo personaliza, aviso:false lo apaga)
+    let avisoIdx = -1, avisoKey = '', avisoTxt = '';
+    if(overlayIdx === null){
+      const esAbs = it=> it.tipo !== 'mensaje' && /abdominal|\babs\b|core/i.test(it.seccion || '');
+      const hechoIt = (it, i)=>{
+        if(it.tipo === 'checklist'){ const c = doneToday[i]; return !!(c && c.done && c.date === todayStr); }
+        if(it.tipo === 'circuito'){
+          const f = doneToday['circuit-' + i];
+          return !!(f && f.done && f.date === todayStr) || it.ejercicios.every(ex=> (state.data.exercises[ex.ejercicio] || []).filter(e=> e.date === todayStr).length >= it.rondas);
+        }
+        return (state.data.exercises[it.ejercicio] || []).some(e=> e.date === todayStr);
+      };
+      const fa = items.findIndex(esAbs);
+      if(fa > -1 && items[fa].aviso !== false){
+        const iniciado = items[fa].tipo === 'circuito'
+          ? items[fa].ejercicios.some(ex=> (state.data.exercises[ex.ejercicio] || []).some(e=> e.date === todayStr))
+          : (state.data.exercises[items[fa].ejercicio] || []).some(e=> e.date === todayStr);
+        let prev = -1; for(let k = fa - 1; k >= 0; k--){ if(items[k].tipo !== 'mensaje'){ prev = k; break; } }
+        const key = 'rt_aviso:' + state.clienta + ':' + todayStr + ':' + state.routineDay + ':' + fa;
+        let visto = false; try{ visto = localStorage.getItem(key) === '1'; }catch(e){}
+        if(!iniciado && !visto && (prev === -1 || hechoIt(items[prev], prev))){
+          avisoIdx = fa; avisoKey = key;
+          avisoTxt = (typeof items[fa].aviso === 'string' && items[fa].aviso.trim()) ? items[fa].aviso.trim() : 'Aprieta fuerte el abdomen y no lo sueltes en ningún momento del trabajo. Ahí está el cambio.';
+        }
+      }
+    }
     app.innerHTML = `
       <div class="home-bg" aria-hidden="true"><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i></div>
       <div class="workout-progress-wrap">
@@ -6083,7 +6115,18 @@ function renderMain(){
           ${overlayItem && overlayItem.nota ? `<div class="rest-overlay-tip"><strong>Recuerda esto para la próxima serie:</strong><br/>${escapeHtml(overlayItem.nota)}</div>` : ''}
         </div>
       ` : ''}
+      ${avisoIdx > -1 ? `
+        <div class="aviso-flot" id="aviso-flot"><div class="aviso-card">
+          <div class="aviso-e">🔥</div>
+          <div class="aviso-t">Ahora vienen los abs</div>
+          <div class="aviso-x">${escapeHtml(avisoTxt)}</div>
+          <button class="aviso-ok" id="aviso-ok" type="button">Entendido</button>
+        </div></div>` : ''}
     `;
+    if(avisoIdx > -1){
+      const ok = document.getElementById('aviso-ok');
+      if(ok) ok.onclick = ()=>{ try{ localStorage.setItem(avisoKey, '1'); }catch(e){} const f = document.getElementById('aviso-flot'); if(f) f.remove(); };
+    }
     if(overlayIdx !== null){
       document.querySelector('.rest-overlay-cancel').onclick = ()=> cancelRestTimer(overlayIdx);
     }
