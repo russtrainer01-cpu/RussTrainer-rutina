@@ -37,7 +37,7 @@
   .wa small{display:block;color:#8a6d62;font-weight:300;font-size:13px;margin-bottom:14px}
   .wa a{display:block;background:#a8505f;color:#fff;text-decoration:none;border-radius:999px;padding:13px;font-weight:700;font-size:15px}
   .shr{text-align:center;margin:26px 0 8px}.shr button{background:none;border:0;font-weight:400;border-bottom:1px solid #e3c3c8;color:#a8505f;font-family:inherit;font-size:14px;padding:0 0 3px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
-  .b .sg{text-align:center;margin-top:30px;font-size:14px;line-height:1.7;color:#7a5446}.sg span{font-family:'Playfair Display',serif;font-size:20px;color:#4a3228}
+  .b .sg{text-align:center;margin-top:30px;font-size:14px;line-height:1.7;color:#7a5446}.sg span{font-family:'Playfair Display',serif;font-size:20px;color:#4a3228}.firma{display:block;width:150px;margin:8px auto 0}
   .ft{margin-top:50px;padding-top:22px;border-top:1px solid #f0e2e2;text-align:center;font-size:13px;color:#8a6d62;font-weight:300;line-height:1.7}
   .ft b{font-family:'Playfair Display',serif;font-weight:600;color:#4a3228;font-size:16px}
   .msg{text-align:center;padding:90px 20px;color:#8a6d62;font-weight:300;line-height:1.7}
@@ -71,7 +71,7 @@ function parse(texto, wa, titulo){
     else if(t.indexOf('> ') === 0){
       t.split('\n').forEach(l=>{ l = l.replace(/^>\s*/, ''); const i = l.indexOf('|'); if(i < 0) return; cajas.push('<div class="bx"><b>' + esc(l.slice(0, i).trim().toUpperCase()) + '</b>' + esc(l.slice(i + 1).trim()) + '</div>'); });
     }
-    else if(t.indexOf('-- ') === 0){ flush(); const ls = t.slice(3).split('\n'); const last = ls.pop(); out.push({ h: '<p class="sg">' + (ls.length ? esc(ls.join(' ')) + '<br>' : '') + '<span>' + esc(last) + '</span></p>' }); }
+    else if(t.indexOf('-- ') === 0){ flush(); const ls = t.slice(3).split('\n'); const last = ls.pop(); out.push({ h: '<p class="sg">' + (ls.length ? esc(ls.join(' ')) + '<br>' : '') + (last.trim().toLowerCase() === 'russ' ? '<img class="firma" src="firma.png" alt="Russ">' : '<span>' + esc(last) + '</span>') + '</p>' }); }
     else if(t.indexOf('?? ') === 0){ flush(); out.push({ h: '<div class="pens"><b>PARA PENSAR</b><div>' + esc(t.slice(3).trim()) + '</div></div>' }); }
     else { flush(); out.push({ h: '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>', p: t.replace(/\n/g, ' ') }); }
   });
