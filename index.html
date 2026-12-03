@@ -3432,6 +3432,7 @@ async function pausaAdmRender(main){
   const ed = state.pausaEd;
   if(ed){
     main.innerHTML = `<h1 class="pn-h1">${ed.nuevo ? 'Nueva carta' : 'Editar carta'}</h1><p class="pn-sub">Lo que escribas aquí es lo que leen tus alumnas</p>
+      ${ed.publica && !ed.nuevo ? `<div class="pn-card" style="margin-bottom:12px;background:#fbf3f3"><div style="font-size:12px;color:#8a6d62;margin-bottom:6px">Link para compartir</div><input readonly value="${PAUSA_BASE + escapeHtml(ed.id)}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ecd5d9;border-radius:10px;font-size:13px;margin-bottom:8px"><button class="pn-btn pri" id="pe-copy">Copiar link</button></div>` : ''}
       <div class="pn-card"><label class="pn-lb">Título</label><input class="pn-in" id="pe-t" value="${escapeHtml(ed.titulo)}" style="width:100%;box-sizing:border-box">
       <label class="pn-lb" style="margin-top:12px">Sale el día</label><input class="pn-in" type="date" id="pe-f" value="${escapeHtml(ed.fecha)}">
       <label class="pn-lb" style="margin-top:12px">Texto</label><textarea class="pn-in" id="pe-x" style="width:100%;box-sizing:border-box;min-height:380px;line-height:1.6">${escapeHtml(ed.texto)}</textarea>
@@ -3439,7 +3440,7 @@ async function pausaAdmRender(main){
       <label style="font-size:14px"><input type="checkbox" id="pe-r" ${ed.respuesta === false ? '' : 'checked'}> Que mis alumnas puedan responderme</label>
       <div style="margin-top:12px"><label style="font-size:14px"><input type="checkbox" id="pe-p" ${ed.publica ? 'checked' : ''}> Hacer pública: cualquiera con el link puede leerla</label>
       <small style="display:block;color:#8a6d62;margin:4px 0 0 22px;line-height:1.6">Las de afuera no pueden responder en la app, al final ven un botón para escribirte por WhatsApp. No se abre antes de la fecha de salida</small>
-      ${ed.publica && !ed.nuevo ? '<button class="pn-btn" id="pe-copy" style="margin:8px 0 0 22px">Copiar link</button>' : ''}</div>
+</div>
       <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="pn-btn pri" id="pe-save">Guardar</button><button class="pn-btn" id="pe-cancel">Cancelar</button>${ed.nuevo ? '' : '<button class="pn-btn" id="pe-del">Eliminar</button>'}</div></div>`;
     document.getElementById('pe-cancel').onclick = ()=>{ state.pausaEd = null; render(); };
     const pc = document.getElementById('pe-copy'); if(pc) pc.onclick = ()=> pausaCopiar(ed.id, pc);
@@ -3469,7 +3470,10 @@ async function pausaAdmRender(main){
     <div class="pn-card"><h2>Respuestas</h2><small>${rl.length ? pausaRespNuevas().length + ' sin leer' : 'Todavía no hay respuestas'}</small>
     ${rl.map((x, i)=>{ const row = pnRows().find(q=> q.key === x.key); return `<div class="pn-cm" style="${x.r.leida ? '' : 'border-left:3px solid #d9667a;padding-left:10px'}"><div><b>${escapeHtml(x.c.displayName)}</b> · ${escapeHtml(x.r.titulo || '')}<small style="float:right">${formatDate(x.r.fecha)}</small></div><div class="t">“${escapeHtml(x.r.texto)}”</div>${x.r.leida ? '' : `<button class="pn-btn" data-pl="${i}">✓ Ya la leí</button> `}${row ? pnWaBtn(row, '') : ''}</div>`; }).join('')}</div>
     <div class="pn-card" style="margin-top:16px"><h2>Cartas</h2><small>Cada una sale en la fecha que elijas</small>
-    ${eds.map(e=>`<div class="pn-rs" data-pe="${escapeHtml(e.id)}"><div class="pn-nm" style="flex:1"><b>${escapeHtml(e.titulo)}</b><div class="pn-bds"><span class="pn-bd">${formatDate(e.fecha)}</span>${e.publica ? '<span class="pn-bd">Pública</span>' : ''}</div></div>${e.publica ? `<button class="pn-btn" data-pcopy="${escapeHtml(e.id)}">Copiar link</button>` : ''}<button class="pn-btn">Editar</button></div>`).join('')}
+    ${eds.map(e=>{ const fut = String(e.fecha) > todayISO(); return `<div class="pn-cm" style="margin-top:12px"><div><b>${escapeHtml(e.titulo)}</b><small style="float:right">${fut ? 'Sale el ' + formatDate(e.fecha) : 'Publicada ' + formatDate(e.fecha)}</small></div>
+      ${e.publica ? `<div style="margin:10px 0 6px;font-size:12px;color:#8a6d62">Link para compartir${fut ? ' (se abre cuando llegue la fecha de salida)' : ''}</div><input readonly value="${PAUSA_BASE + escapeHtml(e.id)}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ecd5d9;border-radius:10px;font-size:13px;background:#fbf3f3;margin-bottom:8px"><button class="pn-btn pri" data-pcopy="${escapeHtml(e.id)}">Copiar link</button> <button class="pn-btn" data-pquit="${escapeHtml(e.id)}">Quitar link</button> `
+        : `<button class="pn-btn pri" data-ppub="${escapeHtml(e.id)}" style="margin-top:10px">🔗 Crear link para compartir</button> `}
+      <button class="pn-btn" data-pe="${escapeHtml(e.id)}" style="margin-top:10px">Editar</button></div>`; }).join('')}
     <button class="pn-btn pri" id="pe-new" style="margin-top:12px">+ Nueva carta</button></div>`;
   main.querySelectorAll('[data-pl]').forEach(b=> b.onclick = async ()=>{
     const x = rl[Number(b.getAttribute('data-pl'))]; if(!x) return;
@@ -3477,6 +3481,14 @@ async function pausaAdmRender(main){
     if(fresh.pausaRespuestas && fresh.pausaRespuestas[x.id]) fresh.pausaRespuestas[x.id].leida = true;
     await saveClienta(x.c.displayName, fresh); x.c.data = fresh; render();
   });
+  const pubSet = async (id, on, btn)=>{
+    const e = state.pausaAdm.ediciones.find(z=> z.id === id); if(!e) return;
+    e.publica = on; btn.disabled = true;
+    try{ await dbSet('catalogo:pausa', state.pausaAdm); if(on) await pausaPublicar(e); else await pausaDespublicar(id); state.pausa = null; render(); if(on) pausaCopiar(id, null); }
+    catch(x){ e.publica = !on; btn.disabled = false; alert('No se pudo guardar, intenta de nuevo'); }
+  };
+  main.querySelectorAll('[data-ppub]').forEach(b=> b.onclick = ()=> pubSet(b.getAttribute('data-ppub'), true, b));
+  main.querySelectorAll('[data-pquit]').forEach(b=> b.onclick = ()=> pubSet(b.getAttribute('data-pquit'), false, b));
   main.querySelectorAll('[data-pcopy]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); pausaCopiar(b.getAttribute('data-pcopy'), b); });
   main.querySelectorAll('[data-pe]').forEach(b=> b.onclick = ()=>{ const e = state.pausaAdm.ediciones.find(z=> z.id === b.getAttribute('data-pe')); if(e){ state.pausaEd = JSON.parse(JSON.stringify(e)); state.pausaEd.publicaAntes = !!e.publica; render(); } });
   document.getElementById('pe-new').onclick = ()=>{ state.pausaEd = { id: 'e' + Date.now().toString(36), titulo: '', fecha: todayISO(), texto: '', respuesta: true, nuevo: true }; render(); };
