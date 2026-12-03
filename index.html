@@ -1189,6 +1189,30 @@
   .au-ed .au-up{cursor:pointer}
   .au-ed .au-st{font-size:12.5px;color:#8a5548;font-weight:600}
   .au-ed .au-rec{background:#a8505f;color:#fff;border-color:#a8505f}
+  .bonus-card{background:#fff6d6;border:1.5px solid #f0cf5a;border-radius:20px;padding:16px 16px 14px;margin:6px 0 4px}
+  .bonus-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .bonus-tag{background:#f0c63c;color:#5b4300;border-radius:999px;font-size:10.5px;letter-spacing:1.4px;font-weight:700;padding:4px 10px}
+  .bonus-mom{font-size:12px;color:#7a5b00;font-weight:700}
+  .bonus-n{font-family:'Playfair Display',serif;font-weight:600;font-size:19px;color:#4f3a00}
+  .bonus-fuera{font-size:12.5px;color:#7a5b00;font-weight:700;margin-top:2px}
+  .bonus-d{font-size:14px;color:#6b5410;font-weight:300;line-height:1.5;margin-top:6px}
+  .bonus-paso{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding:9px 11px;background:rgba(255,255,255,.65);border-radius:12px;font-size:14px;color:#4f3a00}
+  .bonus-card .video-btn{background:#fff;border-color:#e3c24d;color:#7a5b00}
+  .bonus-nota{margin-top:8px;font-size:13.5px;line-height:1.5;color:#5a4608;background:rgba(255,255,255,.65);border-radius:12px;padding:10px 12px}
+  .bonus-ok{margin-top:12px;border:1.5px solid #d9b232;background:transparent;color:#7a5b00;border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+  .bonus-done .bonus-ok{background:#f0c63c;border-color:#f0c63c;color:#4f3a00}
+  .bonus-sep{display:flex;align-items:center;gap:10px;margin:18px 0 6px;font-size:11.5px;letter-spacing:1.6px;font-weight:700;color:#a8505f}
+  .bonus-sep:before,.bonus-sep:after{content:"";flex:1;height:1px;background:#ecd9dc}
+  #bienv-flot{position:fixed;inset:0;z-index:9999;background:rgba(74,50,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+  .bienv-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.3)}
+  .bienv-e{font-size:32px}
+  .bienv-t{font-family:'Playfair Display',serif;font-weight:600;font-size:22px;color:#4a3228;margin:6px 0 4px}
+  .bienv-s{font-size:13.5px;color:#8a6d62;font-weight:300;margin-bottom:14px}
+  .bienv-card audio{width:100%;height:42px;display:block}
+  .bienv-ok{margin-top:18px;width:100%;border:0;border-radius:999px;background:#a8505f;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer}
+  .bv-card{border:1px solid #f0d9dc;background:#fdf3f4;border-radius:16px;padding:14px 16px;margin:0 0 14px}
+  .bv-t{font-weight:700;color:#a8505f;font-size:14px}
+  .bv-s{font-size:12.5px;color:#8a6d62;font-weight:300;margin-top:2px}
   #rt-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:80;background:#2b2521;color:#fff;font-size:13px;padding:9px 14px;border-radius:10px;max-width:86vw;text-align:center}
 
   /* ===== Panel de Russ (escritorio) ===== */
@@ -1886,6 +1910,7 @@ function youtubeEmbedUrl(url){
   return id ? `https://www.youtube.com/embed/${id}?playsinline=1&rel=0&modestbranding=1` : null;
 }
 
+const ROUTINE_BONUS = {};
 const ROUTINES = {
   'anderson': {
     'Semana 2 - Día 1': [
@@ -4131,14 +4156,59 @@ function edWeekSummary(key){
   const line = (cls, t, arr)=> arr.length ? `<div class="ws-l"><em class="sg ${cls}">${t}</em><span>${arr.map(escapeHtml).join(' · ')}</span></div>` : '';
   return `<div class="pn-card ed-ws"><b>Cómo le fue la última semana</b>${line('rd', 'Subir', up)}${line('rv', 'Revisar', rv)}<div class="ws-l"><em class="sg mt">Mantener</em><span>${mt} ${mt === 1 ? 'ejercicio' : 'ejercicios'} sin cambios</span></div></div>`;
 }
+function auInnerHtml(url, lab){
+  return (url
+    ? `<audio controls preload="none" src="${escapeHtml(url)}"></audio><button type="button" class="pn-btn" data-au-rec>🎙 Grabar de nuevo</button><button type="button" class="pn-btn" data-au-del>Quitar audio</button>`
+    : `<button type="button" class="pn-btn au-rec" data-au-rec>🎙 Grabar ${lab}</button><label class="pn-btn au-up">📎 Subir archivo<input type="file" accept="audio/*" hidden data-au-file></label>`) + `<span class="au-st"></span>`;
+}
 function edAudioHtml(di, ii){
   const d = state.ed && state.ed.days[di]; if(!d) return '';
   const it = ii < 0 ? d.items.find(x=> x.tipo === 'mensaje') : d.items[ii];
-  const url = it && it.audio;
-  const lab = ii < 0 ? 'audio de bienvenida' : 'audio';
-  return `<div class="au-ed" data-aud="${di}:${ii}">${url
-    ? `<audio controls preload="none" src="${escapeHtml(url)}"></audio><button type="button" class="pn-btn" data-au-rec>🎙 Grabar de nuevo</button><button type="button" class="pn-btn" data-au-del>Quitar audio</button>`
-    : `<button type="button" class="pn-btn au-rec" data-au-rec>🎙 Grabar ${lab}</button><label class="pn-btn au-up">📎 Subir archivo<input type="file" accept="audio/*" hidden data-au-file></label>`}<span class="au-st"></span></div>`;
+  return `<div class="au-ed" data-aud="${di}:${ii}">${auInnerHtml(it && it.audio, ii < 0 ? 'audio de bienvenida' : 'audio')}</div>`;
+}
+function auBind(box, key, onUrl, redraw){
+  const say = t=>{ const s = box.querySelector('.au-st'); if(s) s.textContent = t; };
+  const subir = async (blob)=>{
+    say('Subiendo…'); state.auBusy = true;
+    try{ const url = await edAudioUpload(blob, key); await onUrl(url); }
+    catch(e){ state.auBusy = false; say('No se pudo subir. Revisa tu conexión e intenta de nuevo'); }
+  };
+  const del = box.querySelector('[data-au-del]'); if(del) del.onclick = ()=> onUrl(null);
+  const fi = box.querySelector('[data-au-file]'); if(fi) fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(!f) return; if(f.size > 15 * 1024 * 1024){ say('El archivo pesa más de 15 MB'); return; } subir(f); };
+  const rec = box.querySelector('[data-au-rec]');
+  if(rec) rec.onclick = async ()=>{
+    if(!navigator.mediaDevices || !window.MediaRecorder){ say('Este navegador no puede grabar. Usa Subir archivo'); return; }
+    let stream; try{ stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }catch(e){ say('Necesito permiso del micrófono para grabar'); return; }
+    state.auBusy = true;
+    const mr = new MediaRecorder(stream), chunks = []; const t0 = Date.now(); let tick;
+    mr.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    box.innerHTML = '<button type="button" class="pn-btn au-rec" data-au-stop>⏹ Detener</button><span class="au-st">⏺ Grabando 0:00</span>';
+    const stl = box.querySelector('.au-st');
+    tick = setInterval(()=>{ const q = Math.floor((Date.now() - t0) / 1000); stl.textContent = '⏺ Grabando ' + Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0'); }, 500);
+    mr.onstop = ()=>{
+      clearInterval(tick); stream.getTracks().forEach(t=> t.stop());
+      const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), url = URL.createObjectURL(blob);
+      box.innerHTML = `<audio controls src="${url}"></audio><button type="button" class="pn-btn au-rec" data-au-save>Guardar audio</button><button type="button" class="pn-btn" data-au-no>Descartar</button><span class="au-st">Escúchalo antes de guardar</span>`;
+      box.querySelector('[data-au-save]').onclick = ()=> subir(blob);
+      box.querySelector('[data-au-no]').onclick = ()=>{ state.auBusy = false; redraw(); };
+    };
+    box.querySelector('[data-au-stop]').onclick = ()=> mr.stop();
+    mr.start();
+  };
+}
+async function bvPanelLoad(){
+  if(!document.getElementById('bv-card')) return;
+  if(!state.bienvAdm){ try{ state.bienvAdm = (await dbGet('catalogo:bienvenida')) || {}; }catch(e){ state.bienvAdm = {}; } }
+  const bx = document.getElementById('bv-card'); if(!bx) return;
+  const b = state.bienvAdm || {};
+  const draw = ()=>{
+    bx.innerHTML = `<div class="bv-t">🩷 Audio de bienvenida para alumnas nuevas</div><div class="bv-s">Lo escuchan una sola vez, apenas abren la app por primera vez. Si lo cambias, lo escuchan las que aún no lo vieron.</div><div class="au-ed" id="bv-box">${auInnerHtml(b.audio, 'audio de bienvenida')}</div>`;
+    auBind(document.getElementById('bv-box'), 'bienvenida', async (url)=>{
+      state.bienvAdm = Object.assign({ desde: b.desde || todayISO() }, state.bienvAdm, { audio: url || '' });
+      await dbSet('catalogo:bienvenida', state.bienvAdm); state.auBusy = false; state.bienv = null; bvPanelLoad();
+    }, draw);
+  };
+  draw();
 }
 async function edAudioUpload(blob, key){
   const type = (blob.type || 'audio/webm').split(';')[0];
@@ -4442,7 +4512,7 @@ function edRender(main){
   const ed = state.ed, groups = edGroups(ed);
   if(ed.open.__init !== true){ ed.open.__init = true; if(groups.length) ed.open[groups[groups.length - 1].k] = true; }
   const nm = k=> k.charAt(0).toUpperCase() + k.slice(1);
-  main.innerHTML = `<h1 class="pn-h1">Rutinas</h1><p class="pn-sub">Edita lo que ve cada alumna. Al guardar, lo ve al instante en su app.</p>
+  main.innerHTML = `<h1 class="pn-h1">Rutinas</h1><p class="pn-sub">Edita lo que ve cada alumna. Al guardar, lo ve al instante en su app.</p><div class="bv-card" id="bv-card"></div>
     <div class="ag-chips">${keys.map(k=>`<button type="button" data-ak="${k}" class="${k === cur ? 'on' : ''}">${escapeHtml(nm(k))}</button>`).join('')}</div>
     ${keys.length ? '' : '<div class="pn-empty">No hay alumnas activas. Reactiva una en Alumnas.</div>'}
     <div class="ed-bar"><div><button class="pn-btn" id="ed-copy">+ Nueva semana (copia de la última)</button> <button class="pn-btn" id="ed-mode">${state.edMode === 'list' ? 'Ver como tabla' : 'Vista detallada'}</button></div>
@@ -4500,36 +4570,10 @@ function edRender(main){
     state.auBusy = false; dirty(); edRender(main);
   };
   main.querySelectorAll('[data-aud]').forEach(box=>{
-    const p = box.getAttribute('data-aud').split(':').map(Number), st = box.querySelector('.au-st');
-    const say = t=>{ if(st) st.textContent = t; };
-    const subir = async (blob)=>{
-      say('Subiendo…'); state.auBusy = true;
-      try{ const url = await edAudioUpload(blob, ed.key); auSet(p[0], p[1], url); }
-      catch(e){ state.auBusy = false; say('No se pudo subir. Revisa tu conexión e intenta de nuevo'); }
-    };
-    const del = box.querySelector('[data-au-del]'); if(del) del.onclick = ()=> auSet(p[0], p[1], null);
-    const fi = box.querySelector('[data-au-file]'); if(fi) fi.onchange = ()=>{ const f = fi.files && fi.files[0]; if(!f) return; if(f.size > 15 * 1024 * 1024){ say('El archivo pesa más de 15 MB'); return; } subir(f); };
-    const rec = box.querySelector('[data-au-rec]');
-    if(rec) rec.onclick = async ()=>{
-      if(!navigator.mediaDevices || !window.MediaRecorder){ say('Este navegador no puede grabar. Usa Subir archivo'); return; }
-      let stream; try{ stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }catch(e){ say('Necesito permiso del micrófono para grabar'); return; }
-      state.auBusy = true;
-      const mr = new MediaRecorder(stream), chunks = []; let t0 = Date.now(), tick;
-      mr.ondataavailable = e=>{ if(e.data && e.data.size) chunks.push(e.data); };
-      box.innerHTML = '<button type="button" class="pn-btn au-rec" data-au-stop>⏹ Detener</button><span class="au-st">⏺ Grabando 0:00</span>';
-      const stl = box.querySelector('.au-st');
-      tick = setInterval(()=>{ const s = Math.floor((Date.now() - t0) / 1000); stl.textContent = '⏺ Grabando ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 500);
-      mr.onstop = ()=>{
-        clearInterval(tick); stream.getTracks().forEach(t=> t.stop());
-        const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), url = URL.createObjectURL(blob);
-        box.innerHTML = `<audio controls src="${url}"></audio><button type="button" class="pn-btn au-rec" data-au-save>Guardar audio</button><button type="button" class="pn-btn" data-au-no>Descartar</button><span class="au-st">Escúchalo antes de guardar</span>`;
-        box.querySelector('[data-au-save]').onclick = ()=>{ box.querySelector('.au-st').textContent = 'Subiendo…'; edAudioUpload(blob, ed.key).then(u=> auSet(p[0], p[1], u)).catch(()=>{ box.querySelector('.au-st').textContent = 'No se pudo subir. Revisa tu conexión e intenta de nuevo'; }); };
-        box.querySelector('[data-au-no]').onclick = ()=>{ state.auBusy = false; edRender(main); };
-      };
-      box.querySelector('[data-au-stop]').onclick = ()=> mr.stop();
-      mr.start();
-    };
+    const p = box.getAttribute('data-aud').split(':').map(Number);
+    auBind(box, ed.key, async (url)=> auSet(p[0], p[1], url), ()=> edRender(main));
   });
+  bvPanelLoad();
   main.querySelectorAll('[data-sp]').forEach(c=> c.onchange = ()=>{ const p = c.getAttribute('data-sp').split(':'); ed.days[Number(p[0])].items[Number(p[1])].sinPeso = c.checked; dirty(); });
   main.querySelectorAll('[data-dn-name]').forEach(inp=> inp.onchange = ()=>{ ed.days[Number(inp.getAttribute('data-dn-name'))].nom = inp.value.trim(); dirty(); });
   const mv = (attr, delta)=> main.querySelectorAll('[' + attr + ']').forEach(b=> b.onclick = ()=>{ const p = b.getAttribute(attr).split(':').map(Number), a = ed.days[p[0]].items, j = p[1] + delta; if(j < 0 || j >= a.length || a[j].tipo === 'mensaje') return; const t = a[p[1]]; a[p[1]] = a[j]; a[j] = t; dirty(); edRender(main); });
@@ -4590,6 +4634,7 @@ function edRender(main){
     });
     const body = { orden: labels, dias };
     if(CLIENT_CONFIG[ed.key]) body.config = Object.assign({}, CLIENT_CONFIG[ed.key]);
+    { const bo = ROUTINE_BONUS[ed.key] || {}, keep = {}; Object.keys(bo).forEach(k=>{ if(labels.indexOf(k) > -1) keep[k] = bo[k]; }); if(Object.keys(keep).length) body.bonus = keep; }
     const btn = document.getElementById('ed-save'); btn.disabled = true; btn.textContent = 'Guardando…';
     try{
       await dbSet('rutina:' + ed.key, body);
@@ -5270,6 +5315,7 @@ function rtApplyRoutine(key, r){
   if(r.config) CLIENT_CONFIG[key] = Object.assign({}, CLIENT_CONFIG[key] || {}, r.config);
   const out = {}; (r.orden || Object.keys(r.dias)).forEach(k=>{ if(r.dias[k]) out[k] = r.dias[k]; });
   if(!Object.keys(out).length) return false;
+  ROUTINE_BONUS[key] = r.bonus || {};
   ROUTINES[key] = out; return true;
 }
 async function rtOverlay(key){
@@ -5680,8 +5726,32 @@ function cqRender(){
   });
 }
 
-function render(){ renderMain(); try{ renderTabBar(); }catch(e){} try{ pvBar(); }catch(e){} }
+let __lastView = null;
+function render(){
+  // Si seguimos en la misma pantalla, conserva el lugar donde estaba (en el iPhone se subía arriba al tocar Ver técnica)
+  const y = window.scrollY || 0, same = state.view === __lastView;
+  renderMain(); __lastView = state.view;
+  if(same && y > 0){ window.scrollTo(0, y); requestAnimationFrame(()=>{ if(Math.abs((window.scrollY || 0) - y) > 4) window.scrollTo(0, y); }); }
+  try{ renderTabBar(); }catch(e){} try{ pvBar(); }catch(e){}
+}
 // Ventanita de recordatorio de pago: la activas tú desde la ficha de la alumna (campo "Aviso de pago").
+async function mountBienvenida(){
+  if(document.getElementById('bienv-flot')) return;
+  if(state.view !== 'dashboard' || state.bienvenidaCerrada || !state.data || state.data.bienvenidaVista) return;
+  const fi = state.data.ficha && state.data.ficha.fechaInicio; if(!fi) return;
+  if(!state.bienv){ try{ state.bienv = (await dbGet('catalogo:bienvenida')) || {}; }catch(e){ state.bienv = {}; } }
+  const b = state.bienv;
+  if(state.view !== 'dashboard' || state.bienvenidaCerrada || document.getElementById('bienv-flot')) return;
+  if(!b.audio || !/^https:\/\//.test(b.audio) || fi < (b.desde || '9999-12-31')) return;
+  const o = document.createElement('div'); o.id = 'bienv-flot';
+  o.innerHTML = `<div class="bienv-card" role="dialog" aria-modal="true"><div class="bienv-e">🩷</div><div class="bienv-t">Un mensaje para ti</div><div class="bienv-s">De tu entrenadora Russ, con mucho cariño</div><audio controls preload="auto" src="${escapeHtml(b.audio)}"></audio><button type="button" class="bienv-ok" id="bienv-ok">Entrar a mi app</button></div>`;
+  document.body.appendChild(o);
+  document.getElementById('bienv-ok').onclick = ()=>{
+    const a = o.querySelector('audio'); try{ a.pause(); }catch(e){}
+    state.bienvenidaCerrada = true; o.remove();
+    if(!state.preview && state.data){ state.data.bienvenidaVista = todayISO(); saveClienta(state.clienta, state.data); }
+  };
+}
 function mountAvisoPago(){
   const old = document.getElementById('aviso-pago'); if(old) old.remove();
   const f = state.data && state.data.avisoPago;
@@ -5842,6 +5912,7 @@ function renderMain(){
       ` : ''}
     `;
     mountAvisoPago();
+    mountBienvenida();
     mountRespuestas();
     mountResumenMes();
     if(heroDay){
@@ -6199,6 +6270,27 @@ function renderMain(){
     }
     { const dl = document.getElementById('dl-btn'); if(dl) dl.onclick = ()=> descargarRutinaPDF(items); }
     const wrap = document.getElementById('routine-items');
+    { const bn = (ROUTINE_BONUS[state.clienta] || {})[state.routineDay];
+      if(bn){
+        const hecho = !!(state.data.bonusHechos && state.data.bonusHechos[state.routineDay] === todayStr);
+        const nk = 'bonusnota-' + state.routineDay;
+        const bx = document.createElement('div'); bx.className = 'bonus-card' + (hecho ? ' bonus-done' : '');
+        bx.innerHTML = `
+          <div class="bonus-top"><span class="bonus-tag">BONUS EXTRA</span><span class="bonus-mom">${escapeHtml(bn.momento || '')}</span></div>
+          <div class="bonus-n">${escapeHtml(bn.titulo || 'Cardio')}</div>
+          <div class="bonus-fuera">Fuera de la rutina de hoy</div>
+          ${bn.detalle ? `<div class="bonus-d">${escapeHtml(bn.detalle)}</div>` : ''}
+          ${(bn.pasos || []).map((ps, pi)=> `<div class="bonus-paso"><span><b>${escapeHtml(ps.ejercicio)}</b>${ps.reps ? ' · ' + escapeHtml(ps.reps) : ''}</span>${ps.video ? `<button class="video-btn" data-videotoggle="bonus-${pi}">🎥 ${state.uiVideoOpen['bonus-' + pi] ? 'Ocultar técnica' : 'Ver técnica'}</button>` : ''}</div>${ps.video && state.uiVideoOpen['bonus-' + pi] ? `<div class="video-embed-wrap"><iframe src="${escapeHtml(youtubeEmbedUrl(ps.video))}" allow="encrypted-media"></iframe></div>` : ''}`).join('')}
+          ${bn.nota ? `<button class="video-btn" style="margin-top:10px" data-videotoggle="${escapeHtml(nk)}">💡 ${state.uiVideoOpen[nk] ? 'Ocultar consejo' : (bn.notaTitulo || 'Ver consejo')}</button>${state.uiVideoOpen[nk] ? `<div class="bonus-nota">${escapeHtml(bn.nota)}</div>` : ''}` : ''}
+          <button class="bonus-ok" id="bonus-hecho" type="button">${hecho ? '✓ Hecho' : '✓ Lo hice'}</button>`;
+        wrap.appendChild(bx);
+        bx.querySelector('#bonus-hecho').onclick = ()=>{
+          if(!state.data.bonusHechos) state.data.bonusHechos = {};
+          if(hecho) delete state.data.bonusHechos[state.routineDay]; else state.data.bonusHechos[state.routineDay] = todayStr;
+          render(); saveClienta(state.clienta, state.data);
+        };
+        const sp = document.createElement('div'); sp.className = 'bonus-sep'; sp.textContent = 'TU RUTINA DE HOY EMPIEZA AQUÍ'; wrap.appendChild(sp);
+      } }
     items.forEach((item, idx)=>{
       if(item.tipo === 'circuito'){
         const feelings = ['😌 Fácil','👍 Justo','😮‍💨 Difícil','🥵 Al límite'];
