@@ -1319,17 +1319,27 @@
   .sp-slide{flex:0 0 100%;scroll-snap-align:center;height:300px;background:#efe3dc;display:flex;align-items:center;justify-content:center}.sp-slide img{width:100%;height:100%;object-fit:cover}
   .sp-dots{display:flex;justify-content:center;gap:7px;margin-top:10px}.sp-dots i{width:6px;height:6px;border-radius:50%;background:#d9cbc2}.sp-dots i.on{background:#2b2521}
   body.has-tabbar #app{padding-bottom:110px}
-  #tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:rgba(255,255,255,.97);border-top:1px solid #eadfd7;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 4px calc(10px + env(safe-area-inset-bottom));z-index:60;backdrop-filter:blur(8px)}
+  #tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:456px;background:#fff;border-radius:24px;box-shadow:0 6px 22px rgba(74,50,40,.14);display:flex;justify-content:space-around;align-items:flex-end;padding:13px 4px 9px;z-index:60}
   .sup-ord{border-top:1px solid #eceef4;padding:12px 0}.sup-ord:first-of-type{border-top:0}.sup-oh{display:flex;gap:10px;align-items:baseline;font-size:14px}.sup-oh span{color:#8a91a5;font-size:12.5px}.sup-ol{font-size:13px;color:#4a5068;margin:4px 0 8px}.sup-os{display:flex;gap:6px;flex-wrap:wrap}.sup-ob{border:1px solid #e3e6ee;background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-size:12.5px;color:#6b7289;cursor:pointer}.sup-ob.on{background:#3d5afe;border-color:#3d5afe;color:#fff;font-weight:700}
-  .tb-i{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;font-size:10.5px;color:#a09389;width:20%;cursor:pointer;padding:2px 0}.tb-i svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tb-i.on{color:#b9707c;font-weight:700}
+  .tb-i{position:relative;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;font-size:10.5px;color:#8a7a74;width:20%;cursor:pointer;padding:2px 0}.tb-i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}.tb-i.on{color:#a8505f;font-weight:700}.tb-i.on::before{content:'';position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:3px;background:currentColor}.tb-dot{position:absolute;top:-1px;left:calc(50% + 4px);width:9px;height:9px;border-radius:50%;background:#d9667a;border:2px solid #fff}
   .tb-c{margin-top:-22px}.tb-c i{width:50px;height:50px;border-radius:50%;background:#2b2521;display:grid;place-items:center;box-shadow:0 6px 14px rgba(43,37,33,.3);border:4px solid #fcfcf7}.tb-c i svg{stroke:#fff;width:22px;height:22px}.tb-c span{color:#2b2521;font-weight:700}
   #tb-dim{position:fixed;inset:0;background:rgba(43,37,33,.3);z-index:58}
-  #tb-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:68px;width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;padding:16px 16px 12px;z-index:59;box-shadow:0 -10px 30px rgba(43,37,33,.18)}
+  #tb-sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:456px;background:#fff;border-radius:22px;padding:16px 16px 12px;z-index:59;box-shadow:0 -10px 30px rgba(43,37,33,.18)}
   #tb-sheet h4{margin:0 0 10px;font-size:12px;letter-spacing:.12em;color:#b9707c;text-transform:uppercase}.tb-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .tb-g button,.tb-g .soon{background:#f8f3ee;border:0;border-radius:14px;padding:14px 12px;text-align:left;font-family:inherit;color:#2b2521;cursor:pointer}.tb-g .soon{opacity:.55;cursor:default}.tb-g b{display:block;font-size:14px}.tb-g small{display:block;color:#8a8078;font-size:11.5px;margin-top:2px}
   .tb-prof{display:flex;align-items:center;gap:14px;margin-top:14px}.tb-av{width:54px;height:54px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}.tb-prof b{font-size:20px}
   .sp-ord{border:1px solid #e6dcd3;border-radius:6px;padding:14px;margin-bottom:12px;background:#fff}.sp-oh{display:flex;justify-content:space-between;font-size:12.5px;color:#8a8078;margin-bottom:8px}.sp-oh em{font-style:normal;color:#8a5560;font-weight:700}.sp-ol{font-size:14.5px;padding:2px 0}.sp-ot{margin-top:8px;font-family:Georgia,serif;font-size:18px}
-  body.has-tabbar .sp-bar{bottom:84px}
+  body.has-tabbar .sp-bar{bottom:96px}
+  .ps-wrap{padding:6px 4px 20px}.ps-k{font-size:11px;letter-spacing:2px;color:#a8505f;font-weight:700}.ps-wrap h2{font-family:'Playfair Display',serif;font-weight:600;font-size:30px;line-height:1.2;color:#4a3228;margin:10px 0 8px}.ps-by{font-size:12px;color:#8a6d62;font-weight:300;margin-bottom:28px}
+  .ps-body p{font-size:15px;line-height:1.95;font-weight:300;margin:0 0 22px;color:#3b2a24}.ps-body h3{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:19px;color:#a8505f;margin:38px 0 14px}
+  .ps-duo{display:flex;flex-direction:column;gap:12px;margin:6px 0 24px}.ps-bx{background:#fbf3f3;border-left:3px solid #d9a1aa;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.8;font-weight:300;color:#3b2a24}.ps-bx b{display:block;font-size:10.5px;letter-spacing:1.6px;color:#a8505f;margin-bottom:5px}
+  .ps-pens{background:#f9ecee;border-radius:18px;padding:20px;margin:34px 0 30px}.ps-pens b{font-size:11px;letter-spacing:1.6px;color:#a8505f}.ps-pens div{font-family:'Playfair Display',serif;font-size:19px;line-height:1.5;color:#4a3228;margin-top:8px}
+  .ps-resp{border:1px solid #f0d9dc;border-radius:18px;padding:16px;margin:0 0 28px;background:#fff}.ps-resp h5{margin:0 0 4px;font-family:'Playfair Display',serif;font-size:18px;color:#4a3228;font-weight:600}.ps-resp small{display:block;color:#8a6d62;font-weight:300;font-size:12.5px;margin-bottom:10px}
+  .ps-resp textarea{width:100%;box-sizing:border-box;min-height:110px;border:1px solid #ecd5d9;border-radius:12px;padding:12px;font-family:inherit;font-size:14.5px;font-weight:300;line-height:1.6;resize:vertical}.ps-resp .ps-send{margin-top:10px;width:100%;border:0;border-radius:999px;background:#a8505f;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer}
+  .ps-mine{background:#fbf3f3;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;font-weight:300;white-space:pre-wrap}
+  .ps-card{display:block;width:100%;text-align:left;border:1px solid #f0d9dc;background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;font-family:inherit;cursor:pointer;position:relative}.ps-card .ps-k{margin-bottom:4px}.ps-card b{display:block;font-family:'Playfair Display',serif;font-size:19px;color:#4a3228;font-weight:600;line-height:1.25}.ps-card small{color:#8a6d62;font-weight:300;font-size:12.5px}.ps-new{position:absolute;top:16px;right:16px;width:9px;height:9px;border-radius:50%;background:#d9667a}
+  .ps-back{background:none;border:0;color:#a8505f;font-family:inherit;font-size:14px;font-weight:700;padding:0 0 14px;cursor:pointer}
+  #pausa-flot{position:fixed;inset:0;z-index:9999;background:rgba(74,50,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}.pausa-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.3)}.pausa-card h4{font-family:'Playfair Display',serif;font-weight:600;font-size:23px;color:#4a3228;margin:12px 0 6px}.pausa-card p{font-size:13.5px;line-height:1.55;font-weight:300;margin:0 0 16px;color:#5a463e}.pausa-ok{width:100%;border:0;border-radius:999px;background:#a8505f;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer}.pausa-no{background:none;border:0;margin-top:10px;color:#8a6d62;font-family:inherit;font-size:13px;font-weight:300;cursor:pointer}
   .pn-crumb{color:#6b7385;font-size:13.5px;margin-bottom:12px}.pn-lnk{background:none;border:0;padding:0;font:inherit;color:#3d5afe;cursor:pointer}
   .pn-ftop{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.pn-bigav{width:60px;height:60px;border-radius:50%;background:#f3d9df;color:#b04a62;display:grid;place-items:center;font-weight:700;font-size:24px}.pn-fbtns{margin-left:auto;display:flex;gap:8px}
   .pn-note{background:#fffbe8;border:1px solid #efe2a0;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:8px;color:#5f5410}.pn-note small{color:#8a7a20}
@@ -3295,12 +3305,166 @@ function renderSupCart(app){
   };
 }
 
+// ---- Pausa: cartas de Russ (newsletter) ----
+async function pausaLoad(){
+  if(state.pausa) return state.pausa;
+  try{ state.pausa = (await dbGet('catalogo:pausa')) || { ediciones: [] }; }catch(e){ state.pausa = { ediciones: [] }; }
+  if(!Array.isArray(state.pausa.ediciones)) state.pausa.ediciones = [];
+  return state.pausa;
+}
+function pausaEds(){
+  const hoy = state.preview ? '9999-12-31' : todayISO();
+  return ((state.pausa && state.pausa.ediciones) || []).filter(e=> e && e.titulo && e.texto && String(e.fecha || '') <= hoy).sort((a,b)=> String(b.fecha).localeCompare(String(a.fecha)));
+}
+function pausaNum(e){
+  const all = ((state.pausa && state.pausa.ediciones) || []).filter(x=> x && x.titulo).sort((a,b)=> String(a.fecha).localeCompare(String(b.fecha)));
+  return all.findIndex(x=> x.id === e.id) + 1;
+}
+function pausaNoLeidas(){
+  if(!state.data || !state.pausa) return [];
+  const fi = (state.data.ficha && state.data.ficha.fechaInicio) || '';
+  const v = state.data.pausaVistas || {};
+  return pausaEds().filter(e=> !v[e.id] && String(e.fecha || '') >= fi);
+}
+function pausaNombre(){
+  const f = (state.data && state.data.ficha && state.data.ficha.nombre) || state.clienta || '';
+  return pnCap(String(f).trim().split(/\s+/)[0]);
+}
+function pausaParse(texto, nombre){
+  const blocks = String(texto).replace(/\r/g, '').split(/\n\s*\n/);
+  let out = '', cajas = [];
+  const flush = ()=>{ if(cajas.length){ out += '<div class="ps-duo">' + cajas.join('') + '</div>'; cajas = []; } };
+  blocks.forEach(b=>{
+    const t = b.trim(); if(!t) return;
+    if(t === '[[respuesta]]'){ flush(); out += '<!--RESP-->'; }
+    else if(t.indexOf('## ') === 0){ flush(); out += '<h3>' + escapeHtml(t.slice(3).trim()) + '</h3>'; }
+    else if(t.indexOf('> ') === 0){
+      t.split('\n').forEach(l=>{ l = l.replace(/^>\s*/, ''); const i = l.indexOf('|'); if(i < 0) return; cajas.push('<div class="ps-bx"><b>' + escapeHtml(l.slice(0, i).trim().toUpperCase()) + '</b>' + escapeHtml(l.slice(i + 1).trim()) + '</div>'); });
+    }
+    else if(t.indexOf('?? ') === 0){ flush(); out += '<div class="ps-pens"><b>PARA PENSAR</b><div>' + escapeHtml(t.slice(3).trim()) + '</div></div>'; }
+    else { flush(); out += '<p>' + escapeHtml(t).replace(/\n/g, '<br>') + '</p>'; }
+  });
+  flush();
+  return out.replace(/\{nombre\}/g, escapeHtml(nombre || ''));
+}
+function renderPausa(app){
+  if(!state.pausa){ app.innerHTML = '<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">Pausa</h1><div class="sp-s">Cargando…</div></div>'; pausaLoad().then(()=>{ if(state.view === 'pausa') render(); }); return; }
+  const eds = pausaEds();
+  const sel = state.pausaSel && eds.find(x=> x.id === state.pausaSel);
+  if(!sel){
+    state.pausaSel = null;
+    app.innerHTML = `<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">Pausa</h1><div class="sp-s">Cartas de Russ para tomarte un respiro</div>
+      ${eds.length ? eds.map(e=>{ const nu = pausaNoLeidas().some(x=> x.id === e.id); const mn = Math.max(1, Math.ceil(String(e.texto).split(/\s+/).length / 180)); return `<button class="ps-card" data-ps="${escapeHtml(e.id)}"><div class="ps-k">EDICIÓN ${pausaNum(e)}</div><b>${escapeHtml(e.titulo)}</b><small>${formatDate(e.fecha)} · ${mn} min de lectura</small>${nu ? '<i class="ps-new"></i>' : ''}</button>`; }).join('') : '<div class="empty">Aquí van a llegar las cartas que Russ deja para ti.</div>'}</div>`;
+    app.querySelectorAll('[data-ps]').forEach(b=> b.onclick = ()=>{ state.pausaSel = b.getAttribute('data-ps'); window.scrollTo(0,0); render(); });
+    return;
+  }
+  const e = sel;
+  if(!state.preview && state.data){
+    if(!state.data.pausaVistas) state.data.pausaVistas = {};
+    if(!state.data.pausaVistas[e.id]){ state.data.pausaVistas[e.id] = todayISO(); saveClienta(state.clienta, state.data); setTimeout(()=>{ try{ renderTabBar(); }catch(x){} }, 0); }
+  }
+  const mn = Math.max(1, Math.ceil(String(e.texto).split(/\s+/).length / 180));
+  const mia = state.data && state.data.pausaRespuestas && state.data.pausaRespuestas[e.id];
+  const respHtml = e.respuesta === false ? '' : (mia
+    ? `<div class="ps-resp"><h5>Tu respuesta</h5><small>${mia.leida ? 'Russ ya la leyó' : 'Russ la va a leer'}</small><div class="ps-mine">${escapeHtml(mia.texto)}</div></div>`
+    : `<div class="ps-resp"><h5>Respóndele a Russ</h5><small>Lo que escribas me llega solo a mí</small><textarea id="ps-txt" placeholder="Escribe aquí lo que quieras"></textarea><button class="ps-send" id="ps-send">Enviar a Russ</button>${state.preview ? '<small style="margin:8px 0 0">En la vista previa no se envía</small>' : ''}</div>`);
+  let body = pausaParse(e.texto, pausaNombre());
+  body = body.indexOf('<!--RESP-->') > -1 ? body.replace('<!--RESP-->', respHtml) : body + respHtml;
+  app.innerHTML = `<div class="sp-wrap ps-wrap"><button class="ps-back" id="ps-back">‹ Pausa</button><div class="ps-k">PAUSA · EDICIÓN ${pausaNum(e)}</div><h2>${escapeHtml(e.titulo)}</h2><div class="ps-by">Una carta de Russ · ${mn} min de lectura</div>
+    ${e.audio && /^https:\/\//.test(e.audio) ? audioCardHtml(e.audio, 'Escucha esta carta') : ''}<div class="ps-body">${body}</div></div>`;
+  document.getElementById('ps-back').onclick = ()=>{ state.pausaSel = null; window.scrollTo(0,0); render(); };
+  const sb = document.getElementById('ps-send');
+  if(sb) sb.onclick = ()=>{
+    const v = document.getElementById('ps-txt').value.trim(); if(!v || state.preview) return;
+    if(!state.data.pausaRespuestas) state.data.pausaRespuestas = {};
+    state.data.pausaRespuestas[e.id] = { texto: v, fecha: todayISO(), ts: new Date().toISOString(), titulo: e.titulo, leida: false };
+    saveClienta(state.clienta, state.data); render();
+  };
+}
+async function mountPausaCarta(){
+  if(document.getElementById('pausa-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago')) return;
+  if(state.view !== 'dashboard' || state.pausaCartaCerrada || !state.data) return;
+  await pausaLoad();
+  if(state.view !== 'dashboard' || state.pausaCartaCerrada || document.getElementById('pausa-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago')) return;
+  const av = state.data.pausaAvisada || {};
+  const e = pausaNoLeidas().find(x=> !av[x.id]); if(!e) return;
+  state.pausaCartaCerrada = true;
+  const o = document.createElement('div'); o.id = 'pausa-flot';
+  o.innerHTML = `<div class="pausa-card" role="dialog" aria-modal="true"><svg viewBox="0 0 74 54" width="74" height="54"><rect x="2" y="6" width="70" height="46" rx="8" fill="#f9ecee" stroke="#a8505f" stroke-width="1.4"/><path d="M4 12l33 24 33-24" fill="none" stroke="#a8505f" stroke-width="1.4" stroke-linejoin="round"/><circle cx="60" cy="9" r="7" fill="#d9667a" stroke="#fff" stroke-width="2"/></svg><h4>Russ dejó algo para ti</h4><p>Tómate una pausa. Es una carta cortita, y es solo para ti</p><button type="button" class="pausa-ok" id="pausa-ok">Leer mi carta</button><button type="button" class="pausa-no" id="pausa-no">Ahora no</button></div>`;
+  document.body.appendChild(o);
+  const marca = ()=>{ if(!state.preview && state.data){ if(!state.data.pausaAvisada) state.data.pausaAvisada = {}; state.data.pausaAvisada[e.id] = todayISO(); saveClienta(state.clienta, state.data); } o.remove(); };
+  document.getElementById('pausa-no').onclick = marca;
+  document.getElementById('pausa-ok').onclick = ()=>{ marca(); state.pausaSel = e.id; state.view = 'pausa'; window.scrollTo(0,0); render(); };
+}
+// Panel: respuestas y ediciones de Pausa
+function pausaRespList(){
+  const out = [];
+  Object.keys(state.adminData || {}).forEach(key=>{
+    const c = state.adminData[key]; const pr = c && c.data && c.data.pausaRespuestas; if(!pr) return;
+    Object.keys(pr).forEach(id=> out.push({ key, c, id, r: pr[id] }));
+  });
+  return out.sort((a,b)=> String(b.r.ts || b.r.fecha).localeCompare(String(a.r.ts || a.r.fecha)));
+}
+function pausaRespNuevas(){ return pausaRespList().filter(x=> !x.r.leida); }
+async function pausaAdmRender(main){
+  if(!state.pausaAdm){
+    main.innerHTML = '<h1 class="pn-h1">Pausa</h1><p class="pn-sub">Cargando…</p>';
+    try{ state.pausaAdm = (await dbGet('catalogo:pausa')) || { ediciones: [] }; }catch(e){ state.pausaAdm = { ediciones: [] }; }
+    if(!Array.isArray(state.pausaAdm.ediciones)) state.pausaAdm.ediciones = [];
+    if(state.view === 'admin-list' && state.panelSec === 'pausa') pausaAdmRender(main); return;
+  }
+  const eds = state.pausaAdm.ediciones.slice().sort((a,b)=> String(b.fecha).localeCompare(String(a.fecha)));
+  const ed = state.pausaEd;
+  if(ed){
+    main.innerHTML = `<h1 class="pn-h1">${ed.nuevo ? 'Nueva carta' : 'Editar carta'}</h1><p class="pn-sub">Lo que escribas aquí es lo que leen tus alumnas</p>
+      <div class="pn-card"><label class="pn-lb">Título</label><input class="pn-in" id="pe-t" value="${escapeHtml(ed.titulo)}" style="width:100%;box-sizing:border-box">
+      <label class="pn-lb" style="margin-top:12px">Sale el día</label><input class="pn-in" type="date" id="pe-f" value="${escapeHtml(ed.fecha)}">
+      <label class="pn-lb" style="margin-top:12px">Texto</label><textarea class="pn-in" id="pe-x" style="width:100%;box-sizing:border-box;min-height:380px;line-height:1.6">${escapeHtml(ed.texto)}</textarea>
+      <small style="display:block;color:#8a6d62;line-height:1.7;margin:8px 0 14px">Una línea en blanco separa los párrafos<br><b>## </b>al inicio es un subtítulo · <b>&gt; ETIQUETA | texto</b> es una cajita, dos seguidas quedan juntas · <b>?? </b>al inicio es el Para pensar · <b>[[respuesta]]</b> sola en una línea marca dónde va la cajita para que te respondan · <b>{nombre}</b> pone el nombre de cada alumna</small>
+      <label style="font-size:14px"><input type="checkbox" id="pe-r" ${ed.respuesta === false ? '' : 'checked'}> Que puedan responderme</label>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="pn-btn pri" id="pe-save">Guardar</button><button class="pn-btn" id="pe-cancel">Cancelar</button>${ed.nuevo ? '' : '<button class="pn-btn" id="pe-del">Eliminar</button>'}</div></div>`;
+    document.getElementById('pe-cancel').onclick = ()=>{ state.pausaEd = null; render(); };
+    document.getElementById('pe-save').onclick = async ()=>{
+      ed.titulo = document.getElementById('pe-t').value.trim(); ed.fecha = document.getElementById('pe-f').value || todayISO(); ed.texto = document.getElementById('pe-x').value; ed.respuesta = document.getElementById('pe-r').checked;
+      if(!ed.titulo || !ed.texto.trim()){ alert('Falta el título o el texto'); return; }
+      const { nuevo, ...limpio } = ed;
+      const arr = state.pausaAdm.ediciones; const i = arr.findIndex(x=> x.id === ed.id);
+      if(i > -1) arr[i] = limpio; else arr.push(limpio);
+      try{ await dbSet('catalogo:pausa', state.pausaAdm); state.pausa = null; state.pausaEd = null; render(); }catch(e){ alert('No se pudo guardar, intenta de nuevo'); }
+    };
+    const dl = document.getElementById('pe-del');
+    if(dl) dl.onclick = async ()=>{
+      if(!confirm('Eliminar esta carta? No se puede deshacer')) return;
+      state.pausaAdm.ediciones = state.pausaAdm.ediciones.filter(x=> x.id !== ed.id);
+      try{ await dbSet('catalogo:pausa', state.pausaAdm); state.pausa = null; state.pausaEd = null; render(); }catch(e){ alert('No se pudo eliminar'); }
+    };
+    return;
+  }
+  const rl = pausaRespList();
+  main.innerHTML = `<h1 class="pn-h1">Pausa</h1><p class="pn-sub">Tus cartas y lo que te responden las alumnas</p>
+    <div class="pn-card"><h2>Respuestas</h2><small>${rl.length ? pausaRespNuevas().length + ' sin leer' : 'Todavía no hay respuestas'}</small>
+    ${rl.map((x, i)=>{ const row = pnRows().find(q=> q.key === x.key); return `<div class="pn-cm" style="${x.r.leida ? '' : 'border-left:3px solid #d9667a;padding-left:10px'}"><div><b>${escapeHtml(x.c.displayName)}</b> · ${escapeHtml(x.r.titulo || '')}<small style="float:right">${formatDate(x.r.fecha)}</small></div><div class="t">“${escapeHtml(x.r.texto)}”</div>${x.r.leida ? '' : `<button class="pn-btn" data-pl="${i}">✓ Ya la leí</button> `}${row ? pnWaBtn(row, '') : ''}</div>`; }).join('')}</div>
+    <div class="pn-card" style="margin-top:16px"><h2>Cartas</h2><small>Cada una sale en la fecha que elijas</small>
+    ${eds.map(e=>`<div class="pn-rs" data-pe="${escapeHtml(e.id)}"><div class="pn-nm" style="flex:1"><b>${escapeHtml(e.titulo)}</b><div class="pn-bds"><span class="pn-bd">${formatDate(e.fecha)}</span></div></div><button class="pn-btn">Editar</button></div>`).join('')}
+    <button class="pn-btn pri" id="pe-new" style="margin-top:12px">+ Nueva carta</button></div>`;
+  main.querySelectorAll('[data-pl]').forEach(b=> b.onclick = async ()=>{
+    const x = rl[Number(b.getAttribute('data-pl'))]; if(!x) return;
+    const fresh = await loadClienta(x.c.displayName);
+    if(fresh.pausaRespuestas && fresh.pausaRespuestas[x.id]) fresh.pausaRespuestas[x.id].leida = true;
+    await saveClienta(x.c.displayName, fresh); x.c.data = fresh; render();
+  });
+  main.querySelectorAll('[data-pe]').forEach(b=> b.onclick = ()=>{ const e = state.pausaAdm.ediciones.find(z=> z.id === b.getAttribute('data-pe')); if(e){ state.pausaEd = JSON.parse(JSON.stringify(e)); render(); } });
+  document.getElementById('pe-new').onclick = ()=>{ state.pausaEd = { id: 'e' + Date.now().toString(36), titulo: '', fecha: todayISO(), texto: '', respuesta: true, nuevo: true }; render(); };
+}
+
 // ---- Barra inferior de las alumnas ----
-const TB_VIEWS = ['dashboard','sup','progreso','perfil','pedidos','recetas','guias'];
+const TB_VIEWS = ['dashboard','sup','progreso','perfil','pedidos','recetas','guias','pausa'];
 const TB_ICONS = {
-  home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>', chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', bag:'<path d="M5 8h14l-1 12H6L5 8zM9 8a3 3 0 016 0"/>',
-  more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
-  bowl:'<path d="M4 12h16a8 8 0 01-16 0zM9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/>', book:'<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3zM9 9h6M9 13h6"/>'
+  home:'<path d="M4 11.5L12 4l8 7.5V20h-5.5v-6h-5v6H4z"/>',
+  bowl:'<path d="M4 12h16a8 8 0 0 1-16 0z"/>',
+  book:'<path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M9 9h6M9 12.5h6"/>',
+  moon:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z" fill="currentColor"/>',
+  more:'<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>'
 };
 function tbIcon(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + TB_ICONS[n] + '</svg>'; }
 function renderTabBar(){
@@ -3309,18 +3473,19 @@ function renderTabBar(){
   document.body.classList.toggle('has-tabbar', show);
   if(!show){ if(bar) bar.remove(); if(sheet) sheet.remove(); if(dim) dim.remove(); state.moreOpen = false; return; }
   const hasSup = supAvail().length > 0;
-  const cur = state.view === 'sup' ? 'sup' : state.view === 'dashboard' ? 'home' : (state.view === 'pedidos' || state.view === 'progreso' || state.view === 'perfil') ? 'more' : state.view;
-  const item = (id, ic, lb, on)=> `<button class="tb-i${on ? ' on' : ''}" data-tb="${id}">${tbIcon(ic)}<span>${lb}</span></button>`;
-  const html = item('home','home','Inicio', cur === 'home')
-    + (hasSup ? item('sup','bag','Suplementos', cur === 'sup') : '')
+  if(!state.pausa && !state.pausaCargando){ state.pausaCargando = true; pausaLoad().then(()=>{ state.pausaCargando = false; try{ renderTabBar(); }catch(e){} }); }
+  const cur = state.view === 'dashboard' ? 'home' : (state.view === 'sup' || state.view === 'pedidos' || state.view === 'progreso' || state.view === 'perfil') ? 'more' : state.view;
+  const item = (id, ic, lb, on, dot)=> `<button class="tb-i${on ? ' on' : ''}" data-tb="${id}">${dot ? '<i class="tb-dot"></i>' : ''}${tbIcon(ic)}<span>${lb}</span></button>`;
+  const html = item('home','home','Inicio', cur === 'home' && !state.moreOpen)
     + item('recetas','bowl','Recetas', cur === 'recetas') + item('guias','book','Guías', cur === 'guias')
+    + item('pausa','moon','Pausa', cur === 'pausa', pausaNoLeidas().length > 0)
     + item('more','more','Más', state.moreOpen || cur === 'more');
   if(!bar){ bar = document.createElement('nav'); bar.id = 'tabbar'; document.body.appendChild(bar); }
   bar.innerHTML = html;
   bar.querySelectorAll('[data-tb]').forEach(b=> b.onclick = ()=>{
     const t = b.getAttribute('data-tb');
     if(t === 'more'){ state.moreOpen = !state.moreOpen; render(); return; }
-    state.moreOpen = false; state.view = t === 'home' ? 'dashboard' : t; window.scrollTo(0,0); render();
+    state.moreOpen = false; if(t === 'pausa') state.pausaSel = null; state.view = t === 'home' ? 'dashboard' : t; window.scrollTo(0,0); render();
   });
   if(sheet) sheet.remove(); if(dim) dim.remove();
   if(state.moreOpen){
@@ -3328,6 +3493,7 @@ function renderTabBar(){
     sheet = document.createElement('div'); sheet.id = 'tb-sheet';
     const np = (state.data && state.data.pedidos ? state.data.pedidos.length : 0);
     sheet.innerHTML = `<h4>Más de Russ</h4><div class="tb-g">
+      ${hasSup ? '<button data-mo="sup"><b>Suplementos</b><small>Catálogo y pedidos</small></button>' : ''}
       <button data-mo="progreso"><b>Mi progreso</b><small>Tus ejercicios y rachas</small></button>
       <button data-mo="perfil"><b>Mi perfil</b><small>Tus datos</small></button>
       <button data-mo="pedidos"><b>Mis pedidos</b><small>${np ? np + (np === 1 ? ' pedido' : ' pedidos') : 'Estado de tus compras'}</small></button>
@@ -3472,11 +3638,11 @@ function renderPanel(app){
   const feed = buildActivityFeed(state.adminData || {});
   const pending = feed.filter(i=>i.comment && !i.respondido);
   const nav = [
-    ['inicio','🌸','Inicio'],['agenda','🗓️','Mi agenda'],['bandeja','💡','Bandeja'],['rutinas','📝','Rutinas'],['biblioteca','📚','Biblioteca'],['suplementos','💊','Suplementos'],['hoy','📆','Alumnas hoy'],['alumnas','👥','Alumnas'],['retos','💞','Retos de pareja'],['comentarios','💬','Comentarios'],['claves','🔑','Claves'],'sep',
+    ['inicio','🌸','Inicio'],['agenda','🗓️','Mi agenda'],['bandeja','💡','Bandeja'],['rutinas','📝','Rutinas'],['biblioteca','📚','Biblioteca'],['suplementos','💊','Suplementos'],['hoy','📆','Alumnas hoy'],['alumnas','👥','Alumnas'],['retos','💞','Retos de pareja'],['comentarios','💬','Comentarios'],['pausa','🌙','Pausa'],['claves','🔑','Claves'],'sep',
     ['resumen','📋','Resumen semanal'],['actividad','🕐','Actividad']
   ];
   const navHtml = nav.map(n=> n === 'sep' ? '<div class="pn-sep"></div>' :
-    `<button class="pn-nv${(n[0] === sec || (n[0] === 'alumnas' && sec === 'ficha')) ? ' on' : ''}" data-nav="${n[0]}"><span>${n[1]}</span>${n[2]}${n[0]==='comentarios' && pending.length ? `<span class="bd">${pending.length}</span>` : ''}${n[0]==='bandeja' && agGet().tareas.filter(t=>t.idea || !t.fecha).length ? `<span class="bd">${agGet().tareas.filter(t=>t.idea || !t.fecha).length}</span>` : ''}</button>`).join('');
+    `<button class="pn-nv${(n[0] === sec || (n[0] === 'alumnas' && sec === 'ficha')) ? ' on' : ''}" data-nav="${n[0]}"><span>${n[1]}</span>${n[2]}${n[0]==='comentarios' && pending.length ? `<span class="bd">${pending.length}</span>` : ''}${n[0]==='pausa' && pausaRespNuevas().length ? `<span class="bd">${pausaRespNuevas().length}</span>` : ''}${n[0]==='bandeja' && agGet().tareas.filter(t=>t.idea || !t.fecha).length ? `<span class="bd">${agGet().tareas.filter(t=>t.idea || !t.fecha).length}</span>` : ''}</button>`).join('');
   app.innerHTML = `
     <div class="pn-shell">
       <aside class="pn-side">
@@ -3515,6 +3681,7 @@ function renderPanel(app){
   };
   if(sec === 'inicio'){ pnInicio(main, pending, feed); pnPoll(); }
   else if(sec === 'agenda'){ agRenderAgenda(main, pending); }
+  else if(sec === 'pausa'){ pausaAdmRender(main); }
   else if(sec === 'hoy'){
     const todayN = rows.filter(r=>r.st.gap === 0).length;
     const wk = rows.reduce((a,r)=>a + r.week, 0), tg = rows.reduce((a,r)=>a + r.target, 0);
@@ -5914,7 +6081,7 @@ function renderMain(){
       ` : ''}
     `;
     mountAvisoPago();
-    mountBienvenida();
+    Promise.resolve(mountBienvenida()).then(()=>mountPausaCarta());
     mountRespuestas();
     mountResumenMes();
     if(heroDay){
@@ -6003,6 +6170,7 @@ function renderMain(){
     document.getElementById('guide-btn').onclick = ()=>{ state.guideStep = 0; state.view = 'guide'; window.scrollTo(0,0); render(); };
   }
   else if(state.view === 'progreso'){ renderProgreso(app); }
+  else if(state.view === 'pausa'){ renderPausa(app); }
   else if(state.view === 'recetas' || state.view === 'guias'){ const rc = state.view === 'recetas'; app.innerHTML = `<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">${rc ? 'Recetas' : 'Guías'}</h1><div class="sp-s">Muy pronto</div><div class="empty">${rc ? 'Aquí vas a encontrar recetas simples para acompañar tu entrenamiento.' : 'Aquí vas a encontrar guías para sacarle más provecho a tu entrenamiento.'}</div></div>`; }
   else if(state.view === 'perfil'){ renderPerfil(app); }
   else if(state.view === 'pedidos'){ renderPedidos(app); }
