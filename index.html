@@ -1334,6 +1334,10 @@
   .ps-share{text-align:center;margin:26px 0 8px}.ps-share button{background:none;border:0;font-weight:400;border-bottom:1px solid #e3c3c8;color:#a8505f;font-family:inherit;font-size:13.5px;padding:0 0 3px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
   .ps-body .ps-sg{text-align:center;margin-top:30px;font-size:13.5px;line-height:1.7;color:#7a5446}.ps-sg span{font-family:'Playfair Display',serif;font-size:19px;color:#4a3228}.ps-firma{display:block;width:140px;margin:8px auto 0}
   .ps-aviso{border:1px solid #f0d9dc;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;font-weight:300;display:flex;gap:10px;align-items:center;justify-content:space-between;line-height:1.5}.ps-aviso button{flex:none;border:1px solid #a8505f;background:#fff;color:#a8505f;border-radius:999px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
+  .pc{border-top:1px solid #f0e4e4;padding:6px 0}.pc-hd{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer;font-family:inherit}.pc-t{flex:1;min-width:0}.pc-t b{display:block;font-size:15px;color:#4a3228}.pc-t small{font-size:12px;color:#8a6d62;font-weight:300}
+  .pc-ch{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.pc-ch em{font-style:normal;font-size:12px;background:#fbf1f2;color:#a8505f;border-radius:999px;padding:4px 9px;font-weight:700;white-space:nowrap}.pc-arr{color:#a8505f;width:18px;text-align:center}
+  .pc-bd{padding:6px 0 10px}.pc-tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pc-tl div{background:#fbf6f4;border-radius:14px;padding:10px 12px}.pc-tl b{font-family:'Playfair Display',serif;font-size:17px;display:block;color:#4a3228}.pc-tl small{font-size:11.5px;color:#8a6d62;font-weight:300;line-height:1.4;display:block}
+  .pc-lk{width:100%;box-sizing:border-box;margin:10px 0 0;padding:9px 12px;border:1px solid #f0d9dc;background:#fdf6f7;border-radius:12px;font-size:12.5px;color:#7a5446;font-family:inherit}.pc-n{font-size:12px;color:#8a6d62;margin-top:4px}.pc-bt{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
   .ps-wrap{padding:6px 4px 20px}.ps-k{font-size:11px;letter-spacing:2px;color:#a8505f;font-weight:700}.ps-wrap h2{font-family:'Playfair Display',serif;font-weight:600;font-size:30px;line-height:1.2;color:#4a3228;margin:10px 0 8px}.ps-by{font-size:12px;color:#8a6d62;font-weight:300;margin-bottom:28px}
   .ps-body p{font-size:15px;line-height:1.95;font-weight:300;margin:0 0 22px;color:#3b2a24}.ps-body h3{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:19px;color:#a8505f;margin:38px 0 14px}
   .ps-duo{display:flex;flex-direction:column;gap:12px;margin:6px 0 24px}.ps-bx{background:#fbf3f3;border-left:3px solid #d9a1aa;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.8;font-weight:300;color:#3b2a24}.ps-bx b{display:block;font-size:10.5px;letter-spacing:1.6px;color:#a8505f;margin-bottom:5px}
@@ -3448,7 +3452,7 @@ async function pausaDespublicar(id){
   if(!res.ok) throw new Error('No se pudo despublicar');
 }
 function pausaCopiar(id, btn){
-  const url = PAUSA_BASE + id;
+  const ee = state.pausaAdm && state.pausaAdm.ediciones.find(z=> z.id === id); const url = ee ? pausaLinkDe(ee) : PAUSA_BASE + id;
   const ok = ()=>{ if(btn){ const t = btn.textContent; btn.textContent = 'Link copiado ✓'; setTimeout(()=>{ btn.textContent = t; }, 1800); } };
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok, ()=>{ prompt('Copia este link', url); }); }
   else { prompt('Copia este link', url); }
@@ -3498,15 +3502,36 @@ function pausaStatsLoad(){
 }
 function pausaStatHtml(e){
   try{ localStorage.setItem('rt_noc', '1'); }catch(_){}
-  pausaStatsLoad();
-  const st = state.pausaStats || {};
-  if(st.cargando) return '<div style="margin-top:12px;font-size:13.5px;color:#8a6d62">📈 Consultando visitas…</div>';
-  if(st.error) return '';
-  const c = st.m && st.m[e.id];
-  if(!c) return '<div style="margin-top:12px;font-size:13.5px;color:#8a6d62">📈 Desde afuera: todavía sin visitas al link</div>';
+  const st = state.pausaStats || {}; const c = st.m && st.m[e.id];
+  if(!c) return '';
   const dias = Object.keys(c.dias).sort().slice(-5).map(d=> formatDate(d) + ': ' + c.dias[d]).join(' · ');
   return `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:#a8505f;font-size:14px">📈 Desde afuera: ${c.vistas} visitas · ${c.gente.size} personas</summary>
     <div style="margin-top:8px;font-size:13.5px;line-height:1.8">Tocaron compartir: <b>${c.compartir}</b><br>Tocaron responder: <b>${c.responder}</b><br>Tocaron tu Instagram: <b>${c.instagram}</b>${dias ? '<br><span style="color:#8a6d62">Últimos días · ' + dias + '</span>' : ''}<br><span style="color:#8a6d62;font-size:12.5px">Las personas son aproximadas, y las alumnas que abren por el link también cuentan.</span></div></details>`;
+}
+function pausaLinkDe(e){ return e.url || (PAUSA_BASE + e.id); }
+function pausaLeyeron(id){
+  if(state.adminLoaded === false) return null;
+  const rows = pnRows().filter(r=> !r.hidden); let n = 0;
+  rows.forEach(r=>{ const d = r.c.data || {}; if(d.pausaVistas && d.pausaVistas[id]) n++; });
+  return { n, total: rows.length };
+}
+function pausaCardHtml(e, i){
+  const hoy = todayISO(), fut = String(e.fecha) > hoy, id = escapeHtml(e.id);
+  if(!state.pausaOpen) state.pausaOpen = {};
+  const abierta = state.pausaOpen[e.id] !== undefined ? state.pausaOpen[e.id] : i === 0;
+  pausaStatsLoad();
+  const L = pausaLeyeron(e.id), S = state.pausaStats && state.pausaStats.m, C = S && S[e.id];
+  const vis = C ? C.vistas : (S ? 0 : '…');
+  const av = e.pushEnviado ? (e.pushCuantas != null ? e.pushCuantas : 0) : null;
+  const chips = fut ? '<em>🗓 programada</em>' : `<em>👀 ${L ? L.n + '/' + L.total : '…'}</em><em>📈 ${vis}</em><em>🔔 ${av != null ? av : '–'}</em>`;
+  const head = `<button type="button" class="pc-hd" data-ptog="${id}"><div class="pc-t"><b>${escapeHtml(e.titulo)}</b><small>${fut ? 'Sale el ' + formatDate(e.fecha) : 'Publicada ' + formatDate(e.fecha)}</small></div><div class="pc-ch">${chips}</div><span class="pc-arr">${abierta ? '⌃' : '⌄'}</span></button>`;
+  if(!abierta) return `<div class="pc">${head}</div>`;
+  const hoyAntes = fut || (e.fecha === hoy && new Date().getHours() < 7);
+  const avTxt = e.pushEnviado ? 'Avisadas ' + formatDate(String(e.pushEnviado).slice(0, 10)) : (hoyAntes ? 'Aviso 7:00 · ' + formatDate(e.fecha) : 'Sin avisar');
+  const tiles = `<div class="pc-tl"><div><b>${L ? L.n + ' de ' + L.total : '…'}</b><small>👀 La leyeron</small></div><div><b>${fut ? '–' : vis}</b><small>📈 Visitas del link</small></div><div><b>${av != null ? av : '–'}</b><small>🔔 ${avTxt}</small></div></div>`;
+  const link = e.publica ? `<input class="pc-lk" readonly value="${escapeHtml(pausaLinkDe(e))}" onclick="this.select()">${fut ? '<div class="pc-n">El link se abre cuando llegue la fecha de salida</div>' : ''}` : '';
+  const bts = `<div class="pc-bt">${e.publica ? `<button class="pn-btn pri" data-pcopy="${id}">Copiar link</button>` : `<button class="pn-btn pri" data-ppub="${id}">🔗 Crear link</button>`}<button class="pn-btn" data-pe="${id}">Editar</button><button class="pn-btn" data-paviso="${id}">🔔 ${e.pushEnviado ? 'Avisar de nuevo' : 'Avisar ahora'}</button>${e.publica ? `<button class="pn-btn" data-pquit="${id}">Quitar link</button>` : ''}</div>`;
+  return `<div class="pc op">${head}<div class="pc-bd">${tiles}${link}${bts}${pausaStatHtml(e)}${fut ? '' : pausaLecturasHtml(e.id)}</div></div>`;
 }
 function pausaAvisoHtml(e){
   const hoy = todayISO(), h = new Date().getHours();
@@ -3568,10 +3593,7 @@ async function pausaAdmRender(main){
     <div class="pn-card"><h2>Respuestas</h2><small>${rl.length ? pausaRespNuevas().length + ' sin leer' : 'Todavía no hay respuestas'}</small>
     ${rl.map((x, i)=>{ const row = pnRows().find(q=> q.key === x.key); return `<div class="pn-cm" style="${x.r.leida ? '' : 'border-left:3px solid #d9667a;padding-left:10px'}"><div><b>${escapeHtml(x.c.displayName)}</b> · ${escapeHtml(x.r.titulo || '')}<small style="float:right">${formatDate(x.r.fecha)}</small></div><div class="t">“${escapeHtml(x.r.texto)}”</div>${x.r.leida ? '' : `<button class="pn-btn" data-pl="${i}">✓ Ya la leí</button> `}${row ? pnWaBtn(row, '') : ''}</div>`; }).join('')}</div>
     <div class="pn-card" style="margin-top:16px"><h2>Cartas</h2><small>Cada una sale en la fecha que elijas</small>
-    ${eds.map(e=>{ const fut = String(e.fecha) > todayISO(); return `<div class="pn-cm" style="margin-top:12px"><div><b>${escapeHtml(e.titulo)}</b><small style="float:right">${fut ? 'Sale el ' + formatDate(e.fecha) : 'Publicada ' + formatDate(e.fecha)}</small></div>
-      ${e.publica ? `<div style="margin:10px 0 6px;font-size:12px;color:#8a6d62">Link para compartir${fut ? ' (se abre cuando llegue la fecha de salida)' : ''}</div><input readonly value="${PAUSA_BASE + escapeHtml(e.id)}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ecd5d9;border-radius:10px;font-size:13px;background:#fbf3f3;margin-bottom:8px"><button class="pn-btn pri" data-pcopy="${escapeHtml(e.id)}">Copiar link</button> <button class="pn-btn" data-pquit="${escapeHtml(e.id)}">Quitar link</button> `
-        : `<button class="pn-btn pri" data-ppub="${escapeHtml(e.id)}" style="margin-top:10px">🔗 Crear link para compartir</button> `}
-      <button class="pn-btn" data-pe="${escapeHtml(e.id)}" style="margin-top:10px">Editar</button>${pausaStatHtml(e)}${pausaAvisoHtml(e)}${fut ? '' : pausaLecturasHtml(e.id)}</div>`; }).join('')}
+    ${eds.map((e, i)=> pausaCardHtml(e, i)).join('')}
     <button class="pn-btn pri" id="pe-new" style="margin-top:12px">+ Nueva carta</button></div>`;
   main.querySelectorAll('[data-pl]').forEach(b=> b.onclick = async ()=>{
     const x = rl[Number(b.getAttribute('data-pl'))]; if(!x) return;
@@ -3594,6 +3616,7 @@ async function pausaAdmRender(main){
     try{ const j = await pausaPushCall({ modo: 'ahora', id }); const r = (j.resumen && j.resumen[0]) || {}; alert('Listo. Se envió a ' + (r.enviadas || 0) + ' alumnas' + (r.fallidas ? ' (' + r.fallidas + ' no se pudieron)' : '')); state.pausaAdm = null; state.pausa = null; state.pushInfo = null; render(); }
     catch(e){ alert('No se pudo enviar: ' + e.message); b.disabled = false; b.textContent = '🔔 Avisar ahora'; }
   });
+  main.querySelectorAll('[data-ptog]').forEach(b=> b.onclick = ()=>{ const id = b.getAttribute('data-ptog'); const idx = eds.findIndex(z=> z.id === id); const cur = state.pausaOpen && state.pausaOpen[id] !== undefined ? state.pausaOpen[id] : idx === 0; state.pausaOpen = state.pausaOpen || {}; state.pausaOpen[id] = !cur; render(); });
   main.querySelectorAll('[data-pcopy]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); pausaCopiar(b.getAttribute('data-pcopy'), b); });
   main.querySelectorAll('[data-pe]').forEach(b=> b.onclick = ()=>{ const e = state.pausaAdm.ediciones.find(z=> z.id === b.getAttribute('data-pe')); if(e){ state.pausaEd = JSON.parse(JSON.stringify(e)); state.pausaEd.publicaAntes = !!e.publica; render(); } });
   document.getElementById('pe-new').onclick = ()=>{ state.pausaEd = { id: 'e' + Date.now().toString(36), titulo: '', fecha: todayISO(), texto: '', respuesta: true, nuevo: true }; render(); };
