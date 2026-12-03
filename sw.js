@@ -1,5 +1,5 @@
 // RussTrainer · funciona sin conexión: guarda la app y la abre aunque no haya datos.
-const V = 'rt-shell-v2';
+const V = 'rt-shell-v3';
 const SHELL = ['./', './index.html', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,4 +18,22 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html')))
   );
+});
+
+// Avisos al celular: "Russ dejó algo para ti"
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Russ dejó algo para ti', {
+    body: d.body || 'Tómate una pausa', icon: 'apple-touch-icon.png', badge: 'apple-touch-icon.png',
+    tag: d.tag || 'pausa', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    let m = null; try { m = new URL(url, self.location.href).searchParams.get('pausa'); } catch (_) {}
+    for (const c of cs) { if ('focus' in c) { c.postMessage({ pausa: m }); return c.focus(); } }
+    return clients.openWindow(url);
+  }));
 });

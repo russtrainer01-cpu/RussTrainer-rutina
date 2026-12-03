@@ -1333,6 +1333,7 @@
   .ps-cov{background:#f4ece4;border-radius:22px;height:190px;display:flex;align-items:center;justify-content:center;margin:0 0 22px}.ps-cov svg{width:150px}
   .ps-share{text-align:center;margin:26px 0 8px}.ps-share button{background:none;border:0;font-weight:400;border-bottom:1px solid #e3c3c8;color:#a8505f;font-family:inherit;font-size:13.5px;padding:0 0 3px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
   .ps-body .ps-sg{text-align:center;margin-top:30px;font-size:13.5px;line-height:1.7;color:#7a5446}.ps-sg span{font-family:'Playfair Display',serif;font-size:19px;color:#4a3228}.ps-firma{display:block;width:140px;margin:8px auto 0}
+  .ps-aviso{border:1px solid #f0d9dc;border-radius:16px;padding:12px 14px;margin:0 0 14px;font-size:13.5px;font-weight:300;display:flex;gap:10px;align-items:center;justify-content:space-between;line-height:1.5}.ps-aviso button{flex:none;border:1px solid #a8505f;background:#fff;color:#a8505f;border-radius:999px;padding:7px 14px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
   .ps-wrap{padding:6px 4px 20px}.ps-k{font-size:11px;letter-spacing:2px;color:#a8505f;font-weight:700}.ps-wrap h2{font-family:'Playfair Display',serif;font-weight:600;font-size:30px;line-height:1.2;color:#4a3228;margin:10px 0 8px}.ps-by{font-size:12px;color:#8a6d62;font-weight:300;margin-bottom:28px}
   .ps-body p{font-size:15px;line-height:1.95;font-weight:300;margin:0 0 22px;color:#3b2a24}.ps-body h3{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:19px;color:#a8505f;margin:38px 0 14px}
   .ps-duo{display:flex;flex-direction:column;gap:12px;margin:6px 0 24px}.ps-bx{background:#fbf3f3;border-left:3px solid #d9a1aa;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.8;font-weight:300;color:#3b2a24}.ps-bx b{display:block;font-size:10.5px;letter-spacing:1.6px;color:#a8505f;margin-bottom:5px}
@@ -3310,6 +3311,26 @@ function renderSupCart(app){
   };
 }
 
+// ---- Avisos al celular (notificaciones push) ----
+const VAPID_PUB = 'BLNAyzs0blnlsafauIQyW9GpoGiiC339aw7wY3bHPmJKu7TCFBBWaNNFcXEM_pw_HCuQQzw6mxYWlTCsspPatWg';
+function pushOk(){ return !!(('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window)); }
+function pushKey(s){ const b = (s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'); const r = atob(b); const o = new Uint8Array(r.length); for(let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+async function pushSuscribir(){
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey(VAPID_PUB) });
+  const j = sub.toJSON();
+  if(!state.preview && state.data){ const a = state.data.pushSub; if(!a || a.endpoint !== j.endpoint){ state.data.pushSub = j; saveClienta(state.clienta, state.data); } }
+}
+async function pushActivar(){
+  if(!pushOk() || state.preview) return 'no';
+  try{ const p = await Notification.requestPermission(); if(p !== 'granted') return p; await pushSuscribir(); return 'granted'; }catch(e){ return 'error'; }
+}
+function pushSync(){
+  if(state.pushSynced || !pushOk() || state.preview || !state.data) return;
+  state.pushSynced = true;
+  if(Notification.permission === 'granted') pushSuscribir().catch(()=>{});
+}
 // ---- Pausa: cartas de Russ (newsletter) ----
 const PAUSA_SVG = '<svg viewBox="0 0 220 170" width="100%" aria-hidden="true"><g fill="none" stroke="#7a5446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="46" y="70" width="128" height="82" rx="8" fill="#fbf7f2"/><path d="M46 78l64 44 64-44"/><rect x="68" y="22" width="84" height="80" rx="6" fill="#fff"/><path d="M110 80c-14-10-22-18-22-28a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 10-8 18-22 28z" fill="#d9667a"/><path d="M46 152l54-38M174 152l-54-38"/></g></svg>';
 async function pausaLoad(){
@@ -3361,7 +3382,10 @@ function renderPausa(app){
   if(!sel){
     state.pausaSel = null;
     app.innerHTML = `<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">Pausa</h1><div class="sp-s">Cartas de Russ para tomarte un respiro</div>
+      ${pushOk() && !state.preview && Notification.permission === 'default' ? '<div class="ps-aviso"><span>🔔 Activa los avisos para enterarte apenas Russ deje una carta</span><button type="button" id="ps-push">Activar</button></div>' : ''}
       ${eds.length ? eds.map(e=>{ const nu = pausaNoLeidas().some(x=> x.id === e.id); const mn = Math.max(1, Math.ceil(String(e.texto).split(/\s+/).length / 180)); return `<button class="ps-card" data-ps="${escapeHtml(e.id)}"><div class="ps-k">EDICIÓN ${pausaNum(e)}</div><b>${escapeHtml(e.titulo)}</b><small>${formatDate(e.fecha)} · ${mn} min de lectura</small>${nu ? '<i class="ps-new"></i>' : ''}</button>`; }).join('') : '<div class="empty">Aquí van a llegar las cartas que Russ deja para ti.</div>'}</div>`;
+    const pb = document.getElementById('ps-push');
+    if(pb) pb.onclick = async ()=>{ const r = await pushActivar(); if(r === 'granted' || r === 'denied') render(); else pb.textContent = 'No se pudo'; };
     app.querySelectorAll('[data-ps]').forEach(b=> b.onclick = ()=>{ state.pausaSel = b.getAttribute('data-ps'); window.scrollTo(0,0); render(); });
     return;
   }
@@ -3405,10 +3429,12 @@ async function mountPausaCarta(){
   const e = pausaNoLeidas().find(x=> !av[x.id]); if(!e) return;
   state.pausaCartaCerrada = true;
   const o = document.createElement('div'); o.id = 'pausa-flot';
-  o.innerHTML = `<div class="pausa-card" role="dialog" aria-modal="true"><div style="background:#f4ece4;border-radius:18px;padding:14px 0;margin-bottom:4px"><div style="width:120px;margin:0 auto">${PAUSA_SVG}</div></div><h4>Russ dejó algo para ti</h4><p>Tómate una pausa. Es una carta cortita, y es solo para ti</p><button type="button" class="pausa-ok" id="pausa-ok">Leer mi carta</button><button type="button" class="pausa-no" id="pausa-no">Ahora no</button></div>`;
+  o.innerHTML = `<div class="pausa-card" role="dialog" aria-modal="true"><div style="background:#f4ece4;border-radius:18px;padding:14px 0;margin-bottom:4px"><div style="width:120px;margin:0 auto">${PAUSA_SVG}</div></div><h4>Russ dejó algo para ti</h4><p>Tómate una pausa. Es una carta cortita, y es solo para ti</p><button type="button" class="pausa-ok" id="pausa-ok">Leer mi carta</button><button type="button" class="pausa-no" id="pausa-no">Ahora no</button>${pushOk() && !state.preview && Notification.permission === 'default' ? '<button type="button" class="pausa-no" id="pausa-push" style="display:block;margin:10px auto 0;color:#a8505f">🔔 Avisarme cuando Russ deje otra carta</button>' : ''}</div>`;
   document.body.appendChild(o);
   const marca = ()=>{ if(!state.preview && state.data){ if(!state.data.pausaAvisada) state.data.pausaAvisada = {}; state.data.pausaAvisada[e.id] = todayISO(); saveClienta(state.clienta, state.data); } o.remove(); };
   document.getElementById('pausa-no').onclick = marca;
+  const pp = document.getElementById('pausa-push');
+  if(pp) pp.onclick = async ()=>{ const r = await pushActivar(); pp.textContent = r === 'granted' ? 'Listo, te voy a avisar 🤍' : 'No se pudieron activar los avisos'; pp.onclick = null; };
   document.getElementById('pausa-ok').onclick = ()=>{ marca(); state.pausaSel = e.id; state.view = 'pausa'; window.scrollTo(0,0); render(); };
 }
 // Panel: respuestas y ediciones de Pausa
@@ -3451,6 +3477,19 @@ function pausaLecturasHtml(id){
     <div style="margin-top:8px;font-size:13.5px;line-height:1.7"><b>Ya la leyeron</b><br>${leyo.length ? leyo.map(x=> escapeHtml(x.n) + ' <span style="color:#8a6d62">· ' + formatDate(x.f) + '</span>').join('<br>') : '—'}
     <div style="margin-top:8px"><b>Vieron la cartita pero no la abrieron</b><br>${escapeHtml(li(vio))}</div>
     <div style="margin-top:8px"><b>Todavía no la ven</b><br>${escapeHtml(li(no))}</div></div></details>`;
+}
+async function pausaPushCall(body){
+  const res = await fetch(SUPABASE_URL + '/functions/v1/pausa-push', { method: 'POST', headers: await sbH({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
+  const j = await res.json().catch(()=>({})); if(!res.ok) throw new Error(j.error || 'No se pudo');
+  return j;
+}
+function pausaAvisoHtml(e){
+  const hoy = todayISO(), h = new Date().getHours();
+  let st;
+  if(e.pushEnviado) st = '🔔 Aviso enviado el ' + formatDate(String(e.pushEnviado).slice(0, 10)) + ' a ' + (e.pushCuantas != null ? e.pushCuantas : '') + ' alumnas';
+  else if(e.fecha > hoy || (e.fecha === hoy && h < 7)) st = '🔔 Se envía solo a las 7:00 del ' + formatDate(e.fecha);
+  else st = '🔔 Todavía no se envió el aviso';
+  return `<div style="margin-top:12px;font-size:13px;color:#8a6d62">${st}</div><button class="pn-btn" data-paviso="${escapeHtml(e.id)}" style="margin-top:8px">🔔 ${e.pushEnviado ? 'Avisar de nuevo' : 'Avisar ahora'}</button>`;
 }
 async function pausaAdmRender(main){
   if(!state.pausaAdm){
@@ -3497,14 +3536,17 @@ async function pausaAdmRender(main){
     return;
   }
   const rl = pausaRespList();
+  if(!state.pushInfo){ state.pushInfo = { cargando: true }; pausaPushCall({ modo: 'contar' }).then(j=>{ state.pushInfo = j; if(state.view === 'admin-list' && state.panelSec === 'pausa' && !state.pausaEd) render(); }).catch(()=>{ state.pushInfo = { error: true }; }); }
+  const pi = state.pushInfo || {};
   main.innerHTML = `<h1 class="pn-h1">Pausa</h1><p class="pn-sub">Tus cartas y lo que te responden las alumnas</p>
+    <div class="pn-card" style="margin-bottom:16px;padding:14px 18px"><b>🔔 Avisos al celular</b><div style="font-size:13.5px;color:#8a6d62;margin-top:4px;line-height:1.6">${pi.suscritas != null ? 'Los tienen activados <b>' + pi.suscritas + ' de ' + pi.total + '</b> alumnas. Las demás pueden activarlos desde la cartita o desde Pausa' : (pi.error ? 'No pude consultar los avisos ahora' : 'Consultando…')}</div></div>
     <div class="pn-card"><h2>Respuestas</h2><small>${rl.length ? pausaRespNuevas().length + ' sin leer' : 'Todavía no hay respuestas'}</small>
     ${rl.map((x, i)=>{ const row = pnRows().find(q=> q.key === x.key); return `<div class="pn-cm" style="${x.r.leida ? '' : 'border-left:3px solid #d9667a;padding-left:10px'}"><div><b>${escapeHtml(x.c.displayName)}</b> · ${escapeHtml(x.r.titulo || '')}<small style="float:right">${formatDate(x.r.fecha)}</small></div><div class="t">“${escapeHtml(x.r.texto)}”</div>${x.r.leida ? '' : `<button class="pn-btn" data-pl="${i}">✓ Ya la leí</button> `}${row ? pnWaBtn(row, '') : ''}</div>`; }).join('')}</div>
     <div class="pn-card" style="margin-top:16px"><h2>Cartas</h2><small>Cada una sale en la fecha que elijas</small>
     ${eds.map(e=>{ const fut = String(e.fecha) > todayISO(); return `<div class="pn-cm" style="margin-top:12px"><div><b>${escapeHtml(e.titulo)}</b><small style="float:right">${fut ? 'Sale el ' + formatDate(e.fecha) : 'Publicada ' + formatDate(e.fecha)}</small></div>
       ${e.publica ? `<div style="margin:10px 0 6px;font-size:12px;color:#8a6d62">Link para compartir${fut ? ' (se abre cuando llegue la fecha de salida)' : ''}</div><input readonly value="${PAUSA_BASE + escapeHtml(e.id)}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ecd5d9;border-radius:10px;font-size:13px;background:#fbf3f3;margin-bottom:8px"><button class="pn-btn pri" data-pcopy="${escapeHtml(e.id)}">Copiar link</button> <button class="pn-btn" data-pquit="${escapeHtml(e.id)}">Quitar link</button> `
         : `<button class="pn-btn pri" data-ppub="${escapeHtml(e.id)}" style="margin-top:10px">🔗 Crear link para compartir</button> `}
-      <button class="pn-btn" data-pe="${escapeHtml(e.id)}" style="margin-top:10px">Editar</button>${fut ? '' : pausaLecturasHtml(e.id)}</div>`; }).join('')}
+      <button class="pn-btn" data-pe="${escapeHtml(e.id)}" style="margin-top:10px">Editar</button>${pausaAvisoHtml(e)}${fut ? '' : pausaLecturasHtml(e.id)}</div>`; }).join('')}
     <button class="pn-btn pri" id="pe-new" style="margin-top:12px">+ Nueva carta</button></div>`;
   main.querySelectorAll('[data-pl]').forEach(b=> b.onclick = async ()=>{
     const x = rl[Number(b.getAttribute('data-pl'))]; if(!x) return;
@@ -3520,6 +3562,13 @@ async function pausaAdmRender(main){
   };
   main.querySelectorAll('[data-ppub]').forEach(b=> b.onclick = ()=> pubSet(b.getAttribute('data-ppub'), true, b));
   main.querySelectorAll('[data-pquit]').forEach(b=> b.onclick = ()=> pubSet(b.getAttribute('data-pquit'), false, b));
+  main.querySelectorAll('[data-paviso]').forEach(b=> b.onclick = async ()=>{
+    const id = b.getAttribute('data-paviso'); const n = (state.pushInfo && state.pushInfo.suscritas) || 0;
+    if(!confirm('Enviar ahora el aviso "Russ dejó algo para ti" a las alumnas que tienen los avisos activados (' + n + ')?')) return;
+    b.disabled = true; b.textContent = 'Enviando…';
+    try{ const j = await pausaPushCall({ modo: 'ahora', id }); const r = (j.resumen && j.resumen[0]) || {}; alert('Listo. Se envió a ' + (r.enviadas || 0) + ' alumnas' + (r.fallidas ? ' (' + r.fallidas + ' no se pudieron)' : '')); state.pausaAdm = null; state.pausa = null; state.pushInfo = null; render(); }
+    catch(e){ alert('No se pudo enviar: ' + e.message); b.disabled = false; b.textContent = '🔔 Avisar ahora'; }
+  });
   main.querySelectorAll('[data-pcopy]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); pausaCopiar(b.getAttribute('data-pcopy'), b); });
   main.querySelectorAll('[data-pe]').forEach(b=> b.onclick = ()=>{ const e = state.pausaAdm.ediciones.find(z=> z.id === b.getAttribute('data-pe')); if(e){ state.pausaEd = JSON.parse(JSON.stringify(e)); state.pausaEd.publicaAntes = !!e.publica; render(); } });
   document.getElementById('pe-new').onclick = ()=>{ state.pausaEd = { id: 'e' + Date.now().toString(36), titulo: '', fecha: todayISO(), texto: '', respuesta: true, nuevo: true }; render(); };
@@ -6150,6 +6199,7 @@ function renderMain(){
     `;
     mountAvisoPago();
     Promise.resolve(mountBienvenida()).then(()=>mountPausaCarta());
+    pushSync();
     mountRespuestas();
     mountResumenMes();
     if(heroDay){
@@ -7206,6 +7256,7 @@ async function onEnter(){
       state.routineDay = v.day;
     }
   }catch(e){}
+  try{ const pm = new URLSearchParams(location.search).get('pausa'); if(pm){ state.pausa = null; state.pausaSel = pm; state.view = 'pausa'; history.replaceState(null, '', location.pathname); } }catch(e){}
   render();
 }
 
@@ -7348,6 +7399,7 @@ async function restoreSession(){
       state.routineDay = v.day;
     }
   }catch(e){}
+  try{ const pm = new URLSearchParams(location.search).get('pausa'); if(pm){ state.pausa = null; state.pausaSel = pm; state.view = 'pausa'; history.replaceState(null, '', location.pathname); } }catch(e){}
   render();
 }
 
@@ -7370,6 +7422,7 @@ try{
   }
 }catch(e){}
 try{ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (ev)=>{ const m = ev.data && ev.data.pausa; if(m && state.clienta && state.data){ state.pausa = null; state.pausaSel = m; state.view = 'pausa'; window.scrollTo(0,0); render(); } }); }catch(e){}
 render();
 restoreSession().then(updateOfflinePill);
 </script>
