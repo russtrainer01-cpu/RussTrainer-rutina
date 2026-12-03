@@ -1189,7 +1189,9 @@
   .au-ed .au-up{cursor:pointer}
   .au-ed .au-st{font-size:12.5px;color:#8a5548;font-weight:600}
   .au-ed .au-rec{background:#a8505f;color:#fff;border-color:#a8505f}
-  .bonus-card{background:#fff6d6;border:1.5px solid #f0cf5a;border-radius:20px;padding:16px 16px 14px;margin:6px 0 4px}
+  .bonus-card{display:flex;background:#fff6d6;border:1.5px solid #f0cf5a;border-radius:20px;overflow:hidden;margin:6px 0 4px}
+  .bonus-band{flex:none;width:36px;background:#f0c63c;color:#5b4300;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:2.4px;writing-mode:vertical-rl;transform:rotate(180deg)}
+  .bonus-in{flex:1;min-width:0;padding:15px 15px 14px}
   .bonus-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
   .bonus-tag{background:#f0c63c;color:#5b4300;border-radius:999px;font-size:10.5px;letter-spacing:1.4px;font-weight:700;padding:4px 10px}
   .bonus-mom{font-size:12px;color:#7a5b00;font-weight:700}
@@ -6276,13 +6278,13 @@ function renderMain(){
         const nk = 'bonusnota-' + state.routineDay;
         const bx = document.createElement('div'); bx.className = 'bonus-card' + (hecho ? ' bonus-done' : '');
         bx.innerHTML = `
-          <div class="bonus-top"><span class="bonus-tag">BONUS EXTRA</span><span class="bonus-mom">${escapeHtml(bn.momento || '')}</span></div>
+          <div class="bonus-band">BONUS EXTRA</div><div class="bonus-in">
           <div class="bonus-n">${escapeHtml(bn.titulo || 'Cardio')}</div>
-          <div class="bonus-fuera">Fuera de la rutina de hoy</div>
+          <div class="bonus-fuera">${escapeHtml(bn.momento || '')} · fuera de la rutina de hoy</div>
           ${bn.detalle ? `<div class="bonus-d">${escapeHtml(bn.detalle)}</div>` : ''}
           ${(bn.pasos || []).map((ps, pi)=> `<div class="bonus-paso"><span><b>${escapeHtml(ps.ejercicio)}</b>${ps.reps ? ' · ' + escapeHtml(ps.reps) : ''}</span>${ps.video ? `<button class="video-btn" data-videotoggle="bonus-${pi}">🎥 ${state.uiVideoOpen['bonus-' + pi] ? 'Ocultar técnica' : 'Ver técnica'}</button>` : ''}</div>${ps.video && state.uiVideoOpen['bonus-' + pi] ? `<div class="video-embed-wrap"><iframe src="${escapeHtml(youtubeEmbedUrl(ps.video))}" allow="encrypted-media"></iframe></div>` : ''}`).join('')}
           ${bn.nota ? `<button class="video-btn" style="margin-top:10px" data-videotoggle="${escapeHtml(nk)}">💡 ${state.uiVideoOpen[nk] ? 'Ocultar consejo' : (bn.notaTitulo || 'Ver consejo')}</button>${state.uiVideoOpen[nk] ? `<div class="bonus-nota">${escapeHtml(bn.nota)}</div>` : ''}` : ''}
-          <button class="bonus-ok" id="bonus-hecho" type="button">${hecho ? '✓ Hecho' : '✓ Lo hice'}</button>`;
+          <button class="bonus-ok" id="bonus-hecho" type="button">${hecho ? '✓ Hecho' : '✓ Lo hice'}</button></div>`;
         wrap.appendChild(bx);
         bx.querySelector('#bonus-hecho').onclick = ()=>{
           if(!state.data.bonusHechos) state.data.bonusHechos = {};
