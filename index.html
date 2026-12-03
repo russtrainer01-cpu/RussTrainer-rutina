@@ -2729,6 +2729,7 @@ async function saveTrainerEvents(events){
 }
 
 async function loadAdminData(){
+  state.adminLoaded = false;
   state.adminData = {};
   state.adminLoadErr = false;
   let extra = [], ok = false;
@@ -2747,6 +2748,7 @@ async function loadAdminData(){
     const displayName = (cfg && cfg.nombre) || (key.charAt(0).toUpperCase() + key.slice(1));
     state.adminData[key] = { displayName, data };
   }
+  state.adminLoaded = true;
   render();
 }
 
@@ -3424,6 +3426,7 @@ function pausaRespList(){
 }
 function pausaRespNuevas(){ return pausaRespList().filter(x=> !x.r.leida); }
 function pausaLecturasHtml(id){
+  if(state.adminLoaded === false) return '<div style="margin-top:12px;font-size:13.5px;color:#8a6d62">👀 Cargando a tus alumnas…</div>';
   const rows = pnRows().filter(r=> !r.hidden);
   const leyo = [], vio = [], no = [];
   rows.forEach(r=>{
