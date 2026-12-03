@@ -34,7 +34,7 @@
   .pens{background:#f9ecee;border-radius:18px;padding:20px;margin:34px 0 30px}.pens b{font-size:11px;letter-spacing:1.6px;color:#a8505f}
   .pens div{font-family:'Playfair Display',serif;font-size:20px;line-height:1.5;color:#4a3228;margin-top:8px}
   .wa{border:1px solid #f0d9dc;border-radius:18px;padding:18px;margin:0 0 28px;text-align:center}
-  .wa h5{margin:0 0 4px;font-family:'Playfair Display',serif;font-size:19px;color:#4a3228;font-weight:600}
+  .wa h5{margin:0 0 14px;font-family:'Playfair Display',serif;font-size:19px;line-height:1.4;color:#4a3228;font-weight:600}
   .wa small{display:block;color:#8a6d62;font-weight:300;font-size:13px;margin-bottom:14px}
   .wa a{display:block;background:#a8505f;color:#fff;text-decoration:none;border-radius:999px;padding:13px;font-weight:700;font-size:15px}
   .ft{margin-top:50px;padding-top:22px;border-top:1px solid #f0e2e2;text-align:center;font-size:13px;color:#8a6d62;font-weight:300;line-height:1.7}
@@ -49,23 +49,31 @@ const SUPABASE_URL = 'https://yarqttoduryzhinnxgio.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_IKFhc2x6r1AdB0IS8b4Nlw_TwowDq34';
 const w = document.getElementById('w');
 function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function ctaHtml(wa, titulo, msg){
+  return wa ? `<div class="wa"><h5>${esc(msg)}</h5><a href="https://wa.me/${wa}?text=${encodeURIComponent('Hola Russ leí tu carta ' + titulo)}">Escribirle a Russ por WhatsApp</a></div>` : '';
+}
 function parse(texto, wa, titulo){
   const blocks = String(texto).replace(/\r/g, '').split(/\n\s*\n/);
-  let out = '', cajas = [];
-  const flush = ()=>{ if(cajas.length){ out += '<div class="duo">' + cajas.join('') + '</div>'; cajas = []; } };
-  const cta = wa ? `<div class="wa"><h5>Cuéntame cómo te va</h5><small>Escríbeme, me encantaría leerte</small><a href="https://wa.me/${wa}?text=${encodeURIComponent('Hola Russ leí tu carta ' + titulo)}">Escribirle a Russ por WhatsApp</a></div>` : '';
+  const out = []; let cajas = [];
+  const flush = ()=>{ if(cajas.length){ out.push({ h: '<div class="duo">' + cajas.join('') + '</div>' }); cajas = []; } };
   blocks.forEach(b=>{
     const t = b.trim(); if(!t) return;
-    if(t === '[[respuesta]]'){ flush(); out += cta; }
-    else if(t.indexOf('## ') === 0){ flush(); out += '<h3>' + esc(t.slice(3).trim()) + '</h3>'; }
+    if(t === '[[respuesta]]'){
+      flush();
+      let msg = 'Respóndeme si quieres. Me encantaría leerte.';
+      const last = out[out.length - 1];
+      if(last && last.p){ msg = last.p; out.pop(); }
+      out.push({ h: ctaHtml(wa, titulo, msg), cta: true });
+    }
+    else if(t.indexOf('## ') === 0){ flush(); out.push({ h: '<h3>' + esc(t.slice(3).trim()) + '</h3>' }); }
     else if(t.indexOf('> ') === 0){
       t.split('\n').forEach(l=>{ l = l.replace(/^>\s*/, ''); const i = l.indexOf('|'); if(i < 0) return; cajas.push('<div class="bx"><b>' + esc(l.slice(0, i).trim().toUpperCase()) + '</b>' + esc(l.slice(i + 1).trim()) + '</div>'); });
     }
-    else if(t.indexOf('?? ') === 0){ flush(); out += '<div class="pens"><b>PARA PENSAR</b><div>' + esc(t.slice(3).trim()) + '</div></div>'; }
-    else { flush(); out += '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>'; }
+    else if(t.indexOf('?? ') === 0){ flush(); out.push({ h: '<div class="pens"><b>PARA PENSAR</b><div>' + esc(t.slice(3).trim()) + '</div></div>' }); }
+    else { flush(); out.push({ h: '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>', p: t.replace(/\n/g, ' ') }); }
   });
   flush();
-  return out.replace(/\s?\{nombre\}/g, '');
+  return out.map(x=> x.h).join('').replace(/\s?\{nombre\}/g, '');
 }
 (async ()=>{
   const id = 'e-enero';
@@ -80,7 +88,7 @@ function parse(texto, wa, titulo){
   const mn = Math.max(1, Math.ceil(String(d.texto).split(/\s+/).length / 180));
   const wa = String(d.wa || '').replace(/\D/g, '');
   let body = parse(d.texto, wa, d.titulo);
-  if(wa && body.indexOf('class="wa"') < 0) body += `<div class="wa"><h5>Cuéntame cómo te va</h5><small>Escríbeme, me encantaría leerte</small><a href="https://wa.me/${wa}?text=${encodeURIComponent('Hola Russ leí tu carta ' + d.titulo)}">Escribirle a Russ por WhatsApp</a></div>`;
+  if(wa && body.indexOf('class="wa"') < 0) body += ctaHtml(wa, d.titulo, 'Respóndeme si quieres. Me encantaría leerte.');
   w.innerHTML = `<div class="br">russ.trainer</div><div class="cov"><svg viewBox="0 0 220 170" width="100%" aria-hidden="true"><g fill="none" stroke="#7a5446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="46" y="70" width="128" height="82" rx="8" fill="#fbf7f2"/><path d="M46 78l64 44 64-44"/><rect x="68" y="22" width="84" height="80" rx="6" fill="#fff"/><path d="M110 80c-14-10-22-18-22-28a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 10-8 18-22 28z" fill="#d9667a"/><path d="M46 152l54-38M174 152l-54-38"/></g></svg></div><div class="k">CARTA DE RUSS</div><h1>${esc(d.titulo)}</h1><div class="by">Una carta de Russ · ${mn} min de lectura</div><div class="b">${body}</div><div class="ft"><b>Russ</b><br>Entrenadora personal</div>`;
 })();
 </script>
