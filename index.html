@@ -3483,6 +3483,31 @@ async function pausaPushCall(body){
   const j = await res.json().catch(()=>({})); if(!res.ok) throw new Error(j.error || 'No se pudo');
   return j;
 }
+function pausaStatsLoad(){
+  if(state.pausaStats) return; state.pausaStats = { cargando: true };
+  (async()=>{
+    try{
+      const res = await fetch(SUPABASE_URL + '/rest/v1/pausa_eventos?select=carta,tipo,visitante,dia&order=id.desc&limit=20000', { headers: await sbH() });
+      const rows = await res.json(); if(!res.ok) throw new Error('x');
+      const m = {};
+      rows.forEach(r=>{ const c = m[r.carta] || (m[r.carta] = { vistas: 0, gente: new Set(), compartir: 0, responder: 0, instagram: 0, dias: {} }); if(r.tipo === 'vista'){ c.vistas++; c.gente.add(r.visitante); c.dias[r.dia] = (c.dias[r.dia] || 0) + 1; } else c[r.tipo]++; });
+      state.pausaStats = { m };
+    }catch(e){ state.pausaStats = { error: true }; }
+    if(state.view === 'admin-list' && state.panelSec === 'pausa' && !state.pausaEd) render();
+  })();
+}
+function pausaStatHtml(e){
+  try{ localStorage.setItem('rt_noc', '1'); }catch(_){}
+  pausaStatsLoad();
+  const st = state.pausaStats || {};
+  if(st.cargando) return '<div style="margin-top:12px;font-size:13.5px;color:#8a6d62">📈 Consultando visitas…</div>';
+  if(st.error) return '';
+  const c = st.m && st.m[e.id];
+  if(!c) return '<div style="margin-top:12px;font-size:13.5px;color:#8a6d62">📈 Desde afuera: todavía sin visitas al link</div>';
+  const dias = Object.keys(c.dias).sort().slice(-5).map(d=> formatDate(d) + ': ' + c.dias[d]).join(' · ');
+  return `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:#a8505f;font-size:14px">📈 Desde afuera: ${c.vistas} visitas · ${c.gente.size} personas</summary>
+    <div style="margin-top:8px;font-size:13.5px;line-height:1.8">Tocaron compartir: <b>${c.compartir}</b><br>Tocaron responder: <b>${c.responder}</b><br>Tocaron tu Instagram: <b>${c.instagram}</b>${dias ? '<br><span style="color:#8a6d62">Últimos días · ' + dias + '</span>' : ''}<br><span style="color:#8a6d62;font-size:12.5px">Las personas son aproximadas, y las alumnas que abren por el link también cuentan.</span></div></details>`;
+}
 function pausaAvisoHtml(e){
   const hoy = todayISO(), h = new Date().getHours();
   let st;
@@ -3546,7 +3571,7 @@ async function pausaAdmRender(main){
     ${eds.map(e=>{ const fut = String(e.fecha) > todayISO(); return `<div class="pn-cm" style="margin-top:12px"><div><b>${escapeHtml(e.titulo)}</b><small style="float:right">${fut ? 'Sale el ' + formatDate(e.fecha) : 'Publicada ' + formatDate(e.fecha)}</small></div>
       ${e.publica ? `<div style="margin:10px 0 6px;font-size:12px;color:#8a6d62">Link para compartir${fut ? ' (se abre cuando llegue la fecha de salida)' : ''}</div><input readonly value="${PAUSA_BASE + escapeHtml(e.id)}" onclick="this.select()" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #ecd5d9;border-radius:10px;font-size:13px;background:#fbf3f3;margin-bottom:8px"><button class="pn-btn pri" data-pcopy="${escapeHtml(e.id)}">Copiar link</button> <button class="pn-btn" data-pquit="${escapeHtml(e.id)}">Quitar link</button> `
         : `<button class="pn-btn pri" data-ppub="${escapeHtml(e.id)}" style="margin-top:10px">🔗 Crear link para compartir</button> `}
-      <button class="pn-btn" data-pe="${escapeHtml(e.id)}" style="margin-top:10px">Editar</button>${pausaAvisoHtml(e)}${fut ? '' : pausaLecturasHtml(e.id)}</div>`; }).join('')}
+      <button class="pn-btn" data-pe="${escapeHtml(e.id)}" style="margin-top:10px">Editar</button>${pausaStatHtml(e)}${pausaAvisoHtml(e)}${fut ? '' : pausaLecturasHtml(e.id)}</div>`; }).join('')}
     <button class="pn-btn pri" id="pe-new" style="margin-top:12px">+ Nueva carta</button></div>`;
   main.querySelectorAll('[data-pl]').forEach(b=> b.onclick = async ()=>{
     const x = rl[Number(b.getAttribute('data-pl'))]; if(!x) return;
