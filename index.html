@@ -3397,6 +3397,21 @@ async function mountPausaCarta(){
   document.getElementById('pausa-ok').onclick = ()=>{ marca(); state.pausaSel = e.id; state.view = 'pausa'; window.scrollTo(0,0); render(); };
 }
 // Panel: respuestas y ediciones de Pausa
+const PAUSA_BASE = 'https://russtrainer01-cpu.github.io/RussTrainer-rutina/carta.html?c=';
+async function pausaPublicar(ed){
+  let wa = ''; try{ const sp = await dbGet('catalogo:suplementos'); wa = (sp && sp.whatsapp) || ''; }catch(e){}
+  await dbSet('pausa-publica:' + ed.id, { titulo: ed.titulo, fecha: ed.fecha, texto: ed.texto, wa });
+}
+async function pausaDespublicar(id){
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/clientes?nombre=eq.${encodeURIComponent('pausa-publica:' + id)}`, { method: 'DELETE', headers: await sbH() });
+  if(!res.ok) throw new Error('No se pudo despublicar');
+}
+function pausaCopiar(id, btn){
+  const url = PAUSA_BASE + id;
+  const ok = ()=>{ if(btn){ const t = btn.textContent; btn.textContent = 'Link copiado ✓'; setTimeout(()=>{ btn.textContent = t; }, 1800); } };
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok, ()=>{ prompt('Copia este link', url); }); }
+  else { prompt('Copia este link', url); }
+}
 function pausaRespList(){
   const out = [];
   Object.keys(state.adminData || {}).forEach(key=>{
@@ -3421,22 +3436,31 @@ async function pausaAdmRender(main){
       <label class="pn-lb" style="margin-top:12px">Sale el día</label><input class="pn-in" type="date" id="pe-f" value="${escapeHtml(ed.fecha)}">
       <label class="pn-lb" style="margin-top:12px">Texto</label><textarea class="pn-in" id="pe-x" style="width:100%;box-sizing:border-box;min-height:380px;line-height:1.6">${escapeHtml(ed.texto)}</textarea>
       <small style="display:block;color:#8a6d62;line-height:1.7;margin:8px 0 14px">Una línea en blanco separa los párrafos<br><b>## </b>al inicio es un subtítulo · <b>&gt; ETIQUETA | texto</b> es una cajita, dos seguidas quedan juntas · <b>?? </b>al inicio es el Para pensar · <b>[[respuesta]]</b> sola en una línea marca dónde va la cajita para que te respondan · <b>{nombre}</b> pone el nombre de cada alumna</small>
-      <label style="font-size:14px"><input type="checkbox" id="pe-r" ${ed.respuesta === false ? '' : 'checked'}> Que puedan responderme</label>
+      <label style="font-size:14px"><input type="checkbox" id="pe-r" ${ed.respuesta === false ? '' : 'checked'}> Que mis alumnas puedan responderme</label>
+      <div style="margin-top:12px"><label style="font-size:14px"><input type="checkbox" id="pe-p" ${ed.publica ? 'checked' : ''}> Hacer pública: cualquiera con el link puede leerla</label>
+      <small style="display:block;color:#8a6d62;margin:4px 0 0 22px;line-height:1.6">Las de afuera no pueden responder en la app, al final ven un botón para escribirte por WhatsApp. No se abre antes de la fecha de salida</small>
+      ${ed.publica && !ed.nuevo ? '<button class="pn-btn" id="pe-copy" style="margin:8px 0 0 22px">Copiar link</button>' : ''}</div>
       <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="pn-btn pri" id="pe-save">Guardar</button><button class="pn-btn" id="pe-cancel">Cancelar</button>${ed.nuevo ? '' : '<button class="pn-btn" id="pe-del">Eliminar</button>'}</div></div>`;
     document.getElementById('pe-cancel').onclick = ()=>{ state.pausaEd = null; render(); };
+    const pc = document.getElementById('pe-copy'); if(pc) pc.onclick = ()=> pausaCopiar(ed.id, pc);
     document.getElementById('pe-save').onclick = async ()=>{
-      ed.titulo = document.getElementById('pe-t').value.trim(); ed.fecha = document.getElementById('pe-f').value || todayISO(); ed.texto = document.getElementById('pe-x').value; ed.respuesta = document.getElementById('pe-r').checked;
+      ed.titulo = document.getElementById('pe-t').value.trim(); ed.fecha = document.getElementById('pe-f').value || todayISO(); ed.texto = document.getElementById('pe-x').value; ed.respuesta = document.getElementById('pe-r').checked; const eraPublica = !!ed.publicaAntes; ed.publica = document.getElementById('pe-p').checked;
       if(!ed.titulo || !ed.texto.trim()){ alert('Falta el título o el texto'); return; }
-      const { nuevo, ...limpio } = ed;
+      const { nuevo, publicaAntes, ...limpio } = ed;
       const arr = state.pausaAdm.ediciones; const i = arr.findIndex(x=> x.id === ed.id);
       if(i > -1) arr[i] = limpio; else arr.push(limpio);
-      try{ await dbSet('catalogo:pausa', state.pausaAdm); state.pausa = null; state.pausaEd = null; render(); }catch(e){ alert('No se pudo guardar, intenta de nuevo'); }
+      try{
+        await dbSet('catalogo:pausa', state.pausaAdm);
+        if(ed.publica) await pausaPublicar(ed); else if(eraPublica) await pausaDespublicar(ed.id);
+        state.pausa = null; state.pausaEd = null; render();
+        if(ed.publica) pausaCopiar(ed.id, null);
+      }catch(e){ alert('No se pudo guardar, intenta de nuevo'); }
     };
     const dl = document.getElementById('pe-del');
     if(dl) dl.onclick = async ()=>{
       if(!confirm('Eliminar esta carta? No se puede deshacer')) return;
       state.pausaAdm.ediciones = state.pausaAdm.ediciones.filter(x=> x.id !== ed.id);
-      try{ await dbSet('catalogo:pausa', state.pausaAdm); state.pausa = null; state.pausaEd = null; render(); }catch(e){ alert('No se pudo eliminar'); }
+      try{ await dbSet('catalogo:pausa', state.pausaAdm); try{ await pausaDespublicar(ed.id); }catch(x){} state.pausa = null; state.pausaEd = null; render(); }catch(e){ alert('No se pudo eliminar'); }
     };
     return;
   }
@@ -3445,7 +3469,7 @@ async function pausaAdmRender(main){
     <div class="pn-card"><h2>Respuestas</h2><small>${rl.length ? pausaRespNuevas().length + ' sin leer' : 'Todavía no hay respuestas'}</small>
     ${rl.map((x, i)=>{ const row = pnRows().find(q=> q.key === x.key); return `<div class="pn-cm" style="${x.r.leida ? '' : 'border-left:3px solid #d9667a;padding-left:10px'}"><div><b>${escapeHtml(x.c.displayName)}</b> · ${escapeHtml(x.r.titulo || '')}<small style="float:right">${formatDate(x.r.fecha)}</small></div><div class="t">“${escapeHtml(x.r.texto)}”</div>${x.r.leida ? '' : `<button class="pn-btn" data-pl="${i}">✓ Ya la leí</button> `}${row ? pnWaBtn(row, '') : ''}</div>`; }).join('')}</div>
     <div class="pn-card" style="margin-top:16px"><h2>Cartas</h2><small>Cada una sale en la fecha que elijas</small>
-    ${eds.map(e=>`<div class="pn-rs" data-pe="${escapeHtml(e.id)}"><div class="pn-nm" style="flex:1"><b>${escapeHtml(e.titulo)}</b><div class="pn-bds"><span class="pn-bd">${formatDate(e.fecha)}</span></div></div><button class="pn-btn">Editar</button></div>`).join('')}
+    ${eds.map(e=>`<div class="pn-rs" data-pe="${escapeHtml(e.id)}"><div class="pn-nm" style="flex:1"><b>${escapeHtml(e.titulo)}</b><div class="pn-bds"><span class="pn-bd">${formatDate(e.fecha)}</span>${e.publica ? '<span class="pn-bd">Pública</span>' : ''}</div></div>${e.publica ? `<button class="pn-btn" data-pcopy="${escapeHtml(e.id)}">Copiar link</button>` : ''}<button class="pn-btn">Editar</button></div>`).join('')}
     <button class="pn-btn pri" id="pe-new" style="margin-top:12px">+ Nueva carta</button></div>`;
   main.querySelectorAll('[data-pl]').forEach(b=> b.onclick = async ()=>{
     const x = rl[Number(b.getAttribute('data-pl'))]; if(!x) return;
@@ -3453,7 +3477,8 @@ async function pausaAdmRender(main){
     if(fresh.pausaRespuestas && fresh.pausaRespuestas[x.id]) fresh.pausaRespuestas[x.id].leida = true;
     await saveClienta(x.c.displayName, fresh); x.c.data = fresh; render();
   });
-  main.querySelectorAll('[data-pe]').forEach(b=> b.onclick = ()=>{ const e = state.pausaAdm.ediciones.find(z=> z.id === b.getAttribute('data-pe')); if(e){ state.pausaEd = JSON.parse(JSON.stringify(e)); render(); } });
+  main.querySelectorAll('[data-pcopy]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); pausaCopiar(b.getAttribute('data-pcopy'), b); });
+  main.querySelectorAll('[data-pe]').forEach(b=> b.onclick = ()=>{ const e = state.pausaAdm.ediciones.find(z=> z.id === b.getAttribute('data-pe')); if(e){ state.pausaEd = JSON.parse(JSON.stringify(e)); state.pausaEd.publicaAntes = !!e.publica; render(); } });
   document.getElementById('pe-new').onclick = ()=>{ state.pausaEd = { id: 'e' + Date.now().toString(36), titulo: '', fecha: todayISO(), texto: '', respuesta: true, nuevo: true }; render(); };
 }
 
