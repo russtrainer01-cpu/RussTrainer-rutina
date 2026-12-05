@@ -935,6 +935,17 @@
   .rs-dia{ flex:1; text-align:center; border:1.5px solid #e8b923; border-radius:12px; padding:8px 0; font-size:13px; font-weight:700; color:#6b4a00; background:#fffbe8; }
   .rs-tx{ font-size:13px; color:#4a3228; line-height:1.4; }
   .rs-cierre{ margin-top:14px; font-family:'Playfair Display',serif; font-style:italic; font-size:16px; color:#a8505f; text-align:center; }
+  .nt{background:#fff;border:1px solid #f0d9dc;border-radius:16px;padding:14px;margin:0 0 12px}
+  .nt-fav{font-size:12.5px;font-style:italic;color:#8a5548;border-bottom:1px dashed #e8c4ca;padding-bottom:10px;margin-bottom:10px;line-height:1.45}
+  .nt-hd{font-size:11px;letter-spacing:.14em;color:#a8505f;font-weight:700;margin-bottom:10px}
+  .nt-st{display:flex;gap:10px;margin-bottom:10px;font-size:13.5px;font-weight:300;line-height:1.5;color:#5a3a2e}
+  .nt-st i{flex:none;width:22px;height:22px;border-radius:50%;background:#d4848f;color:#fff;font-style:normal;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .nt-otro{font-size:13px;margin-bottom:8px;color:#5a3a2e}
+  .nt-resp{background:#f6ece6;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:300;line-height:1.5;color:#5a3a2e;margin-top:4px}
+  .nt-resp b{display:block;font-size:11px;letter-spacing:.12em;color:#8a5548;margin-bottom:3px;font-weight:700}
+  .personal-message-card.msg-rico{font-style:normal;background:#fff;border:1px solid #f0d9dc}
+  .msg-rico .mr-t{font-family:'Playfair Display',serif;font-size:17px;line-height:1.4;color:#5a3a2e;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed #e8c4ca}
+  .msg-rico .mr-p{font-size:14px;font-weight:300;line-height:1.6;margin:0 0 12px;color:#5a3a2e}
   .personal-message-card{
     white-space:pre-line;
     background:linear-gradient(135deg, rgba(212,132,143,0.15), rgba(212,132,143,0.05));
@@ -6756,7 +6767,9 @@ function renderMain(){
           card.className = 'personal-message-card resumen-card';
           card.innerHTML = resumenInnerHtml(rs);
         } else {
-          card.innerHTML = `${item.texto ? '💛 ' + escapeHtml(item.texto) : ''}${audioCardHtml(item.audio, 'MENSAJE DE RUSS')}<div style="margin-top:10px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div>`;
+          const _mh = item.texto ? msgTextoHtml(item.texto) : {cls:'', html:''};
+          if(_mh.cls) card.className += _mh.cls;
+          card.innerHTML = `${_mh.html}${audioCardHtml(item.audio, 'MENSAJE DE RUSS')}<div style="margin-top:10px;text-align:right"><button type="button" class="msg-read-btn">Entendido ✓</button></div>`;
         }
         card.querySelector('.msg-read-btn').onclick = async ()=>{
           if(!state.data.mensajesLeidos) state.data.mensajesLeidos = {};
@@ -6783,7 +6796,7 @@ function renderMain(){
       const tipShown = state.uiExpanded[`tip-${idx}`];
       const tipHtml = item.nota ? (
         tipShown
-          ? `<div class="tip">💡 ${escapeHtml(item.nota)}</div><button class="tip-toggle" data-tipidx="${idx}" data-hide="1">Ocultar consejo</button>`
+          ? `${notaHtml(item.nota)}<button class="tip-toggle" data-tipidx="${idx}" data-hide="1">Ocultar consejo</button>`
           : `<button class="tip-toggle" data-tipidx="${idx}">💡 Ver consejo técnico</button>`
       ) : '';
       const russHtml = audioCardHtml(item.audio, 'EXPLICACIÓN DE RUSS') + (item.comentario ? `<div class="russ-nota"><b>NOTA DE RUSS</b>${escapeHtml(item.comentario)}</div>` : '') + respExHtml(item.ejercicio);
@@ -7145,6 +7158,24 @@ function renderMain(){
   }catch(e){}
 }
 
+function notaHtml(n){
+  const lines = String(n||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  let fav='', steps='', resp='', otros='';
+  lines.forEach(l=>{
+    let m;
+    if((m = l.match(/^Te favorece:\s*(.*)$/i))) fav = `<div class="nt-fav">${escapeHtml(l)}</div>`;
+    else if((m = l.match(/^Respiraci[óo]n:\s*(.*)$/i))) resp = `<div class="nt-resp"><b>🌬️ RESPIRACIÓN</b>${escapeHtml(m[1])}</div>`;
+    else if((m = l.match(/^(\d+)[.)]\s*(.*)$/))) steps += `<div class="nt-st"><i>${m[1]}</i><span>${escapeHtml(m[2])}</span></div>`;
+    else otros += `<div class="nt-otro">${escapeHtml(l)}</div>`;
+  });
+  if(!steps && !resp && !fav) return `<div class="tip">💡 ${escapeHtml(n)}</div>`;
+  return `<div class="nt">${fav}${otros}${steps ? '<div class="nt-hd">CÓMO HACERLO</div>' + steps : ''}${resp}</div>`;
+}
+function msgTextoHtml(t){
+  const ps = String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(ps.length < 2) return {cls:'', html:'💛 ' + escapeHtml(t)};
+  return {cls:' msg-rico', html: `<div class="mr-t">${escapeHtml(ps[0])}</div>` + ps.slice(1).map(p=>`<p class="mr-p">${escapeHtml(p).replace(/\n/g,'<br>')}</p>`).join('')};
+}
 function escapeHtml(s){
   const d = document.createElement('div');
   d.textContent = s;
