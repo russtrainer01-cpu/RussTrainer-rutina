@@ -1301,8 +1301,11 @@
   .cm-ch{display:inline-block;font-style:normal;font-size:11px;padding:4px 8px;border-radius:999px;line-height:1.2;margin:1px}
   .cm-f{background:#8a5548;color:#fff}.cm-l{background:#f6ece6;color:#8a5548}.cm-a{border:1px solid #e8c4ca;color:#8a5548;background:#fff}.cm-kk{border:1px dashed #d4848f;color:#b9707c;background:#fff}
   .cm-sem{border:1px solid #f0e4e0;border-radius:16px;overflow:hidden}
-  .cm-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border-bottom:1px solid #f6ece9;font-size:13px}.cm-row:last-child{border:0}
-  .cm-row.hoy{background:#fbf1ee}.cm-row b{width:30px;color:#2b2521}.cm-rn{flex:1;color:#8a8078;font-size:12px}.cm-rc{display:flex;flex-wrap:nowrap;gap:4px;width:100%;margin-top:2px}.cm-rc .cm-ch{white-space:nowrap;font-size:10.5px;padding:4px 7px;margin:0}
+  .cm-row,.cm-hd{display:grid;grid-template-columns:64px 1fr 1fr 1fr;gap:6px;align-items:center;padding:9px 10px;border-bottom:1px solid #f6ece9;font-size:13px}
+  .cm-hd{padding-bottom:6px}.cm-hd b{font-size:11px;letter-spacing:.06em;color:#8a8078;text-align:center;font-weight:600}
+  .cm-dn b{display:block;color:#2b2521}.cm-dn small{display:block;font-size:10px;color:#8a8078;line-height:1.2;margin-top:1px}
+  .cm-row .cm-ch{display:block;text-align:center;white-space:nowrap;font-size:10.5px;padding:6px 2px;margin:0}
+  .cm-row.hoy{background:#fbf1ee}.cm-rc{display:flex;flex-wrap:nowrap;gap:4px;width:100%;margin-top:2px}.cm-rc .cm-ch{white-space:nowrap;font-size:10.5px;padding:4px 7px;margin:0}
   .cm-leer{margin-top:18px;background:#fff;border:1px solid #f0e4e0;border-radius:16px;padding:14px}.cm-leer p{font-size:13px;color:#4a403b;margin:8px 0 0;line-height:1.5}
   .cm-sec{border:1px solid #f0e4e0;border-radius:16px;margin-bottom:8px;background:#fff;overflow:hidden}
   .cm-sh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:none;border:0;padding:14px;font:inherit;cursor:pointer;color:#2b2521}
@@ -3301,7 +3304,7 @@ function renderComidas(app){
   app.innerHTML = `<div class="sp-wrap"><div class="sp-br">Tu plan de alimentación</div><h1 class="sp-h1">Comidas</h1>
     <div class="cm-hoy"><div class="cm-k">HOY · ${dias[hoy].toUpperCase()}</div><div class="cm-n">${escapeHtml(dh.n)}</div><div class="cm-t">${escapeHtml(dh.t)}</div><div class="cm-3">${chips3(dh)}</div></div>
     <div class="cm-k" style="margin:20px 2px 8px">TU SEMANA</div>
-    <div class="cm-sem">${d.dias.map((x,i)=>`<div class="cm-row${i === hoy ? ' hoy' : ''}"><b>${escapeHtml(x.d)}</b><span class="cm-rn">${escapeHtml(x.n)}</span><span class="cm-rc">${cmChip(x.b)}${cmChip(x.a)}${cmChip(x.c)}</span></div>`).join('')}</div>
+    <div class="cm-sem"><div class="cm-hd"><span></span><b>Desayuno</b><b>Almuerzo</b><b>Cena</b></div>${d.dias.map((x,i)=>`<div class="cm-row${i === hoy ? ' hoy' : ''}"><div class="cm-dn"><b>${escapeHtml(x.d)}</b><small>${escapeHtml(x.n)}</small></div>${cmChip(x.b)}${cmChip(x.a)}${cmChip(x.c)}</div>`).join('')}</div>
     <div class="cm-leer"><div class="cm-k">CÓMO LEERLO</div>${(d.leer||[]).map(t=>`<p>${escapeHtml(t)}</p>`).join('')}</div>
     <div class="cm-k" style="margin:22px 2px 8px">TU PLAN COMPLETO</div>${(d.secciones||[]).map(sec).join('')}</div>`;
   app.querySelectorAll('[data-cmsec]').forEach(b=> b.onclick = ()=>{ const id = b.getAttribute('data-cmsec'); state.comOpen[id] = !state.comOpen[id]; const y = window.scrollY; render(); window.scrollTo(0,y); });
