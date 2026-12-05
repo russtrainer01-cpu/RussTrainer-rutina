@@ -1292,6 +1292,25 @@
   .sup-ph{width:84px;height:84px;border-radius:12px;background:#f3d9df;color:#b04a62;display:grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden;flex:none}.sup-ph img{width:100%;height:100%;object-fit:cover}.sup-ph.sm{width:46px;height:46px;border-radius:10px}
   .sup-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eceef4;flex-wrap:wrap}.sup-row:first-of-type{border-top:0}
   .sup-sw{width:38px;height:22px;border-radius:99px;background:#3d5afe;border:0;position:relative;cursor:pointer;padding:0;flex:none}.sup-sw:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}.sup-sw.off{background:#c9cfdd}.sup-sw.off:after{right:auto;left:3px}
+
+  .cm-k{font-size:11px;letter-spacing:.14em;color:#b9707c;font-weight:600}
+  .cm-hoy{background:#fbf1ee;border:1px solid #f0d9d4;border-radius:18px;padding:16px;margin-top:6px}
+  .cm-hoy .cm-n{font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#2b2521;margin-top:4px}
+  .cm-hoy .cm-t{font-size:13px;color:#8a8078;margin-top:2px}
+  .cm-3{display:flex;gap:8px;margin-top:12px}.cm-c3{flex:1;text-align:center}.cm-c3 small{display:block;font-size:11px;color:#8a8078;margin-bottom:5px}
+  .cm-ch{display:inline-block;font-style:normal;font-size:11px;padding:4px 8px;border-radius:999px;line-height:1.2;margin:1px}
+  .cm-f{background:#8a5548;color:#fff}.cm-l{background:#f6ece6;color:#8a5548}.cm-a{border:1px solid #e8c4ca;color:#8a5548;background:#fff}.cm-kk{border:1px dashed #d4848f;color:#b9707c;background:#fff}
+  .cm-sem{border:1px solid #f0e4e0;border-radius:16px;overflow:hidden}
+  .cm-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 12px;border-bottom:1px solid #f6ece9;font-size:13px}.cm-row:last-child{border:0}
+  .cm-row.hoy{background:#fbf1ee}.cm-row b{width:30px;color:#2b2521}.cm-rn{flex:1;color:#8a8078;font-size:12px}.cm-rc{display:flex;flex-wrap:nowrap;gap:4px;width:100%;margin-top:2px}.cm-rc .cm-ch{white-space:nowrap;font-size:10.5px;padding:4px 7px;margin:0}
+  .cm-leer{margin-top:18px;background:#fff;border:1px solid #f0e4e0;border-radius:16px;padding:14px}.cm-leer p{font-size:13px;color:#4a403b;margin:8px 0 0;line-height:1.5}
+  .cm-sec{border:1px solid #f0e4e0;border-radius:16px;margin-bottom:8px;background:#fff;overflow:hidden}
+  .cm-sh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:none;border:0;padding:14px;font:inherit;cursor:pointer;color:#2b2521}
+  .cm-sh b{display:block;font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:17px}.cm-sh small{display:block;font-size:12px;color:#8a8078;margin-top:2px}.cm-sh em{font-style:normal;font-size:22px;color:#b9707c}
+  .cm-bl{padding:0 14px 12px}.cm-bt{font-size:11px;letter-spacing:.12em;color:#8a5548;font-weight:600;margin:12px 0 6px}
+  .cm-bl ul{margin:0;padding-left:18px}.cm-bl li{font-size:13px;color:#4a403b;line-height:1.45;margin:4px 0}
+  .cm-more{background:none;border:0;color:#b9707c;font:inherit;font-size:13px;padding:6px 0;cursor:pointer}
+  .cm-nota{font-size:12px;font-style:italic;color:#8a8078;margin-top:4px}
   .sp-wrap{padding:4px 2px 170px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
   .sp-br{font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#b9707c;font-size:15px;margin-top:6px}
   .sp-h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:34px;margin:2px 0 2px;letter-spacing:-.01em;color:#2b2521}
@@ -3241,7 +3260,7 @@ function supRender(main){
 
 // ---- Suplementos (app de las alumnas) ----
 function supMoney(v){ return '$' + Number(v || 0).toLocaleString('es-AR'); }
-function supAvail(){ return ((state.supCat && state.supCat.items) || []).filter(p=> p && p.nombre); }
+function supAvail(){ if(cfgDe().sinSuplementos) return []; return ((state.supCat && state.supCat.items) || []).filter(p=> p && p.nombre); }
 function supCartKey(){ return 'rt_cart_' + (state.clienta || ''); }
 function supCart(){
   if(!state.cart){ try{ state.cart = JSON.parse(localStorage.getItem(supCartKey()) || '{}') || {}; }catch(e){ state.cart = {}; } }
@@ -3252,6 +3271,41 @@ function supCartCount(){ const c = supCart(); return Object.keys(c).reduce((a,k)
 function supClientLoad(){
   if(state.supLoading || state.supCat !== undefined) return; state.supLoading = true;
   dbGet(SUP_ROW).then(d=>{ state.supCat = d && Array.isArray(d.items) ? d : { items:[], whatsapp:'' }; if(Array.isArray(state.supCat.ocultarA) && state.supCat.ocultarA.indexOf(String(state.clienta||'').toLowerCase()) > -1){ state.supCat = { items:[], whatsapp:'' }; } }).catch(()=>{ state.supCat = null; }).then(()=>{ state.supLoading = false; if(state.view === 'dashboard') render(); });
+}
+
+// ---- Comidas (plan de alimentación, por alumna) ----
+const CM_CHIP = { F:['Carbo fuerte','f'], L:['Carbo ligero','l'], C:['Con carbo','f'], S:['Sin carbo','a'], K:['Comodín','kk'], A:['Sin carbo','a'], B:['Comodín','kk'] };
+const CM_COMIDA = { b:'Desayuno', a:'Almuerzo', c:'Cena' };
+function cmChip(code){ const c = CM_CHIP[code] || [code,'l']; return `<i class="cm-ch cm-${c[1]}">${escapeHtml(c[0])}</i>`; }
+function cmHoyIdx(){ try{ const w = new Date().toLocaleDateString('en-US',{ weekday:'short', timeZone:'America/Argentina/Buenos_Aires' }); return ({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6})[w]; }catch(e){ return (new Date().getDay()+6)%7; } }
+function renderComidas(app){
+  const key = 'comidas:' + routineKey(state.clienta);
+  if(!state.comData){
+    const c = offLoad(key); if(c && c.data) state.comData = c.data;
+    if(!state.comLoading){ state.comLoading = true; dbGet(key).then(d=>{ state.comLoading = false; if(d){ state.comData = d; offSave(key, d); if(state.view === 'comidas') render(); } }).catch(()=>{ state.comLoading = false; }); }
+  }
+  const d = state.comData;
+  if(!d){ app.innerHTML = `<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">Comidas</h1><div class="sp-s">Cargando tu plan...</div></div>`; return; }
+  state.comOpen = state.comOpen || {}; state.comMas = state.comMas || {};
+  const hoy = cmHoyIdx(), dh = d.dias[hoy] || d.dias[0];
+  const dias = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  const chips3 = x=> ['b','a','c'].map(k=>`<div class="cm-c3"><small>${CM_COMIDA[k]}</small>${cmChip(x[k])}</div>`).join('');
+  const sec = s=>{
+    const open = !!state.comOpen[s.id];
+    const bl = open ? s.bloques.map((b,bi)=>{
+      const kk = s.id + bi, all = state.comMas[kk], items = all ? b.items : b.items.slice(0,3), resto = b.items.length - 3;
+      return `<div class="cm-bl"><div class="cm-bt">${escapeHtml(b.t)}</div><ul>${items.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul>${resto > 0 ? `<button class="cm-more" data-cmmas="${kk}">${all ? 'Ver menos' : 'Ver ' + resto + ' opciones más'}</button>` : ''}${b.nota ? `<div class="cm-nota">${escapeHtml(b.nota)}</div>` : ''}</div>`;
+    }).join('') : '';
+    return `<div class="cm-sec${open ? ' open' : ''}"><button class="cm-sh" data-cmsec="${s.id}"><span><b>${escapeHtml(s.t)}</b><small>${escapeHtml(s.s || '')}</small></span><em>${open ? '−' : '+'}</em></button>${bl}</div>`;
+  };
+  app.innerHTML = `<div class="sp-wrap"><div class="sp-br">Tu plan de alimentación</div><h1 class="sp-h1">Comidas</h1>
+    <div class="cm-hoy"><div class="cm-k">HOY · ${dias[hoy].toUpperCase()}</div><div class="cm-n">${escapeHtml(dh.n)}</div><div class="cm-t">${escapeHtml(dh.t)}</div><div class="cm-3">${chips3(dh)}</div></div>
+    <div class="cm-k" style="margin:20px 2px 8px">TU SEMANA</div>
+    <div class="cm-sem">${d.dias.map((x,i)=>`<div class="cm-row${i === hoy ? ' hoy' : ''}"><b>${escapeHtml(x.d)}</b><span class="cm-rn">${escapeHtml(x.n)}</span><span class="cm-rc">${cmChip(x.b)}${cmChip(x.a)}${cmChip(x.c)}</span></div>`).join('')}</div>
+    <div class="cm-leer"><div class="cm-k">CÓMO LEERLO</div>${(d.leer||[]).map(t=>`<p>${escapeHtml(t)}</p>`).join('')}</div>
+    <div class="cm-k" style="margin:22px 2px 8px">TU PLAN COMPLETO</div>${(d.secciones||[]).map(sec).join('')}</div>`;
+  app.querySelectorAll('[data-cmsec]').forEach(b=> b.onclick = ()=>{ const id = b.getAttribute('data-cmsec'); state.comOpen[id] = !state.comOpen[id]; const y = window.scrollY; render(); window.scrollTo(0,y); });
+  app.querySelectorAll('[data-cmmas]').forEach(b=> b.onclick = ()=>{ const id = b.getAttribute('data-cmmas'); state.comMas[id] = !state.comMas[id]; const y = window.scrollY; render(); window.scrollTo(0,y); });
 }
 function supHomeCard(){
   if(!supAvail().length) return '';
@@ -3636,7 +3690,8 @@ async function pausaAdmRender(main){
 }
 
 // ---- Barra inferior de las alumnas ----
-const TB_VIEWS = ['dashboard','sup','progreso','perfil','pedidos','recetas','guias','pausa'];
+const TB_VIEWS = ['dashboard','sup','progreso','perfil','pedidos','recetas','guias','pausa','comidas'];
+function cfgDe(){ try{ return (state.clienta && CLIENT_CONFIG[routineKey(state.clienta)]) || {}; }catch(e){ return {}; } }
 const TB_ICONS = {
   home:'<path d="M4 11.5L12 4l8 7.5V20h-5.5v-6h-5v6H4z"/>',
   bowl:'<path d="M4 12h16a8 8 0 0 1-16 0z"/>',
@@ -3655,7 +3710,7 @@ function renderTabBar(){
   const cur = state.view === 'dashboard' ? 'home' : (state.view === 'sup' || state.view === 'pedidos' || state.view === 'progreso' || state.view === 'perfil') ? 'more' : state.view;
   const item = (id, ic, lb, on, dot)=> `<button class="tb-i${on ? ' on' : ''}" data-tb="${id}">${dot ? '<i class="tb-dot"></i>' : ''}${tbIcon(ic)}<span>${lb}</span></button>`;
   const html = item('home','home','Inicio', cur === 'home' && !state.moreOpen)
-    + item('recetas','bowl','Recetas', cur === 'recetas') + item('guias','book','Guías', cur === 'guias')
+    + (cfgDe().comidas ? item('comidas','bowl','Comidas', cur === 'comidas') : item('recetas','bowl','Recetas', cur === 'recetas')) + item('guias','book','Guías', cur === 'guias')
     + item('pausa','moon','Pausa', cur === 'pausa', pausaNoLeidas().length > 0)
     + item('more','more','Más', state.moreOpen || cur === 'more');
   if(!bar){ bar = document.createElement('nav'); bar.id = 'tabbar'; document.body.appendChild(bar); }
@@ -6350,6 +6405,7 @@ function renderMain(){
   }
   else if(state.view === 'progreso'){ renderProgreso(app); }
   else if(state.view === 'pausa'){ renderPausa(app); }
+  else if(state.view === 'comidas'){ renderComidas(app); }
   else if(state.view === 'recetas' || state.view === 'guias'){ const rc = state.view === 'recetas'; app.innerHTML = `<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">${rc ? 'Recetas' : 'Guías'}</h1><div class="sp-s">Muy pronto</div><div class="empty">${rc ? 'Aquí vas a encontrar recetas simples para acompañar tu entrenamiento.' : 'Aquí vas a encontrar guías para sacarle más provecho a tu entrenamiento.'}</div></div>`; }
   else if(state.view === 'perfil'){ renderPerfil(app); }
   else if(state.view === 'pedidos'){ renderPedidos(app); }
