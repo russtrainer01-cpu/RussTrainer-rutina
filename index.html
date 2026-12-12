@@ -2802,12 +2802,14 @@ async function loadAdminData(){
   }
   if(!ok) state.adminLoadErr = true;
   const keys = Object.keys(ROUTINES).concat(extra.filter(k=> !(k in ROUTINES)));
-  for(const key of keys){
-    const data = await loadClienta(key);
+  // Todas las alumnas a la vez (antes era una detrás de otra y tardaba ~10 s); se guardan en el mismo orden
+  const loaded = await Promise.all(keys.map(key=> loadClienta(key).then(data=> data, ()=> null)));
+  keys.forEach((key, i)=>{
+    const data = loaded[i]; if(!data){ state.adminLoadErr = true; return; }
     const cfg = CLIENT_CONFIG[key];
     const displayName = (cfg && cfg.nombre) || (key.charAt(0).toUpperCase() + key.slice(1));
     state.adminData[key] = { displayName, data };
-  }
+  });
   state.adminLoaded = true;
   render();
 }
@@ -4030,7 +4032,8 @@ function pnPoll(){
     if(state.view !== 'admin-list' || (state.panelSec || 'inicio') !== 'inicio' || document.hidden || !state.adminData) return;
     const a = document.activeElement; if(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT')) return;
     try{
-      for(const key of Object.keys(state.adminData)){ const data = await loadClienta(key); if(state.adminData && state.adminData[key]) state.adminData[key].data = data; }
+      const ks = Object.keys(state.adminData), ds = await Promise.all(ks.map(key=> loadClienta(key).then(d=> d, ()=> null)));
+      ks.forEach((key, i)=>{ if(ds[i] && state.adminData && state.adminData[key]) state.adminData[key].data = ds[i]; });
       if(state.view === 'admin-list' && (state.panelSec || 'inicio') === 'inicio') render();
     }catch(e){}
   }, 120000);
