@@ -1424,6 +1424,7 @@
   .ag-hr{width:44px;font-size:13px;color:#6b7385;flex:none}
   .ag-tx{flex:1;min-width:0;font-size:15px}.ag-tx small{display:block;color:#6b7385;font-size:12.5px}
   .ag-t.d .ag-nm{color:#9aa3b8;text-decoration:line-through}
+  .ag-al{color:#a8505f;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ag-al:hover{color:#8a3c4a}.ag-t.d .ag-al{color:#9aa3b8}
   .ag-tag{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600;flex:none}
   .ag-ic{background:none;border:0;color:#9aa3b8;cursor:pointer;font-size:16px;padding:4px 6px;font-family:inherit}.ag-ic:hover{color:#1c2230}
   .ag-quick{display:flex;gap:8px;margin-top:12px}
@@ -2964,6 +2965,7 @@ function pnFicha(main){
     const c = state.adminData[key];
     if(!c){ state.view = 'admin-list'; state.panelSec = 'alumnas'; render(); return; }
     const routine = ROUTINES[key] || {};
+    const fichaDesde = state.fichaFrom && state.fichaFrom.key === key ? state.fichaFrom : null;
     const lastActive = lastActivityDate(c.data);
     const gap = daysSince(lastActive);
     const isAlert = gap === null || gap >= 3;
@@ -2983,7 +2985,7 @@ function pnFicha(main){
     if(isAlert) alerts.push('⚠️ ' + (lastActive ? 'Última actividad: ' + formatDate(lastActive) + ' (' + gap + ' días)' : 'Todavía no registró actividad'));
     if(weekAlert) alerts.push('📅 ' + (weekInfo.daysLeft < 0 ? 'Su semana ya venció, hay que planificar la próxima' : weekInfo.daysLeft === 0 ? 'Su semana termina hoy' : 'Le queda' + (weekInfo.daysLeft===1?' 1 día':'n ' + weekInfo.daysLeft + ' días') + ' de su semana actual'));
     main.innerHTML = `
-      <div class="pn-crumb"><button class="pn-lnk" id="back-btn">Alumnas</button> › <b>${escapeHtml(c.displayName)}</b></div>
+      <div class="pn-crumb"><button class="pn-lnk" id="back-btn">${fichaDesde ? (fichaDesde.sec === 'agenda' ? 'Mi agenda' : 'Volver') : 'Alumnas'}</button> › <b>${escapeHtml(c.displayName)}</b></div>
       <div class="pn-ftop"><div class="pn-bigav">${escapeHtml(c.displayName.charAt(0))}</div>
         <div><h1 class="pn-h1" style="margin:0">${escapeHtml(c.displayName)}</h1><p class="pn-sub" style="margin:2px 0 0">${monthNum ? 'Mes ' + monthNum : ''}${f.fechaInicio ? (monthNum ? ' · ' : '') + 'desde el ' + formatDate(f.fechaInicio) : ''}</p></div>
         <div class="pn-fbtns"><button class="pn-btn pri" id="f-edit-rutina">✏️ Editar su rutina</button><button class="pn-btn" id="f-ver-alumna" title="Ver su app como la ve ella">👁 Ver como alumna</button>${waLink ? `<a class="pn-btn" href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${grupoLink ? `<a class="pn-btn" href="${escapeHtml(grupoLink)}" target="_blank" rel="noopener">👥 Grupo</a>` : ''}</div></div>
@@ -3025,7 +3027,7 @@ function pnFicha(main){
         </div>
       </div>`;
     main.querySelectorAll('details.pn-det').forEach(d=> d.addEventListener('toggle', ()=>{ const k = 'det-' + d.getAttribute('data-dk'); if(d.open) state.uiExpanded[k] = true; else delete state.uiExpanded[k]; }));
-    document.getElementById('back-btn').onclick = ()=>{ state.view='admin-list'; state.panelSec='alumnas'; render(); };
+    document.getElementById('back-btn').onclick = ()=>{ state.view='admin-list'; state.panelSec = fichaDesde ? fichaDesde.sec : 'alumnas'; state.fichaFrom = null; render(); };
     document.getElementById('f-ver-alumna').onclick = ()=> pvEnter(key);
     document.getElementById('f-edit-rutina').onclick = ()=>{ state.edKey = key; state.ed = null; state.view='admin-list'; state.panelSec='rutinas'; render(); };
     document.getElementById('f-save-btn').onclick = ()=> onSaveFicha(key);
@@ -3890,7 +3892,7 @@ function renderPanel(app){
     </div>`;
   app.querySelectorAll('[data-nav]').forEach(b=> b.onclick = ()=>{
     const v = b.getAttribute('data-nav');
-    state.pnMenu = false;
+    state.pnMenu = false; state.fichaFrom = null;
     if(v.indexOf('v:') === 0){ state.view = v.slice(2); render(); }
     else { state.view = 'admin-list'; state.panelSec = v; render(); }
   });
@@ -4187,10 +4189,32 @@ function agDayItems(pending){
   all.sort((a,b)=> (a.hora || '99:99').localeCompare(b.hora || '99:99'));
   return all;
 }
+// Nombres de alumnas como link a su ficha (en la agenda)
+function agAlumnas(){
+  const hid = pnHidden();
+  return Object.keys(state.adminData || {}).filter(k=> hid.indexOf(k) < 0)
+    .map(k=>({ k, n:String(state.adminData[k].displayName || '') })).filter(a=> a.n.length >= 3)
+    .sort((a,b)=> b.n.length - a.n.length);
+}
+function agLinkNames(text){
+  const s = String(text || ''), hits = [];
+  try{
+    agAlumnas().forEach(a=>{
+      const re = new RegExp('(^|[^\\p{L}\\p{N}])(' + a.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![\\p{L}\\p{N}])', 'u');
+      const m = re.exec(s); if(!m) return;
+      const i = m.index + m[1].length;
+      if(!hits.some(h=> i < h.i + h.n.length && h.i < i + a.n.length)) hits.push({ i, n:a.n, k:a.k });
+    });
+  }catch(e){ return escapeHtml(s); }
+  hits.sort((x,y)=> x.i - y.i);
+  let out = '', p = 0;
+  hits.forEach(h=>{ out += escapeHtml(s.slice(p, h.i)) + `<a href="#" class="ag-al" data-al="${escapeHtml(h.k)}" title="Ver la ficha de ${escapeHtml(h.n)}">${escapeHtml(h.n)}</a>`; p = h.i + h.n.length; });
+  return out + escapeHtml(s.slice(p));
+}
 function agTaskRow(i, star){
   return `<div class="ag-t${i.done ? ' d' : ''}"><button class="ag-ck${i.done ? ' on' : ''}" data-ck="${escapeHtml(i.id)}" aria-label="Marcar">${i.done ? '✓' : ''}</button>
     <div class="ag-hr">${i.hora || ''}</div>
-    <div class="ag-tx"><span class="ag-nm">${escapeHtml(i.t)}</span>${i.sub ? '<small' + (i.late ? ' style="color:#d64545"' : '') + '>' + escapeHtml(i.sub) + '</small>' : ''}</div>
+    <div class="ag-tx"><span class="ag-nm">${agLinkNames(i.t)}</span>${i.sub ? '<small' + (i.late ? ' style="color:#d64545"' : '') + '>' + escapeHtml(i.sub) + '</small>' : ''}</div>
     ${agTag(i.cat)}
     ${i.ed ? `<button class="pn-btn" data-ed="${i.ed}">Editar su rutina</button>` : ((i.go || i.det) ? `<button class="pn-btn" data-go="${i.go || ''}" data-det="${i.det || ''}">Ver</button>` : '')}
     ${star ? `<button class="ag-ic" data-star="${escapeHtml(i.t)}" title="Hacer de esta mi más importante">☆</button>` : ''}
@@ -4218,6 +4242,12 @@ function agBindRows(main){
     if(!b.classList.contains('on')){ const left = main.querySelectorAll('[data-ck]:not(.on)').length; agChime(left === 1); }
     if(id.indexOf('r:') === 0 || id.indexOf('a:') === 0) agToggleHecha(id);
     else agMutate(ag=>{ const t = ag.tareas.find(x=>x.id === id); if(t) t.done = !t.done; });
+  });
+  main.querySelectorAll('[data-al]').forEach(a=> a.onclick = (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    const k = a.getAttribute('data-al');
+    state.fichaFrom = { key:k, sec:state.panelSec || 'agenda' };
+    state.adminSelected = k; state.view = 'admin-detail'; render(); window.scrollTo(0,0);
   });
   main.querySelectorAll('[data-del]').forEach(b=> b.onclick = ()=> agDel(b.getAttribute('data-del')));
   main.querySelectorAll('[data-star]').forEach(b=> b.onclick = ()=>{ const tx = b.getAttribute('data-star'); agMutate(ag=>{ ag.norte = { fecha:agToday(), texto:tx }; }); });
@@ -4252,7 +4282,7 @@ function agRenderAgenda(main, pending){
           ${items.length ? items.map(i=>agTaskRow(i, true)).join('') : '<div class="pn-empty">Nada para hoy todavía. Usa el + para agregar algo, o pasa algo desde la Bandeja.</div>'}
           <div class="ag-quick"><input id="ag-q" placeholder="Agregar tarea de hoy… (ej: subir reel 17:00)" autocomplete="off"><button class="pn-btn pri" id="ag-qb">Agregar</button></div>
         </div>
-        ${prox.length ? `<div class="pn-card" style="margin-top:18px"><h2>Próximos días</h2>${prox.slice(0,12).map(t=>`<div class="ag-t"><div class="ag-hr" style="width:64px">${t.fecha === agTomorrow() ? 'Mañana' : formatDate(t.fecha)}</div><div class="ag-tx"><span class="ag-nm">${escapeHtml(t.t)}</span>${t.hora ? '<small>' + t.hora + '</small>' : ''}</div>${agTag(t.cat)}<button class="ag-ic" data-del="${t.id}">✕</button></div>`).join('')}</div>` : ''}
+        ${prox.length ? `<div class="pn-card" style="margin-top:18px"><h2>Próximos días</h2>${prox.slice(0,12).map(t=>`<div class="ag-t"><div class="ag-hr" style="width:64px">${t.fecha === agTomorrow() ? 'Mañana' : formatDate(t.fecha)}</div><div class="ag-tx"><span class="ag-nm">${agLinkNames(t.t)}</span>${t.hora ? '<small>' + t.hora + '</small>' : ''}</div>${agTag(t.cat)}<button class="ag-ic" data-del="${t.id}">✕</button></div>`).join('')}</div>` : ''}
       </div>
       <div>
         <div class="pn-card"><h2>Mi semana</h2><small>Tus días fijos, para no empezar de cero</small>
