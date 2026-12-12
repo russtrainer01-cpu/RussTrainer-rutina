@@ -1252,6 +1252,11 @@
   .pn-kp{background:#fff;border:1px solid #e3e6ee;border-radius:10px;padding:16px 18px}
   .pn-kp small{color:#6b7385;font-size:13px}
   .pn-kp b{display:block;font-size:28px;margin-top:6px}
+  .pn-kp.click{cursor:pointer}.pn-kp.click:hover{border-color:#a8505f}.pn-kp.on{border-color:#a8505f;box-shadow:0 0 0 2px #f8ecee}
+  .al-f{background:#fff;border:1px solid #e3e6ee;border-radius:12px;padding:12px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+  .al-f .lb{font-size:12.5px;font-weight:600;color:#6b7385}
+  .al-ch{display:flex;flex-wrap:wrap;gap:8px}.al-ch button{border:0;background:#f4f5f9;color:#1c202e;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}.al-ch button.on{background:#a8505f;color:#fff;font-weight:600}
+  .al-f select{border:1px solid #e3e6ee;border-radius:8px;padding:6px 10px;font:inherit;font-size:13.5px;background:#fff}
   .pn-cols{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;align-items:start}
   .pn-card{background:#fff;border:1px solid #e3e6ee;border-radius:10px;padding:20px;min-width:0}
   .pn-card h2{font-size:18px;margin:0 0 6px}
@@ -2845,14 +2850,26 @@ function pnWeekProg(key, data){
   if(cur === null) cur = keys[0];
   const days = groups[cur].filter(d=> (R[d] || []).some(it=> it.tipo !== 'mensaje'));
   if(!days.length) return null;
-  return { done: days.filter(d=> isDayEverDoneForWeek(data, d, R[d], R)).length, total: days.length, sem: cur % 1000 };
+  // Porcentaje: cuenta también los días a medias (ejercicios registrados aunque no haya terminado el día)
+  const claims = dayClaims(data, R), ex = data.exercises || {};
+  let desde = '';
+  keys.filter(k=> k < cur).forEach(k=> groups[k].forEach(d=> (claims[d] || []).forEach(ds=>{ if(ds > desde) desde = ds; })));
+  const usadas = new Set(); Object.keys(claims).forEach(d=> claims[d].forEach(ds=> usadas.add(ds)));
+  const units = d=> [].concat.apply([], (R[d] || []).filter(it=> it.tipo !== 'checklist' && it.tipo !== 'mensaje').map(it=> it.tipo === 'circuito' ? (it.ejercicios || []) : [it])).map(it=> String(it.ejercicio || '').trim()).filter(Boolean);
+  const libres = Array.from(getActivityDates(data)).filter(ds=>{ const g = daysSince(ds); return ds > desde && !usadas.has(ds) && g !== null && g <= 14; });
+  const parcial = {};
+  libres.forEach(ds=>{ let bd = null, bc = 0; days.forEach(d=>{ if((claims[d] || []).length) return; const c = units(d).filter(nm=> (ex[nm] || []).some(e=> e.date === ds)).length; if(c > bc){ bc = c; bd = d; } }); if(bd) parcial[bd] = Math.max(parcial[bd] || 0, bc); });
+  let hechos = 0, tot = 0;
+  days.forEach(d=>{ const n = units(d).length || 1; tot += n; hechos += (claims[d] || []).length ? n : Math.min(parcial[d] || 0, n); });
+  return { done: days.filter(d=> isDayEverDoneForWeek(data, d, R[d], R)).length, total: days.length, sem: cur % 1000, pct: Math.round(hechos / tot * 100) };
 }
 function pnRows(){
   const hid = pnHidden();
   const all = Object.keys(state.adminData || {}).map(k=>{
     const c = state.adminData[k];
     const wp = pnWeekProg(k, c.data);
-    return { key:k, c, st:pnStatus(c), week:wp ? wp.done : computeWeekCount(c.data), target:wp ? wp.total : weeklyTarget(c.displayName), hidden:hid.indexOf(k) > -1 };
+    const week = wp ? wp.done : computeWeekCount(c.data), target = wp ? wp.total : weeklyTarget(c.displayName);
+    return { key:k, c, st:pnStatus(c), week, target, pct:wp ? wp.pct : Math.min(100, Math.round(week / (target || 1) * 100)), hidden:hid.indexOf(k) > -1 };
   });
   return all;
 }
@@ -4039,11 +4056,12 @@ function pnPoll(){
   }, 120000);
 }
 function renderPanel(app){
+  if(state.panelSec === 'hoy') state.panelSec = 'alumnas'; // "Alumnas hoy" quedó dentro de Alumnas
   const sec = state.panelSec || 'inicio';
   const feed = buildActivityFeed(state.adminData || {});
   const pending = feed.filter(i=>i.comment && !i.respondido);
   const nav = [
-    ['inicio','🌸','Inicio'],['agenda','🗓️','Mi agenda'],['bandeja','💡','Bandeja'],['rutinas','📝','Rutinas'],['biblioteca','📚','Biblioteca'],['suplementos','💊','Suplementos'],['hoy','📆','Alumnas hoy'],['alumnas','👥','Alumnas'],['retos','💞','Retos de pareja'],['comentarios','💬','Comentarios'],['pausa','🌙','Pausa'],['claves','🔑','Claves'],'sep',
+    ['inicio','🌸','Inicio'],['agenda','🗓️','Mi agenda'],['bandeja','💡','Bandeja'],['rutinas','📝','Rutinas'],['biblioteca','📚','Biblioteca'],['suplementos','💊','Suplementos'],['alumnas','👥','Alumnas'],['retos','💞','Retos de pareja'],['comentarios','💬','Comentarios'],['pausa','🌙','Pausa'],['claves','🔑','Claves'],'sep',
     ['resumen','📋','Resumen semanal'],['actividad','🕐','Actividad']
   ];
   const navHtml = nav.map(n=> n === 'sep' ? '<div class="pn-sep"></div>' :
@@ -4087,41 +4105,12 @@ function renderPanel(app){
   if(sec === 'inicio'){ pnInicio(main, pending, feed); pnPoll(); }
   else if(sec === 'agenda'){ agRenderAgenda(main, pending); }
   else if(sec === 'pausa'){ pausaAdmRender(main); }
-  else if(sec === 'hoy'){
-    const todayN = rows.filter(r=>r.st.gap === 0).length;
-    const wk = rows.reduce((a,r)=>a + r.week, 0), tg = rows.reduce((a,r)=>a + r.target, 0);
-    const inact = rows.filter(r=>r.st.lvl > 0).length;
-    const list = rows.slice().sort((a,b)=> b.st.lvl - a.st.lvl || (b.st.gap === null ? 999 : b.st.gap) - (a.st.gap === null ? 999 : a.st.gap));
-    main.innerHTML = `
-      <h1 class="pn-h1">Hola, Russ</h1>
-      <p class="pn-sub">${fechaTxt.charAt(0).toUpperCase() + fechaTxt.slice(1)} · así van tus alumnas hoy</p>
-      <div class="pn-kps">
-        <div class="pn-kp"><small>Entrenaron hoy</small><b>${todayN} de ${rows.length}</b></div>
-        <div class="pn-kp"><small>Esta semana</small><b>${wk} de ${tg} días</b></div>
-        <div class="pn-kp"><small>Sin entrenar (3+ días)</small><b>${inact} ${inact === 1 ? 'alumna' : 'alumnas'}</b></div>
-        <div class="pn-kp"><small>Comentarios sin responder</small><b>${pending.length}</b></div>
-      </div>
-      <div class="pn-cols">
-        <div class="pn-card"><h2>Alumnas esta semana</h2>
-          ${list.length ? list.map(r=>`<div class="pn-row click" data-det="${r.key}"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div>
-            <div class="pn-nm"><b>${escapeHtml(r.c.displayName)}</b><small>${computeMonthNumber(r.c.data.ficha.fechaInicio) ? 'Mes ' + computeMonthNumber(r.c.data.ficha.fechaInicio) : ''}</small></div>
-            <div class="pn-prog"><div class="pn-bar"><i style="width:${Math.min(100, Math.round(r.week / (r.target || 1) * 100))}%;background:${r.st.col}"></i></div><small>${r.week}/${r.target} esta semana</small></div>
-            <div class="pn-st" style="color:${r.st.col}">● ${r.st.txt}</div>
-            <div>${r.st.lvl > 0 ? pnWaBtn(r, 'Hola ' + r.c.displayName + ' cómo vas con tus entrenos esta semana') : ''}</div></div>`).join('') : '<div class="pn-empty">No hay alumnas visibles. Las inactivas están en Alumnas y puedes reactivarlas.</div>'}
-        </div>
-        <div class="pn-card"><h2>Comentarios sin responder</h2>
-          ${pending.length ? pending.slice(0,5).map(commentHtml).join('') + (pending.length > 5 ? '<div style="padding-top:10px"><button class="pn-btn" id="pn-allc">Ver los ' + pending.length + '</button></div>' : '') : '<div class="pn-empty">Todo respondido 🎉</div>'}
-        </div></div>`;
-    main.querySelectorAll('.pn-row.click').forEach(r=> r.onclick = ()=>{ state.adminSelected = r.getAttribute('data-det'); state.view='admin-detail'; render(); });
-    detailBtns(); respBtns();
-    const ac = document.getElementById('pn-allc'); if(ac) ac.onclick = ()=>{ state.panelSec='comentarios'; render(); };
-  }
   else if(sec === 'ficha'){ pnFicha(main); }
   else if(sec === 'resumen'){
     const list = pnRows().filter(r=>!r.hidden).map(r=>{ const u = pnUrgent(r); return { r, items:u.items, urg:u.urg }; }).sort((a,b)=> b.urg - a.urg);
     const need = list.filter(x=>x.items.length), ok = list.filter(x=>!x.items.length);
     const card = x=>`<div class="pn-rs" data-det="${x.r.key}"><div class="pn-av">${escapeHtml(x.r.c.displayName.charAt(0))}</div>
-      <div class="pn-nm" style="flex:1"><b>${escapeHtml(x.r.c.displayName)}</b><small>${x.r.week}/${x.r.target} esta semana</small>
+      <div class="pn-nm" style="flex:1"><b>${escapeHtml(x.r.c.displayName)}</b><small>${x.r.pct}% completado esta semana</small>
         ${x.items.length ? `<div class="pn-bds">${x.items.map(i=>`<span class="pn-bd ${i[0]}">${escapeHtml(i[1])}</span>`).join('')}</div>` : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${x.items.length ? `<button class="pn-btn" data-rut="${x.r.key}">Editar su rutina</button>` : ''}${x.items.length ? pnWaBtn(x.r, '') : ''}</div></div>`;
     main.innerHTML = `<h1 class="pn-h1">Resumen semanal</h1><p class="pn-sub">Quién necesita algo de ti esta semana, empezando por lo más urgente</p>
@@ -4166,28 +4155,46 @@ function renderPanel(app){
   }
   else if(sec === 'alumnas'){
     const all = pnRows().sort((a,b)=> (a.hidden - b.hidden) || a.c.displayName.localeCompare(b.c.displayName));
+    // Filtro y orden (une lo que antes eran "Alumnas hoy" y "Alumnas")
+    const vis = all.filter(r=> !r.hidden), gp = r=> r.st.gap;
+    const FL = { todas:['Todas', r=> !r.hidden], reciente:['Entrenaron hace poco', r=> !r.hidden && gp(r) !== null && gp(r) <= 2], sin:['Sin entrenar 3+ días', r=> !r.hidden && gp(r) !== null && gp(r) >= 3], nunca:['Nunca registraron', r=> !r.hidden && gp(r) === null], inactivas:['Inactivas', r=> r.hidden] };
+    const flt = FL[state.alFilt] ? state.alFilt : 'todas', srt = state.alSort || 'reciente';
+    const big = 1e6, ord = { reciente:(a, b)=> (gp(a) === null ? big : gp(a)) - (gp(b) === null ? big : gp(b)), sin:(a, b)=> (gp(b) === null ? big : gp(b)) - (gp(a) === null ? big : gp(a)), nombre:(a, b)=> a.c.displayName.localeCompare(b.c.displayName) };
+    const lista = all.filter(FL[flt][1]).sort((a, b)=> (ord[srt] || ord.reciente)(a, b) || a.c.displayName.localeCompare(b.c.displayName));
+    const nHoy = vis.filter(r=> gp(r) === 0).length, nSin = all.filter(FL.sin[1]).length, nNunca = all.filter(FL.nunca[1]).length;
     const errBar = state.adminLoadErr ? '<div class="pn-alert" style="background:#fde4e0;border:1px solid #f3b8b1;border-radius:10px;padding:12px 14px;margin-bottom:14px">No pude cargar todas tus alumnas. <button class="pn-btn" id="al-retry" style="margin-left:8px">Reintentar</button></div>' : '';
     main.innerHTML = `<h1 class="pn-h1">Alumnas</h1>${errBar}<p class="pn-sub">Toca una para ver su detalle. Las que ya no entrenan las pasas a inactivas: dejan de aparecer en tus pendientes y no se borra nada. Puedes reactivarlas cuando quieras.</p>
+      <div class="pn-kps">
+        <div class="pn-kp click${flt === 'reciente' ? ' on' : ''}" data-alf="reciente"><small>Entrenaron hoy</small><b style="color:#1f9d6b">${nHoy} de ${vis.length}</b></div>
+        <div class="pn-kp click${flt === 'sin' ? ' on' : ''}" data-alf="sin"><small>Sin entrenar (3+ días)</small><b style="color:#e08a00">${nSin} ${nSin === 1 ? 'alumna' : 'alumnas'}</b></div>
+        <div class="pn-kp click${flt === 'nunca' ? ' on' : ''}" data-alf="nunca"><small>Nunca registraron</small><b style="color:#d64545">${nNunca} ${nNunca === 1 ? 'alumna' : 'alumnas'}</b></div>
+        <div class="pn-kp click" id="al-com"><small>Comentarios sin responder</small><b>${pending.length}</b></div>
+      </div>
       <div id="pn-new"></div>
-      ${(()=>{ const sug = all.filter(r=>{ if(r.hidden) return false; const g = daysSince(lastActivityDate(r.c.data)); const ini = (r.c.data.ficha || {}).fechaInicio || ''; const di = daysSince(ini); if(ini && di !== null && di < 30) return false; return g === null || g > 60; });
+      ${flt !== 'todas' ? '' : (()=>{ const sug = all.filter(r=>{ if(r.hidden) return false; const g = daysSince(lastActivityDate(r.c.data)); const ini = (r.c.data.ficha || {}).fechaInicio || ''; const di = daysSince(ini); if(ini && di !== null && di < 30) return false; return g === null || g > 60; });
         if(!sug.length) return '';
         return `<div class="pn-card" style="margin-bottom:18px"><h2>¿Pasar ${sug.length === 1 ? 'esta alumna' : 'estas ' + sug.length} a inactivas?</h2><small style="color:#6b7385">No registran nada hace más de 2 meses o nunca registraron. Tú eliges una por una: no se borra nada y puedes reactivarlas cuando quieras.</small>
           ${sug.map(r=>{ const la = lastActivityDate(r.c.data), g = daysSince(la);
             return `<div class="pn-row click" data-det="${r.key}"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div><div class="pn-nm" style="flex:1"><b>${escapeHtml(r.c.displayName)}</b><small>${la ? 'Último registro: ' + formatDate(la) + ' (hace ' + (g >= 60 ? Math.round(g / 30) + ' meses' : g + ' días') + ')' : 'Nunca registró'}</small></div><button class="pn-btn" data-hide="${r.key}">Pasar a inactiva</button></div>`; }).join('')}</div>`; })()}
-      <div class="pn-card">${all.map(r=>{
+      <div class="al-f"><span class="lb">Mostrar</span><div class="al-ch">${Object.keys(FL).map(k=>`<button type="button" data-alf="${k}" class="${k === flt ? 'on' : ''}">${FL[k][0]} · ${all.filter(FL[k][1]).length}</button>`).join('')}</div>
+        <span class="lb">Ordenar por</span><select id="al-sort">${[['reciente','Último entreno'],['sin','Más días sin entrenar'],['nombre','Nombre']].map(o=>`<option value="${o[0]}"${o[0] === srt ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+      <div class="pn-card">${lista.length ? '' : '<div class="pn-empty">No hay alumnas con este filtro.</div>'}${lista.map(r=>{
         const venc = daysUntil(r.c.data.vencimiento); const sm = pnSemana(r.key, r.c.data.ficha, r.c.data); const wi = (sm.needsNew || sm.soon) ? sm.wi : null;
         const avisos = [];
         if(venc !== null && venc <= 7) avisos.push(venc < 0 ? '💳 Plan vencido' : venc === 0 ? '💳 Vence hoy' : '💳 Vence en ' + venc + ' días');
         if(sm.needsNew) avisos.push('📅 Falta cargar su semana'); else if(wi && wi.daysLeft <= 3) avisos.push('📅 Semana termina en ' + wi.daysLeft + 'd');
         return `<div class="pn-row click" data-det="${r.key}" style="${r.hidden ? 'opacity:.55' : ''}"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div>
-          <div class="pn-nm"><b>${escapeHtml(r.c.displayName)}</b><small>${r.hidden ? 'Inactiva' : (computeStreak(r.c.data) > 0 ? '🔥 ' + computeStreak(r.c.data) + ' días seguidos' : '')}</small></div>
-          <div class="pn-prog"><div class="pn-bar"><i style="width:${Math.min(100, Math.round(r.week / (r.target || 1) * 100))}%;background:${r.st.col}"></i></div><small>${r.week}/${r.target} esta semana</small></div>
+          <div class="pn-nm"><b>${escapeHtml(r.c.displayName)}</b><small>${r.hidden ? 'Inactiva · ' : ''}${lastActivityDate(r.c.data) ? 'Último entreno: ' + formatDate(lastActivityDate(r.c.data)) : 'Nunca registró'}${!r.hidden && computeStreak(r.c.data) > 1 ? ' · 🔥 ' + computeStreak(r.c.data) + ' días seguidos' : ''}</small></div>
+          <div class="pn-prog"><div class="pn-bar"><i style="width:${r.pct}%;background:${r.st.col}"></i></div><small>${r.pct}% completado esta semana</small></div>
           <div class="pn-st" style="color:${r.st.col}">● ${r.st.txt}${avisos.length ? '<div style="color:#6b7385;font-weight:500;font-size:12.5px;margin-top:3px">' + avisos.join(' · ') + '</div>' : ''}</div>
           <div style="display:flex;gap:6px">${pnWaBtn(r, '')}<button class="pn-btn" style="color:#6b7385" data-hide="${r.key}">${r.hidden ? 'Reactivar' : 'Pasar a inactiva'}</button></div></div>`;
     const rb = document.getElementById('al-retry'); if(rb) rb.onclick = async ()=>{ rb.disabled = true; rb.textContent = 'Cargando…'; await loadAdminData(); };
       }).join('')}</div>`;
     main.querySelectorAll('.pn-row.click').forEach(r=> r.onclick = ()=>{ state.adminSelected = r.getAttribute('data-det'); state.view='admin-detail'; render(); });
     detailBtns(); pnNewAlumna(document.getElementById('pn-new'));
+    main.querySelectorAll('[data-alf]').forEach(b=> b.onclick = ()=>{ const f = b.getAttribute('data-alf'); state.alFilt = (state.alFilt === f && b.classList.contains('pn-kp')) ? 'todas' : f; render(); });
+    const als = document.getElementById('al-sort'); if(als) als.onchange = ()=>{ state.alSort = als.value; render(); };
+    const alc = document.getElementById('al-com'); if(alc) alc.onclick = ()=>{ state.panelSec = 'comentarios'; render(); };
     main.querySelectorAll('[data-hide]').forEach(b=> b.onclick = (e)=>{ e.stopPropagation(); const k = b.getAttribute('data-hide'); let h = pnHidden(); h = h.indexOf(k) > -1 ? h.filter(x=>x !== k) : h.concat(k); pnSetHidden(h); render(); });
   }
   else if(sec === 'comentarios'){
@@ -4398,7 +4405,7 @@ function agResumen(k){
   const c = state.adminData && state.adminData[k]; if(!c) return '';
   const last = lastActivityDate(c.data), gap = daysSince(last), parts = [];
   parts.push(last ? 'Último entreno ' + formatDate(last) + (gap === 0 ? ' (hoy)' : gap === 1 ? ' (ayer)' : ' (hace ' + gap + ' días)') : 'Todavía no entrenó');
-  const wp = pnWeekProg(k, c.data); if(wp) parts.push('Semana ' + wp.sem + ': ' + wp.done + ' de ' + wp.total + ' días');
+  const wp = pnWeekProg(k, c.data); if(wp) parts.push('Semana ' + wp.sem + ': ' + wp.pct + '% completado');
   if(!String((c.data.ficha || {}).restricciones || '').trim()) parts.push('Cuidados: sin cargar');
   const rs = cxRespSinLeer(c).length; if(rs) parts.push(rs + (rs === 1 ? ' respuesta tuya sin leer' : ' respuestas tuyas sin leer'));
   return parts.join(' · ');
