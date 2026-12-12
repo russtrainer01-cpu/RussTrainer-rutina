@@ -4264,7 +4264,7 @@ function renderPanel(app){
         if(sm.needsNew) avisos.push('📅 Falta cargar su semana'); else if(wi && wi.daysLeft <= 3) avisos.push('📅 Semana termina en ' + wi.daysLeft + 'd');
         return `<div class="pn-row click" data-det="${r.key}" style="${r.hidden ? 'opacity:.55' : ''}"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div>
           <div class="pn-nm"><b>${escapeHtml(r.c.displayName)}</b><small>${r.hidden ? 'Inactiva · ' : ''}${lastActivityDate(r.c.data) ? 'Último entreno: ' + formatDate(lastActivityDate(r.c.data)) : 'Nunca registró'}${!r.hidden && computeStreak(r.c.data) > 1 ? ' · 🔥 ' + computeStreak(r.c.data) + ' días seguidos' : ''}</small></div>
-          <div class="pn-prog"><div class="pn-bar"><i style="width:${r.bar}%;background:${r.st.col}"></i></div><small>${pnWeekTxt(r)}</small>${pnMediasTxt(r) ? `<small style="display:block;color:#b26b00">◐ ${escapeHtml(pnMediasTxt(r))}</small>` : ''}</div>
+          <div class="pn-prog"><div class="pn-bar"><i style="width:${r.bar}%;background:${r.st.col}"></i></div><small>${pnWeekTxt(r)}</small>${pnMediasTxt(r) ? `<small style="display:block;color:#b26b00">${escapeHtml(pnMediasTxt(r))}</small>` : ''}</div>
           <div class="pn-st" style="color:${r.st.col}">● ${r.st.txt}${avisos.length ? '<div style="color:#6b7385;font-weight:500;font-size:12.5px;margin-top:3px">' + avisos.join(' · ') + '</div>' : ''}</div>
           <div style="display:flex;gap:6px">${pnWaBtn(r, '')}<button class="pn-btn" style="color:#6b7385" data-hide="${r.key}">${r.hidden ? 'Reactivar' : 'Pasar a inactiva'}</button></div></div>`;
     const rb = document.getElementById('al-retry'); if(rb) rb.onclick = async ()=>{ rb.disabled = true; rb.textContent = 'Cargando…'; await loadAdminData(); };
