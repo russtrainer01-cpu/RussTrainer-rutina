@@ -1425,6 +1425,23 @@
   .ag-tx{flex:1;min-width:0;font-size:15px}.ag-tx small{display:block;color:#6b7385;font-size:12.5px}
   .ag-t.d .ag-nm{color:#9aa3b8;text-decoration:line-through}
   .ag-al{color:#a8505f;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;cursor:pointer}.ag-al:hover{color:#8a3c4a}.ag-t.d .ag-al{color:#9aa3b8}
+  .ag-rs{display:block;margin-top:6px;background:#f6f7fb;border-radius:8px;padding:5px 10px;font-size:12.5px;color:#2b2f45;line-height:1.4}
+  .cx-box{background:#fff;border:1px solid #e3e6ee;border-radius:12px;padding:16px 18px;margin:0 0 18px}
+  .cx-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.cx-h b{font-size:16px}
+  .cx-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cx-g.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cx-c{border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:#2b2f45;min-width:0}.cx-c h5{margin:0 0 6px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase}
+  .cx-cu{background:#fdeceb;border:1px solid #f3c7c0}.cx-cu h5{color:#c0392b}.cx-cu.vac{background:#fff4e0;border-color:#f0d296}.cx-cu.vac h5{color:#965a00}.cx-cu.ok{background:#f4f5f9;border-color:#e3e6ee}.cx-cu.ok h5{color:#5b6280}
+  .cx-no{background:#fffbe8;border:1px solid #efe2a0}.cx-no h5{color:#8c6e14}.cx-no .pn-note{background:transparent;border:0;padding:0 0 8px;margin:0;font-size:13.5px}
+  .cx-co{background:#fff;border:1px solid #e3e6ee}.cx-co h5{color:#6b7385}.cx-co div{margin-bottom:8px}.cx-co small{display:block;color:#6b7385}
+  .cx-l{background:none;border:0;padding:0;font:inherit;font-weight:600;color:#a8505f;cursor:pointer}.cx-l:hover{color:#8a3c4a}
+  .cx-add textarea{width:100%;background:#fff;border:1px solid #efe2a0;border-radius:8px;padding:8px;font-family:inherit;font-size:13.5px;margin:6px 0}
+  .cx-inc{background:#fff4e0;border:1px solid #f0d296;border-radius:12px;padding:14px 18px;margin:0 0 14px}.cx-inc>b{color:#965a00;font-size:15px}
+  .cx-fs{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}.cx-fs small{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#6b7385}.cx-fs span{font-weight:600;font-size:14.5px}.cx-fs .vac{color:#965a00}
+  .cx-rr .cx-rrh{display:flex;justify-content:space-between;gap:10px;align-items:center}.cx-rr small{color:#6b7385}.cx-rr .t{margin-top:4px;font-size:14px}
+  .pn-sr.dp{background:#fff8ec;margin:0 -12px;padding:10px 12px;border-radius:8px}.sg.dp{background:#fff0d9;color:#a45b00}
+  .pn-sr .dp-n{grid-column:1/-1;font-size:13px;color:#7a4a00;line-height:1.5}
+  .dp-al{background:#fff4e0;border:1px solid #f0d296;border-radius:10px;padding:12px 16px;margin-bottom:12px;font-size:14px}.dp-al b{color:#965a00}
+  @media(max-width:820px){.cx-g,.cx-g.two{grid-template-columns:1fr}}
   .ag-tag{font-size:12px;padding:3px 10px;border-radius:99px;font-weight:600;flex:none}
   .ag-ic{background:none;border:0;color:#9aa3b8;cursor:pointer;font-size:16px;padding:4px 6px;font-family:inherit}.ag-ic:hover{color:#1c2230}
   .ag-quick{display:flex;gap:8px;margin-top:12px}
@@ -2882,7 +2899,11 @@ function pnUrgent(r){
   if(inactive) items.push(['rd', gap === null ? 'Sin actividad todavía' : gap + ' días sin entrenar']);
   if(pc) items.push(['am', pc + (pc === 1 ? ' comentario sin responder' : ' comentarios sin responder')]);
   if(vence) items.push(['am', venc < 0 ? 'Plan vencido' : venc === 0 ? 'Su plan vence hoy' : 'Su plan vence en ' + venc + ' días']);
-  const urg = (needsNew ? 20 : 0) + (soon ? 8 : 0) + (inactive ? 10 : 0) + pc * 2 + (vence ? 6 : 0);
+  const rsl = cxRespSinLeer(r.c).length;
+  if(rsl) items.push(['am', rsl + (rsl === 1 ? ' respuesta tuya sin leer' : ' respuestas tuyas sin leer')]);
+  const dpn = dpList(r.key, r.c).length;
+  if(dpn) items.push(['am', 'Hizo algo distinto al plan']);
+  const urg = (needsNew ? 20 : 0) + (soon ? 8 : 0) + (inactive ? 10 : 0) + pc * 2 + (vence ? 6 : 0) + (rsl ? 2 : 0) + (dpn ? 3 : 0);
   return { needsNew, soon, wi, gap, inactive, pc, venc, vence, items, urg, terminada: !!sm.terminada };
 }
 function pnWaBtn(r, texto){
@@ -2951,14 +2972,153 @@ function pnStrengthHtml(c, key){
   const kgTxt = v=> String(Math.round(v * 100) / 100).replace('.', ',');
   const nUp = rows.filter(r=> pnSug(r)[1] === 'Subir').length, nRev = rows.filter(r=>r.review).length;
   const fe = r=>{ const m = String((r.last && r.last.feeling) || '').match(/^\s*(\S+)\s+(.*)$/); return m ? '<span class="fe">' + m[1] + ' ' + escapeHtml(m[2]) + '</span>' : '<span class="fe none">—</span>'; };
-  const rowHtml = r=>{ const sg = pnSug(r), l = r.last || {}, wt = r.cur === null ? (r.txt ? escapeHtml(r.txt) : 'sin peso') : (r.pct === null ? kgTxt(r.cur) + (r.unit === 'bloques' ? ' bloques' : ' kg') : kgTxt(r.first) + ' → ' + kgTxt(r.cur) + (r.unit === 'bloques' ? ' bloques' : ' kg'));
-      return `<div class="pn-sr${r.review ? ' rev' : ''}"><div class="n"><b>${escapeHtml(r.name)}</b><small>${l.date ? formatDate(l.date) : ''} · ${r.n} ${r.n === 1 ? 'registro' : 'registros'}</small></div>
+  const rowHtml = r=>{ const dp = dpCheck(key, c, r.name), sg = dp ? ['dp', 'Distinto al plan'] : pnSug(r), l = r.last || {}, wt = r.cur === null ? (r.txt ? escapeHtml(r.txt) : 'sin peso') : (r.pct === null ? kgTxt(r.cur) + (r.unit === 'bloques' ? ' bloques' : ' kg') : kgTxt(r.first) + ' → ' + kgTxt(r.cur) + (r.unit === 'bloques' ? ' bloques' : ' kg'));
+      return `<div class="pn-sr${dp ? ' dp' : r.review ? ' rev' : ''}"><div class="n"><b>${escapeHtml(r.name)}</b><small>${l.date ? formatDate(l.date) : ''} · ${r.n} ${r.n === 1 ? 'registro' : 'registros'}</small></div>
       <div class="w"><b>${wt}</b><small>${l.sets || '-'} × ${l.reps || '-'}</small></div>${fe(r)}<span class="sg ${sg[0]}">${sg[1]}</span>
+      ${dp ? `<div class="dp-n"><b>Le pusiste:</b> ${escapeHtml(dp.plan)} · <b>Hizo:</b> ${escapeHtml(dp.hizo)}<br>${dp.why.map(escapeHtml).join(' ')}</div>` : ''}
       ${l.comment ? `<div class="cm">💬 ${escapeHtml(l.comment)}</div>` : ''}</div>`; };
   return `<div class="pn-card pn-hl"><div class="pn-hh"><h2>Cómo le fue en cada ejercicio</h2><div>${nUp ? '<span class="pn-pl g">' + nUp + ' para subir</span> ' : ''}${nRev ? '<span class="pn-pl o">' + nRev + ' para revisar</span>' : ''}</div></div>
     <div class="pn-sh"><span>Ejercicio</span><span>Última vez</span><span>Cómo se sintió</span><span>Sugerencia</span></div>
     ${pnDayGroups(key, rows).map(g=> (g.title ? `<div class="pn-dh">${escapeHtml(g.title)}<small>${g.rows.length} ${g.rows.length === 1 ? 'ejercicio con registros' : 'ejercicios con registros'}</small></div>` : '') + g.rows.map(rowHtml).join('')).join('')}</div>`;
 }
+// ===== Contexto de cada alumna: cuidados, notas, comentarios, respuestas y "distinto al plan" =====
+function cxDia(d){ const g = daysSince(d); return g === 0 ? 'hoy' : g === 1 ? 'ayer' : formatDate(d); }
+function cxSinCuidado(t){ return /^(ninguna?|sin restricciones|no|nada|-)$/i.test(String(t || '').trim()); }
+function cxCuidadosHtml(key, c){
+  const r = String((c.data.ficha || {}).restricciones || '').trim();
+  if(!r) return `<div class="cx-c cx-cu vac"><h5>⚠ Cuidados</h5>Sin cuidados en su ficha · <button type="button" class="cx-l" data-cxficha="${escapeHtml(key)}" data-cxopen="1">Completar</button></div>`;
+  return `<div class="cx-c cx-cu${cxSinCuidado(r) ? ' ok' : ''}"><h5>⚠ Cuidados</h5>${escapeHtml(r)}</div>`;
+}
+function cxNotasHtml(key, c, inputId, listHtml){
+  const ns = (c.data.trainerNotes || []).slice().reverse();
+  const list = listHtml !== undefined ? listHtml : (ns.length ? ns.slice(0, 3).map(n=>`<div class="pn-note"><small>${formatDate(n.date)}</small><br>${escapeHtml(n.text)}</div>`).join('') : '<div style="color:#8a7f55">Todavía no tienes notas para ella.</div>');
+  return `<div class="cx-c cx-no"><h5>Mis notas privadas <span style="text-transform:none;letter-spacing:0;font-weight:400">(solo tú)</span></h5>${list}
+    <div class="cx-add" hidden><textarea id="${inputId}" rows="2" placeholder="Ej: le cuesta la rodilla derecha, evitar estocadas profundas"></textarea><button type="button" class="pn-btn" data-cxsave="${escapeHtml(key)}" data-cxin="${inputId}">Guardar nota</button></div>
+    <button type="button" class="cx-l" data-cxadd="1">+ Agregar nota</button></div>`;
+}
+function cxComentHtml(key, c){
+  const com = buildActivityFeed({[key]: c}).filter(i=> i.comment).slice(0, 3);
+  return `<div class="cx-c cx-co"><h5>Lo último que te escribió</h5>${com.length ? com.map(i=>`<div><b>${escapeHtml(i.exercise)}</b> · ${cxDia(i.date)}<small>“${escapeHtml(String(i.comment).slice(0, 160))}”</small></div>`).join('') : '<div style="color:#8a91a5">Todavía no te escribió comentarios.</div>'}</div>`;
+}
+// Bloque de arriba en Rutinas
+function edCtxHtml(key){
+  const c = state.adminData && state.adminData[key]; if(!c) return '';
+  return `<div class="cx-box"><div class="cx-h"><b>Antes de armar la semana de ${escapeHtml(c.displayName)}</b><button type="button" class="cx-l" data-cxficha="${escapeHtml(key)}">Ver su ficha completa ›</button></div>
+    <div class="cx-g">${cxCuidadosHtml(key, c)}${cxNotasHtml(key, c, 'edcx-note')}${cxComentHtml(key, c)}</div></div>`;
+}
+// Comentarios que hablan de una molestia (para tener presente si la ficha no tiene cuidados)
+function cxMolestia(key, c){
+  const re = /(dol[ií]|duel|dolor|molest|lesi[oó]n|rodilla|lumbar|cintura|espalda|hombro|tobillo|mu[ñn]eca|cuello|me tir[oó])/i;
+  return buildActivityFeed({[key]: c}).find(i=> i.comment && re.test(i.comment) && daysSince(i.date) !== null && daysSince(i.date) <= 60) || null;
+}
+// Cuidados, objetivo, nivel y notas arriba de la ficha
+function cxFichaTop(key, c){
+  const f = c.data.ficha || {}, rs = String(f.restricciones || '').trim();
+  const val = v=> v ? `<span>${escapeHtml(v)}</span>` : '<span class="vac">sin cargar</span>';
+  const fields = `<div class="cx-fs"><div><small>Objetivo</small>${val(f.objetivo)}</div><div><small>Nivel</small>${val(f.nivel)}</div>${rs ? '' : '<div><small>Cuidados</small><span class="vac">sin cargar</span></div>'}`;
+  const notas = cxNotasHtml(key, c, 'note-input', '<div id="admin-notes"></div>').replace('data-cxsave=', 'id="note-save-btn" data-cxsave-old=');
+  if(!f.objetivo || !f.nivel || !rs){
+    const m = rs ? null : cxMolestia(key, c);
+    return `<div class="cx-inc"><b>Su ficha está incompleta</b>${fields}<button type="button" class="pn-btn pri" data-cxficha="${escapeHtml(key)}" data-cxopen="1" style="margin-left:auto">Completar ficha</button></div>
+      ${m ? `<div style="margin-top:10px;font-size:13.5px">Para tener presente: el ${formatDate(m.date)} comentó en ${escapeHtml(m.exercise)}: «${escapeHtml(String(m.comment).slice(0, 160))}»</div>` : ''}</div>
+      <div class="cx-g two" style="margin-bottom:14px">${rs ? cxCuidadosHtml(key, c) : ''}${notas}</div>`;
+  }
+  return `<div class="cx-box"><div class="cx-h">${fields}</div><button type="button" class="cx-l" data-cxficha="${escapeHtml(key)}" data-cxopen="1">Editar ficha ›</button></div>
+    <div class="cx-g two">${cxCuidadosHtml(key, c)}${notas}</div></div>`;
+}
+// Clics del contexto (Rutinas, ficha, Comentarios)
+function cxBind(main){
+  main.querySelectorAll('[data-cxficha]').forEach(b=> b.onclick = (e)=>{
+    e.preventDefault();
+    const k = b.getAttribute('data-cxficha'), open = b.getAttribute('data-cxopen') === '1';
+    if(open) state.uiExpanded['det-ficha'] = true;
+    if(state.view === 'admin-detail' && state.adminSelected === k){ if(open){ state.cxScroll = 'ficha'; render(); } return; }
+    if((state.panelSec || '') === 'rutinas' && state.ed && state.ed.dirty && !confirm('Tienes cambios sin guardar en su rutina. ¿Ir a su ficha igual? Los cambios quedan aquí hasta que vuelvas.')) return;
+    state.fichaFrom = { key:k, sec:state.panelSec || 'alumnas' };
+    if(open) state.cxScroll = 'ficha';
+    state.adminSelected = k; state.view = 'admin-detail'; render(); if(!open) window.scrollTo(0, 0);
+  });
+  main.querySelectorAll('[data-cxadd]').forEach(b=> b.onclick = ()=>{ const box = b.parentNode.querySelector('.cx-add'); if(box){ box.hidden = false; b.hidden = true; const t = box.querySelector('textarea'); if(t) t.focus(); } });
+  main.querySelectorAll('[data-cxsave]').forEach(b=> b.onclick = ()=> onAddNote(b.getAttribute('data-cxsave'), b.getAttribute('data-cxin')));
+  main.querySelectorAll('a[data-al]').forEach(a=> a.onclick = (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    const k = a.getAttribute('data-al');
+    state.fichaFrom = { key:k, sec:state.panelSec || 'alumnas' };
+    state.adminSelected = k; state.view = 'admin-detail'; render(); window.scrollTo(0, 0);
+  });
+}
+// Respuestas tuyas que la alumna todavía no leyó (ella las marca con "Entendido")
+function cxRespSinLeer(c){ return ((c && c.data && c.data.respuestas) || []).filter(r=> !r.leido); }
+function cxRespPend(){
+  const hid = pnHidden(), out = [];
+  Object.keys(state.adminData || {}).filter(k=> hid.indexOf(k) < 0).forEach(k=>{
+    const c = state.adminData[k], arr = cxRespSinLeer(c); if(!arr.length) return;
+    const old = arr.map(r=> r.date || '').filter(Boolean).sort()[0] || '';
+    const last = arr.slice().sort((a, b)=> String(b.ts || b.date).localeCompare(String(a.ts || a.date)))[0];
+    out.push({ k, c, n:arr.length, old, last, dias:daysSince(old) });
+  });
+  return out.sort((a, b)=> String(a.old).localeCompare(String(b.old)));
+}
+function cxDiasTxt(d){ return d === null ? '' : d <= 0 ? 'hoy' : d === 1 ? '1 día' : d + ' días'; }
+function cxRespHtml(){
+  const l = cxRespPend();
+  const head = '<h2>Tus respuestas que todavía no leyeron</h2>';
+  if(!l.length) return `<div class="pn-card" style="max-width:820px;margin-top:18px">${head}<div class="pn-empty">Leyeron todas tus respuestas 🎉</div></div>`;
+  const tot = l.reduce((a, x)=> a + x.n, 0);
+  return `<div class="pn-card" style="max-width:820px;margin-top:18px">${head}<small style="color:#6b7385">${tot} ${tot === 1 ? 'respuesta' : 'respuestas'} en ${l.length} ${l.length === 1 ? 'alumna' : 'alumnas'} · se marcan leídas cuando ella toca "Entendido" en su app</small>
+    ${l.map(x=>{ const r = pnRows().find(q=> q.key === x.k), d = x.dias, cls = d !== null && d >= 7 ? 'rd' : 'am';
+      return `<div class="pn-cm cx-rr"><div class="cx-rrh"><span><a href="#" class="ag-al" data-al="${escapeHtml(x.k)}">${escapeHtml(x.c.displayName)}</a> <small>${x.n} sin leer</small></span><span class="pn-bd ${cls}">Sin leer · ${cxDiasTxt(d)}</span></div>
+        <small>${escapeHtml(x.last.ej || '')}${x.last.date ? ' · ' + formatDate(x.last.date) : ''}</small><div class="t">Tú: “${escapeHtml(String(x.last.text || '').slice(0, 200))}”</div>
+        <div style="margin-top:8px">${r ? pnWaBtn(r, '') : ''}</div></div>`; }).join('')}</div>`;
+}
+// ¿Hizo algo distinto a lo que le pusiste? Compara su último registro (últimos 7 días) con el ejercicio de la rutina
+function dpNums(s){ return (String(s === undefined || s === null ? '' : s).replace(/(\d),(\d)/g, '$1.$2').match(/\d+(\.\d+)?/g) || []).map(Number); }
+function dpKg(n){ return String(Math.round(n * 100) / 100).replace('.', ','); }
+function dpPlanItem(key, data, name, dia){
+  const R = ROUTINES[key]; if(!R) return null;
+  const { groups } = groupDaysBySemana(R);
+  const wks = Object.keys(groups).map(Number).sort((a, b)=> a - b);
+  let cur = null; wks.forEach(k=>{ if(groups[k].some(d=> isDayEverDoneForWeek(data, d, R[d], R))) cur = k; });
+  const names = it=> it.tipo === 'circuito' ? (it.ejercicios || []) : [it];
+  const ex = data.exercises || {};
+  let best = null;
+  Object.keys(R).forEach(d=>{
+    const items = [].concat.apply([], (R[d] || []).map(names));
+    const it = items.find(x=> x && x.ejercicio === name); if(!it) return;
+    const wk = parseDayLabel(d).groupKey;
+    const hits = items.filter(x=> x && x.ejercicio && (ex[x.ejercicio] || []).some(e=> e.date === dia)).length;
+    const score = hits * 1000 + (wk !== null && wk === cur ? 500 : 0) + (wk !== null ? wks.indexOf(wk) : 0);
+    if(!best || score > best.score) best = { it, d, score };
+  });
+  return best;
+}
+function dpCheck(key, c, name){
+  const arr = ((c.data.exercises || {})[name] || []).slice().sort((a, b)=> String(a.ts || a.date).localeCompare(String(b.ts || b.date)));
+  if(!arr.length) return null;
+  const dia = arr[arr.length - 1].date, g = daysSince(dia);
+  if(g === null || g > 7) return null;
+  const same = arr.filter(e=> e.date === dia);
+  const pick = f=> same.map(e=> e[f]).filter(v=> v !== undefined && v !== null && v !== '').pop();
+  const w = String(pick('weight') || ''), reps = pick('reps'), sets = pick('sets');
+  const com = same.map(e=> e.comment).filter(Boolean).join(' ');
+  const p = dpPlanItem(key, c.data, name, dia); if(!p) return null;
+  const it = p.it, pw = String(it.peso || ''), pr = String(it.reps || '');
+  const wn = dpNums(w), pwn = dpNums(pw), prn = dpNums(pr), why = [];
+  const asc = /menor a mayor/i.test(pw + ' ' + pr) || (pwn.length >= 2 && pwn[0] < pwn[pwn.length - 1]);
+  if(asc && wn.length >= 2 && wn[0] > wn[wn.length - 1]) why.push('Subió el peso al revés: empezó con ' + dpKg(wn[0]) + ' y terminó con ' + dpKg(wn[wn.length - 1]) + '.');
+  const rn = dpNums(reps);
+  if(/\d\s*-\s*\d/.test(pr) && new Set(prn).size > 1 && rn.length === 1) why.push('Hizo ' + rn[0] + ' repeticiones en todas las series (le pusiste ' + prn.join(', ') + ').');
+  if(!it.sinPeso && pwn.length === 1 && /kg/i.test(pw) && !/x\s*lado|por lado|c\/lado|p\/lado/i.test(pw) && wn.length && unitForExercise(name) !== 'bloques'){
+    const mx = Math.max.apply(null, wn);
+    if(pwn[0] > 0 && (mx >= pwn[0] * 2.5 || mx <= pwn[0] * 0.4)) why.push('El peso se aleja mucho de lo indicado.');
+  }
+  if(/no me (di|he dado|percat)|me confund|en vez de|equivoqu|hice (el|la|otro|otra)\b/i.test(com)) why.push('Ella comentó: «' + com.slice(0, 140) + '»');
+  if(!why.length) return null;
+  const plan = [it.series ? it.series + ' series' : '', pr, it.sinPeso ? '' : pw].filter(Boolean).join(' · ');
+  const hizo = [sets ? sets + ' series' : '', reps !== undefined ? reps + ' reps' : '', w].filter(Boolean).join(' · ');
+  return { why, plan, hizo, dia };
+}
+function dpList(key, c){ return Object.keys((c.data && c.data.exercises) || {}).map(n=>({ n, dp:dpCheck(key, c, n) })).filter(x=> x.dp); }
 function pnFicha(main){
     main.classList.add('pn-fi');
     const key = state.adminSelected;
@@ -2977,6 +3137,8 @@ function pnFicha(main){
     const pendC = buildActivityFeed({[key]: c}).filter(i=>i.comment && !i.respondido);
     const lastC = buildActivityFeed({[key]: c}).filter(i=>i.comment)[0];
     const feelings = buildActivityFeed({[key]: c}).filter(i=>i.feeling).slice(0, 10);
+    const dpL = dpList(key, c);
+    const misResp = (c.data.respuestas || []).slice().sort((a, b)=> String(b.ts || b.date).localeCompare(String(a.ts || a.date))).slice(0, 5);
     const waNumber = f.telefono ? f.telefono.replace(/\D/g,'') : '';
     const waLink = waNumber ? 'https://wa.me/' + waNumber : '';
     const grupoLink = /^https:\/\/chat\.whatsapp\.com\//.test(f.grupoWa || '') ? f.grupoWa : '';
@@ -2985,11 +3147,13 @@ function pnFicha(main){
     if(isAlert) alerts.push('⚠️ ' + (lastActive ? 'Última actividad: ' + formatDate(lastActive) + ' (' + gap + ' días)' : 'Todavía no registró actividad'));
     if(weekAlert) alerts.push('📅 ' + (weekInfo.daysLeft < 0 ? 'Su semana ya venció, hay que planificar la próxima' : weekInfo.daysLeft === 0 ? 'Su semana termina hoy' : 'Le queda' + (weekInfo.daysLeft===1?' 1 día':'n ' + weekInfo.daysLeft + ' días') + ' de su semana actual'));
     main.innerHTML = `
-      <div class="pn-crumb"><button class="pn-lnk" id="back-btn">${fichaDesde ? (fichaDesde.sec === 'agenda' ? 'Mi agenda' : 'Volver') : 'Alumnas'}</button> › <b>${escapeHtml(c.displayName)}</b></div>
+      <div class="pn-crumb"><button class="pn-lnk" id="back-btn">${fichaDesde ? ({ agenda:'Mi agenda', rutinas:'Rutinas', comentarios:'Comentarios', alumnas:'Alumnas' }[fichaDesde.sec] || 'Volver') : 'Alumnas'}</button> › <b>${escapeHtml(c.displayName)}</b></div>
       <div class="pn-ftop"><div class="pn-bigav">${escapeHtml(c.displayName.charAt(0))}</div>
         <div><h1 class="pn-h1" style="margin:0">${escapeHtml(c.displayName)}</h1><p class="pn-sub" style="margin:2px 0 0">${monthNum ? 'Mes ' + monthNum : ''}${f.fechaInicio ? (monthNum ? ' · ' : '') + 'desde el ' + formatDate(f.fechaInicio) : ''}</p></div>
         <div class="pn-fbtns"><button class="pn-btn pri" id="f-edit-rutina">✏️ Editar su rutina</button><button class="pn-btn" id="f-ver-alumna" title="Ver su app como la ve ella">👁 Ver como alumna</button>${waLink ? `<a class="pn-btn" href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${grupoLink ? `<a class="pn-btn" href="${escapeHtml(grupoLink)}" target="_blank" rel="noopener">👥 Grupo</a>` : ''}</div></div>
+      ${cxFichaTop(key, c)}
       ${alerts.map(a=>`<div class="pn-alert" style="margin-bottom:10px">${escapeHtml(a)}</div>`).join('')}
+      ${dpL.length ? `<div class="dp-al"><b>${dpL.length === 1 ? '1 ejercicio distinto' : dpL.length + ' ejercicios distintos'} a lo que le pusiste</b> · ${dpL.map(x=> escapeHtml(x.n)).join(', ')} · puede que no haya entendido la consigna. Lo ves abajo en "Cómo le fue".</div>` : ''}
       <div class="pn-kps">
         <div class="pn-kp"><small>Esta semana</small><b>${(()=>{ const wp = pnWeekProg(key, c.data); return wp ? wp.done + ' de ' + wp.total : computeWeekCount(c.data) + ' de ' + weeklyTarget(c.displayName); })()} días</b></div>
         <div class="pn-kp"><small>Última vez que entrenó</small><b>${lastActive ? formatDate(lastActive) : '—'}</b></div>
@@ -3013,15 +3177,13 @@ function pnFicha(main){
             <label>Inicio de su semana actual</label><div style="display:flex; gap:6px;"><input type="date" id="f-semanainicio" value="${escapeHtml(f.semanaInicio)}" style="flex:1;" /><button type="button" class="pn-btn" id="f-semanainicio-hoy">Hoy</button></div>
             <p class="pn-sub" style="margin:6px 0 12px;font-size:12.5px">Actualiza esto cada vez que le armes una semana nueva: así el panel te avisa cuando está por terminar.</p>
             <button class="pn-btn pri" id="f-save-btn">Guardar ficha</button></div></details>
-          <details class="pn-det" data-dk="notas"${state.uiExpanded['det-notas'] ? ' open' : ''} style="margin-top:12px"><summary>🔒 Notas privadas <small>solo las ves tú</small></summary><div class="pn-card"><h2 style="display:none">Notas</h2><p class="pn-sub" style="margin:0 0 8px;font-size:13px">Solo las ves tú, ella no</p>
-            <textarea id="note-input" rows="2" placeholder="Ej: le cuesta la rodilla derecha, evitar estocadas profundas" style="width:100%; background:#fffbe8; border:1px solid #efe2a0; border-radius:8px; padding:10px; font-family:inherit; font-size:14px;"></textarea>
-            <button class="pn-btn" id="note-save-btn" style="margin-top:8px">Agregar nota</button><div id="admin-notes" style="margin-top:10px"></div></div></details>
           ${c.data.bodyWeight.length > 1 ? '<div class="pn-card" style="margin-top:18px"><h2>Peso</h2><div style="height:180px"><canvas id="admin-weight-chart"></canvas></div></div>' : ''}
         </div>
         <div>
           <details class="pn-det" data-dk="dias"${state.uiExpanded['det-dias'] ? ' open' : ''}><summary>Sus días <small>detalle por día de rutina</small></summary><div class="pn-card"><p class="pn-sub" style="margin:0 0 10px;font-size:13px">Toca un día para ver los últimos pesos y comentarios de cada ejercicio.</p><div id="admin-days"></div></div></details>
           <div class="pn-card" style="margin-top:12px"><h2>Lo último que escribió</h2>
             ${lastC ? `<div class="pn-sub" style="margin:0 0 4px;font-size:13px">${escapeHtml(lastC.exercise)} · ${formatDate(lastC.date)}${lastC.feeling ? ' · ' + escapeHtml(lastC.feeling) : ''}</div><div class="pn-say">💬 ${escapeHtml(lastC.comment)}</div>` : '<div class="pn-empty">Todavía no escribió comentarios.</div>'}</div>
+          <div class="pn-card" style="margin-top:18px"><h2>Tus respuestas</h2>${misResp.length ? misResp.map(r=>`<div class="pn-cm cx-rr"><div class="cx-rrh"><small>${escapeHtml(r.ej || '')}${r.date ? ' · ' + formatDate(r.date) : ''}</small>${r.leido ? '<span class="pn-bd" style="background:#e0f5e9;color:#17794a">Leída</span>' : '<span class="pn-bd ' + (daysSince(r.date) >= 7 ? 'rd' : 'am') + '">Sin leer · ' + cxDiasTxt(daysSince(r.date)) + '</span>'}</div><div class="t">“${escapeHtml(String(r.text || '').slice(0, 200))}”</div></div>`).join('') : '<div class="pn-empty">Todavía no le respondiste nada desde la app.</div>'}</div>
           <div class="pn-card" style="margin-top:18px"><h2>Resumen semanal</h2><button class="pn-btn" id="report-btn">📋 Generar resumen para copiar</button>
             <textarea id="report-output" rows="6" class="hidden" readonly style="width:100%; margin-top:10px; border:1px solid #e3e6ee; border-radius:8px; padding:10px; font-family:inherit; font-size:13px;"></textarea></div>
         </div>
@@ -3033,7 +3195,9 @@ function pnFicha(main){
     document.getElementById('f-save-btn').onclick = ()=> onSaveFicha(key);
     document.getElementById('f-fechainicio-hoy').onclick = ()=>{ document.getElementById('f-fechainicio').value = todayISO(); };
     document.getElementById('f-semanainicio-hoy').onclick = ()=>{ document.getElementById('f-semanainicio').value = todayISO(); };
-    document.getElementById('note-save-btn').onclick = ()=> onAddNote(key);
+    document.getElementById('note-save-btn').onclick = ()=> onAddNote(key, 'note-input');
+    cxBind(main);
+    if(state.cxScroll === 'ficha'){ state.cxScroll = null; const d = main.querySelector('details[data-dk="ficha"]'); if(d){ d.open = true; setTimeout(()=> d.scrollIntoView({ behavior:'smooth', block:'start' }), 30); } }
     document.getElementById('report-btn').onclick = ()=> onGenerateReport(key);
     if(c.data.bodyWeight.length > 1){
       new Chart(document.getElementById('admin-weight-chart'), {
@@ -4002,6 +4166,11 @@ function renderPanel(app){
     const errBar = state.adminLoadErr ? '<div class="pn-alert" style="background:#fde4e0;border:1px solid #f3b8b1;border-radius:10px;padding:12px 14px;margin-bottom:14px">No pude cargar todas tus alumnas. <button class="pn-btn" id="al-retry" style="margin-left:8px">Reintentar</button></div>' : '';
     main.innerHTML = `<h1 class="pn-h1">Alumnas</h1>${errBar}<p class="pn-sub">Toca una para ver su detalle. Las que ya no entrenan las pasas a inactivas: dejan de aparecer en tus pendientes y no se borra nada. Puedes reactivarlas cuando quieras.</p>
       <div id="pn-new"></div>
+      ${(()=>{ const sug = all.filter(r=>{ if(r.hidden) return false; const g = daysSince(lastActivityDate(r.c.data)); const ini = (r.c.data.ficha || {}).fechaInicio || ''; const di = daysSince(ini); if(ini && di !== null && di < 30) return false; return g === null || g > 60; });
+        if(!sug.length) return '';
+        return `<div class="pn-card" style="margin-bottom:18px"><h2>¿Pasar ${sug.length === 1 ? 'esta alumna' : 'estas ' + sug.length} a inactivas?</h2><small style="color:#6b7385">No registran nada hace más de 2 meses o nunca registraron. Tú eliges una por una: no se borra nada y puedes reactivarlas cuando quieras.</small>
+          ${sug.map(r=>{ const la = lastActivityDate(r.c.data), g = daysSince(la);
+            return `<div class="pn-row click" data-det="${r.key}"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div><div class="pn-nm" style="flex:1"><b>${escapeHtml(r.c.displayName)}</b><small>${la ? 'Último registro: ' + formatDate(la) + ' (hace ' + (g >= 60 ? Math.round(g / 30) + ' meses' : g + ' días') + ')' : 'Nunca registró'}</small></div><button class="pn-btn" data-hide="${r.key}">Pasar a inactiva</button></div>`; }).join('')}</div>`; })()}
       <div class="pn-card">${all.map(r=>{
         const venc = daysUntil(r.c.data.vencimiento); const sm = pnSemana(r.key, r.c.data.ficha, r.c.data); const wi = (sm.needsNew || sm.soon) ? sm.wi : null;
         const avisos = [];
@@ -4020,8 +4189,8 @@ function renderPanel(app){
   }
   else if(sec === 'comentarios'){
     main.innerHTML = `<h1 class="pn-h1">Comentarios</h1><p class="pn-sub">Lo que te escriben tus alumnas al registrar cada ejercicio.</p>
-      <div class="pn-card" style="max-width:820px">${pending.length ? pending.map(commentHtml).join('') : '<div class="pn-empty">No tienes comentarios pendientes 🎉</div>'}</div>`;
-    detailBtns(); respBtns();
+      <div class="pn-card" style="max-width:820px">${pending.length ? pending.map(commentHtml).join('') : '<div class="pn-empty">No tienes comentarios pendientes 🎉</div>'}</div>${cxRespHtml()}`;
+    detailBtns(); respBtns(); cxBind(main);
   }
   else if(sec === 'retos'){ retoAdminRender(main); }
   else if(sec === 'claves'){
@@ -4160,7 +4329,8 @@ function agDayItems(pending){
   const hechas = ag.hechas[iso] || [];
   const items = [];
   ag.tareas.filter(t=> !t.idea && t.fecha && (t.fecha === iso || (t.fecha < iso && !t.done))).forEach(t=>{
-    items.push({ id:t.id, t:t.t, cat:t.cat, hora:t.hora, done:t.done, late:t.fecha < iso, own:true, sub:t.fecha < iso ? 'Atrasada · ' + formatDate(t.fecha) : '' });
+    const al = agFindAlumna(t.t);
+    items.push({ id:t.id, t:t.t, cat:t.cat, hora:t.hora, done:t.done, late:t.fecha < iso, own:true, sub:t.fecha < iso ? 'Atrasada · ' + formatDate(t.fecha) : '', ed:al || '', rs:al ? agResumen(al) : '' });
   });
   ag.repetir.filter(r=> (r.dias || []).indexOf(dow) > -1).forEach(r=>{
     items.push({ id:'r:' + r.id, t:r.t, cat:r.cat, hora:r.hora || '', done:hechas.indexOf('r:' + r.id) > -1, sub:'Se repite' });
@@ -4211,10 +4381,29 @@ function agLinkNames(text){
   hits.forEach(h=>{ out += escapeHtml(s.slice(p, h.i)) + `<a href="#" class="ag-al" data-al="${escapeHtml(h.k)}" title="Ver la ficha de ${escapeHtml(h.n)}">${escapeHtml(h.n)}</a>`; p = h.i + h.n.length; });
   return out + escapeHtml(s.slice(p));
 }
+function agFindAlumna(text){
+  const s = String(text || '');
+  try{
+    for(const a of agAlumnas()){
+      const re = new RegExp('(^|[^\\p{L}\\p{N}])' + a.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'u');
+      if(re.test(s)) return a.k;
+    }
+  }catch(e){}
+  return null;
+}
+function agResumen(k){
+  const c = state.adminData && state.adminData[k]; if(!c) return '';
+  const last = lastActivityDate(c.data), gap = daysSince(last), parts = [];
+  parts.push(last ? 'Último entreno ' + formatDate(last) + (gap === 0 ? ' (hoy)' : gap === 1 ? ' (ayer)' : ' (hace ' + gap + ' días)') : 'Todavía no entrenó');
+  const wp = pnWeekProg(k, c.data); if(wp) parts.push('Semana ' + wp.sem + ': ' + wp.done + ' de ' + wp.total + ' días');
+  if(!String((c.data.ficha || {}).restricciones || '').trim()) parts.push('Cuidados: sin cargar');
+  const rs = cxRespSinLeer(c).length; if(rs) parts.push(rs + (rs === 1 ? ' respuesta tuya sin leer' : ' respuestas tuyas sin leer'));
+  return parts.join(' · ');
+}
 function agTaskRow(i, star){
   return `<div class="ag-t${i.done ? ' d' : ''}"><button class="ag-ck${i.done ? ' on' : ''}" data-ck="${escapeHtml(i.id)}" aria-label="Marcar">${i.done ? '✓' : ''}</button>
     <div class="ag-hr">${i.hora || ''}</div>
-    <div class="ag-tx"><span class="ag-nm">${agLinkNames(i.t)}</span>${i.sub ? '<small' + (i.late ? ' style="color:#d64545"' : '') + '>' + escapeHtml(i.sub) + '</small>' : ''}</div>
+    <div class="ag-tx"><span class="ag-nm">${agLinkNames(i.t)}</span>${i.sub ? '<small' + (i.late ? ' style="color:#d64545"' : '') + '>' + escapeHtml(i.sub) + '</small>' : ''}${i.rs && !i.done ? '<span class="ag-rs">' + escapeHtml(i.rs) + '</span>' : ''}</div>
     ${agTag(i.cat)}
     ${i.ed ? `<button class="pn-btn" data-ed="${i.ed}">Editar su rutina</button>` : ((i.go || i.det) ? `<button class="pn-btn" data-go="${i.go || ''}" data-det="${i.det || ''}">Ver</button>` : '')}
     ${star ? `<button class="ag-ic" data-star="${escapeHtml(i.t)}" title="Hacer de esta mi más importante">☆</button>` : ''}
@@ -4282,7 +4471,7 @@ function agRenderAgenda(main, pending){
           ${items.length ? items.map(i=>agTaskRow(i, true)).join('') : '<div class="pn-empty">Nada para hoy todavía. Usa el + para agregar algo, o pasa algo desde la Bandeja.</div>'}
           <div class="ag-quick"><input id="ag-q" placeholder="Agregar tarea de hoy… (ej: subir reel 17:00)" autocomplete="off"><button class="pn-btn pri" id="ag-qb">Agregar</button></div>
         </div>
-        ${prox.length ? `<div class="pn-card" style="margin-top:18px"><h2>Próximos días</h2>${prox.slice(0,12).map(t=>`<div class="ag-t"><div class="ag-hr" style="width:64px">${t.fecha === agTomorrow() ? 'Mañana' : formatDate(t.fecha)}</div><div class="ag-tx"><span class="ag-nm">${agLinkNames(t.t)}</span>${t.hora ? '<small>' + t.hora + '</small>' : ''}</div>${agTag(t.cat)}<button class="ag-ic" data-del="${t.id}">✕</button></div>`).join('')}</div>` : ''}
+        ${prox.length ? `<div class="pn-card" style="margin-top:18px"><h2>Próximos días</h2>${prox.slice(0,12).map(t=>`<div class="ag-t"><div class="ag-hr" style="width:64px">${t.fecha === agTomorrow() ? 'Mañana' : formatDate(t.fecha)}</div><div class="ag-tx"><span class="ag-nm">${agLinkNames(t.t)}</span>${t.hora ? '<small>' + t.hora + '</small>' : ''}</div>${agTag(t.cat)}${(k=> k ? `<button class="pn-btn" data-ed="${k}">Editar su rutina</button>` : '')(agFindAlumna(t.t))}<button class="ag-ic" data-del="${t.id}">✕</button></div>`).join('')}</div>` : ''}
       </div>
       <div>
         <div class="pn-card"><h2>Mi semana</h2><small>Tus días fijos, para no empezar de cero</small>
@@ -4952,14 +5141,14 @@ function edRender(main){
     ${keys.length ? '' : '<div class="pn-empty">No hay alumnas activas. Reactiva una en Alumnas.</div>'}
     <div class="ed-bar"><div><button class="pn-btn" id="ed-copy">+ Nueva semana (copia de la última)</button> <button class="pn-btn" id="ed-mode">${state.edMode === 'list' ? 'Ver como tabla' : 'Vista detallada'}</button></div>
       <div style="display:flex;gap:10px;align-items:center"><span class="pn-msg ${ed.err ? 'err' : 'ok'}" id="ed-msg">${escapeHtml(ed.msg || '')}</span><button class="pn-btn pri" id="ed-save"${ed.dirty ? '' : ' disabled'}>${ed.dirty ? 'Guardar cambios' : 'Sin cambios'}</button></div></div>
-    ${edWeekSummary(cur)}
+    ${edCtxHtml(cur)}${edWeekSummary(cur)}
     ${state.edMode !== 'list' ? edGridHtml(ed) : groups.map(g=>`<div class="pn-card ed-wk"><button class="ed-wh" data-tg="${g.k}"><b>${escapeHtml(g.label)}</b><small>${g.idx.length} ${g.idx.length === 1 ? 'día' : 'días'}</small><span>${ed.open[g.k] ? '▾' : '▸'}</span></button>
       ${ed.open[g.k] ? g.idx.map(di=>{ const d = ed.days[di]; return `<div class="ed-day"><div class="ed-dh"><span class="ed-pre">${escapeHtml(d.pre)}</span><input class="ed-dn" data-dn-name="${di}" value="${escapeHtml(d.nom)}" placeholder="Nombre del día"><button class="ag-ic" data-rmday="${di}" title="Quitar día">🗑</button></div>
         <div class="ed-note"><label>💛 Nota o mensaje para empezar el día <small>(ella lo ve arriba de la rutina)</small></label><textarea data-note="${di}" rows="2" placeholder="Ej: hoy cuida la técnica y baja el peso si sientes molestia en el hombro">${escapeHtml((d.items.find(x=>x.tipo === 'mensaje') || {}).texto || '')}</textarea>${edAudioHtml(di, -1)}</div>
         ${d.items.map((it, ii)=> it.tipo === 'mensaje' ? '' : edItemRow(it, di, ii, d.items.length, d.items[0] && d.items[0].tipo === 'mensaje' ? 0 : -1, ed)).join('')}
         <button class="pn-btn" data-add="${di}">+ Agregar ejercicio</button></div>`; }).join('') + `<button class="pn-btn" data-addday="${g.k}" style="margin-top:6px">+ Agregar día a esta semana</button>` : ''}</div>`).join('')}
     <p class="pn-sub" style="font-size:13px;margin-top:14px">Ojo: si cambias el nombre o el orden de un día que la alumna ya hizo, sus tildes de ese día pueden quedar corridas. Para semanas nuevas no hay problema.</p>${edSumHtml(ed)}`;
-  main.classList.add('ed-main'); edBindSum(); edLoadLib(()=>{ if((state.panelSec || '') === 'rutinas' && !ed.dirty) edRender(main); });
+  main.classList.add('ed-main'); cxBind(main); edBindSum(); edLoadLib(()=>{ if((state.panelSec || '') === 'rutinas' && !ed.dirty) edRender(main); });
   const dirty = ()=>{ edUpdateSum(); ed.dirty = true; ed.msg = ''; const b = document.getElementById('ed-save'); if(b){ b.disabled = false; b.textContent = 'Guardar cambios'; } const m = document.getElementById('ed-msg'); if(m) m.textContent = ''; };
   main.querySelectorAll('[data-ak]').forEach(b=> b.onclick = ()=>{ if(ed.dirty && !confirm('Tienes cambios sin guardar. ¿Cambiar de alumna igual?')) return; state.edKey = b.getAttribute('data-ak'); state.ed = null; render(); });
   main.querySelectorAll('[data-tg]').forEach(b=> b.onclick = ()=>{ const k = b.getAttribute('data-tg'); const kk = isNaN(Number(k)) ? k : Number(k); ed.open[kk] = !ed.open[kk]; edRender(main); });
@@ -7337,8 +7526,8 @@ async function onSaveNextWeekNote(key, exerciseName, text){
   c.data = fresh;
 }
 
-async function onAddNote(key){
-  const input = document.getElementById('note-input');
+async function onAddNote(key, inputId){
+  const input = document.getElementById(inputId || 'note-input');
   const text = input.value.trim();
   if(!text) return;
   const c = state.adminData[key];
