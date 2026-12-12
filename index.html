@@ -2861,15 +2861,21 @@ function pnWeekProg(key, data){
   libres.forEach(ds=>{ let bd = null, bc = 0; days.forEach(d=>{ if((claims[d] || []).length) return; const c = units(d).filter(nm=> (ex[nm] || []).some(e=> e.date === ds)).length; if(c > bc){ bc = c; bd = d; } }); if(bd) parcial[bd] = Math.max(parcial[bd] || 0, bc); });
   let hechos = 0, tot = 0;
   days.forEach(d=>{ const n = units(d).length || 1; tot += n; hechos += (claims[d] || []).length ? n : Math.min(parcial[d] || 0, n); });
-  return { done: days.filter(d=> isDayEverDoneForWeek(data, d, R[d], R)).length, total: days.length, sem: cur % 1000, pct: Math.round(hechos / tot * 100) };
+  // Días que quedaron a medias (registró algunos ejercicios pero no terminó el día)
+  const medias = days.filter(d=> !(claims[d] || []).length && !isDayEverDoneForWeek(data, d, R[d], R) && (parcial[d] || 0) > 0).map(d=>({ d, h: Math.min(parcial[d], units(d).length), n: units(d).length }));
+  return { done: days.filter(d=> isDayEverDoneForWeek(data, d, R[d], R)).length, total: days.length, sem: cur % 1000, pct: Math.round(hechos / tot * 100), medias };
 }
+// "2/4 días" y, si un día quedó a medias, cuál y cuántos ejercicios hizo
+function pnDiaCorto(label){ const m = String(label).match(/D[ií]a\s*\d+/i); return m ? 'Día ' + m[0].replace(/\D/g, '') : pnDayShort(label); }
+function pnWeekTxt(r){ return r.week + '/' + r.target + ' días esta semana'; }
+function pnMediasTxt(r){ return (r.medias || []).map(m=> pnDiaCorto(m.d) + ' a medias: ' + m.h + ' de ' + m.n + ' ejercicios').join(' · '); }
 function pnRows(){
   const hid = pnHidden();
   const all = Object.keys(state.adminData || {}).map(k=>{
     const c = state.adminData[k];
     const wp = pnWeekProg(k, c.data);
     const week = wp ? wp.done : computeWeekCount(c.data), target = wp ? wp.total : weeklyTarget(c.displayName);
-    return { key:k, c, st:pnStatus(c), week, target, pct:wp ? wp.pct : Math.min(100, Math.round(week / (target || 1) * 100)), hidden:hid.indexOf(k) > -1 };
+    return { key:k, c, st:pnStatus(c), week, target, pct:wp ? wp.pct : Math.min(100, Math.round(week / (target || 1) * 100)), bar:Math.min(100, Math.round(week / (target || 1) * 100)), medias:wp ? wp.medias : [], hidden:hid.indexOf(k) > -1 };
   });
   return all;
 }
@@ -3590,6 +3596,75 @@ function pushSync(){
   state.pushSynced = true;
   if(Notification.permission === 'granted') pushSuscribir().catch(()=>{});
 }
+// ---- Avisos al celular de Russ (panel): entrenando ahora, comentarios, agenda y resumen de la mañana ----
+async function rpCall(body){
+  const res = await fetch(SUPABASE_URL + '/functions/v1/russ-push', { method: 'POST', headers: await sbH({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
+  const j = await res.json().catch(()=>({})); if(!res.ok) throw new Error(j.error || 'No se pudo');
+  return j;
+}
+function rpEstado(){
+  if(!pushOk()) return 'no';
+  if(Notification.permission === 'denied') return 'bloqueado';
+  if(Notification.permission === 'granted' && localStorage.getItem('rt_rpush')) return 'activo';
+  return 'apagado';
+}
+async function rpSuscribir(){
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKey(VAPID_PUB) });
+  const j = sub.toJSON();
+  const cur = (await dbGet('admin:push')) || {};
+  const subs = (Array.isArray(cur.subs) ? cur.subs : []).filter(x=> x && x.endpoint);
+  if(!subs.length || subs[0].endpoint !== j.endpoint){
+    const otras = subs.filter(x=> x.endpoint !== j.endpoint);
+    await dbSet('admin:push', Object.assign({}, cur, { subs: [{ endpoint: j.endpoint, keys: j.keys, desde: todayISO() }].concat(otras).slice(0, 5) }));
+  }
+  localStorage.setItem('rt_rpush', j.endpoint);
+}
+async function rpActivar(){
+  if(!pushOk()) return 'no';
+  try{
+    const p = await Notification.requestPermission();
+    if(p !== 'granted') return p;
+    await rpSuscribir();
+    try{ await rpCall({ modo: 'probar' }); }catch(e){}
+    return 'granted';
+  }catch(e){ return 'error'; }
+}
+// Lo que el aviso de la mañana necesita saber del panel: nombres, alumnas activas y a quién armarle semana nueva
+async function rpResumen(){
+  if(!state.adminData || !state.adminLoaded || state.adminLoadErr || !Object.keys(state.adminData).length) return;
+  if(state.rpResData === state.adminData && Date.now() - (state.rpResAt || 0) < 10 * 60000) return;
+  state.rpResData = state.adminData; state.rpResAt = Date.now();
+  const rows = pnRows(), nombres = {}, visibles = [], semanaNueva = [];
+  rows.forEach(r=>{ nombres[r.key] = r.c.displayName; if(r.hidden) return; visibles.push(r.key); if(pnSemana(r.key, r.c.data.ficha || {}, r.c.data).needsNew) semanaNueva.push(r.c.displayName); });
+  const data = { nombres, visibles, semanaNueva };
+  const txt = JSON.stringify(data);
+  if(localStorage.getItem('rt_rpres') === txt) return;
+  try{ await dbSet('admin:resumen', Object.assign({ actualizado: todayISO() }, data)); localStorage.setItem('rt_rpres', txt); }catch(e){}
+}
+function rpSync(){
+  if(!state.adminData) return;
+  rpResumen();
+  if(state.rpSynced) return; state.rpSynced = true;
+  if(pushOk() && Notification.permission === 'granted') rpSuscribir().catch(()=>{});
+}
+function rpCardHtml(){
+  const e = rpEstado();
+  let t = '', b = '';
+  if(e === 'no') t = 'Para recibir avisos, abre el panel desde el ícono de RussTrainer en la pantalla de inicio de tu celular.';
+  else if(e === 'bloqueado') t = 'Los avisos están bloqueados en este celular. Puedes permitirlos en Ajustes › Notificaciones › RussTrainer.';
+  else if(e === 'activo'){ t = '🔔 Activados en este celular.'; b = '<button class="pn-btn" id="rp-probar">Enviar uno de prueba</button>'; }
+  else { t = 'Te aviso cuando una alumna empieza a entrenar, cuando te escribe un comentario, tus tareas a su hora y un resumen a las 9.'; b = '<button class="pn-btn pri" id="rp-act">Activar avisos</button>'; }
+  return `<div class="pn-card pi-r" style="margin-top:16px"><h3>Avisos al celular</h3><div style="font-size:13.5px;color:#4b5266;margin:6px 0 10px">${t}</div>${b}<div id="rp-msg" style="font-size:12.5px;color:#6b7385;margin-top:6px"></div></div>`;
+}
+function rpBind(main){
+  const msg = t=>{ const m = main.querySelector('#rp-msg'); if(m) m.textContent = t; };
+  const a = main.querySelector('#rp-act');
+  if(a) a.onclick = async ()=>{ a.disabled = true; msg('Activando…'); const r = await rpActivar(); if(r === 'granted'){ render(); } else { a.disabled = false; msg(r === 'denied' ? 'No diste permiso. Puedes cambiarlo en Ajustes › Notificaciones.' : 'No se pudo activar. Prueba de nuevo.'); } };
+  const pr = main.querySelector('#rp-probar');
+  if(pr) pr.onclick = async ()=>{ pr.disabled = true; msg('Enviando…'); try{ await rpSuscribir(); const j = await rpCall({ modo: 'probar' }); msg(j.enviadas ? 'Listo, debería llegarte en unos segundos.' : 'No llegó a ningún celular. Toca otra vez Activar.'); if(!j.enviadas) localStorage.removeItem('rt_rpush'); }catch(e){ msg('No se pudo enviar. Prueba de nuevo.'); } pr.disabled = false; };
+}
 // ---- Pausa: cartas de Russ (newsletter) ----
 const PAUSA_SVG = '<svg viewBox="0 0 220 170" width="100%" aria-hidden="true"><g fill="none" stroke="#7a5446" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="46" y="70" width="128" height="82" rx="8" fill="#fbf7f2"/><path d="M46 78l64 44 64-44"/><rect x="68" y="22" width="84" height="80" rx="6" fill="#fff"/><path d="M110 80c-14-10-22-18-22-28a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 10-8 18-22 28z" fill="#d9667a"/><path d="M46 152l54-38M174 152l-54-38"/></g></svg>';
 async function pausaLoad(){
@@ -4032,11 +4107,12 @@ function pnInicio(main, pending, feed){
     </div><div>
       <div class="pn-card pi-r"><h3>Agenda <button class="pi-lk" id="pi-ag">Ver todo ›</button></h3>${proxHtml}
         <div class="pi-ln2">Tareas de hoy<b>${hechas} de ${items.length}</b></div><div class="pi-ln2">Tareas abiertas<b>${abiertas}</b></div>
-        <div class="pi-ln2">Comentarios sin responder<b>${pending.length}</b></div><div class="pi-ln2">Planes por vencer (7 días)<b>${porVencer}</b></div></div>
+        <div class="pi-ln2">Comentarios sin responder<b>${pending.length}</b></div><div class="pi-ln2">Planes por vencer (7 días)<b>${porVencer}</b></div></div>${rpCardHtml()}
       <div class="pn-card pi-r" style="margin-top:16px"><h3>Entrenos de la semana <span>${tot} en total</span></h3>
         <div class="pi-wk">${sem.map((x, i)=>`<div class="${x.fut ? 'f' : ''}${x.hoy ? ' t' : ''}"><i style="height:${x.fut ? 8 : 8 + Math.round(x.n / mx * 64)}px"></i>${LET[i]}</div>`).join('')}</div></div>
     </div></div>`;
   main.classList.add('pi-main');
+  rpBind(main);
   main.querySelectorAll('[data-det]').forEach(b=> b.onclick = ()=>{ state.adminSelected = b.getAttribute('data-det'); state.view = 'admin-detail'; render(); });
   const go = (id, sec)=>{ const b = document.getElementById(id); if(b) b.onclick = ()=>{ state.view = 'admin-list'; state.panelSec = sec; render(); }; };
   go('pi-new', 'alumnas'); go('pi-rut', 'rutinas'); go('pi-al', 'alumnas'); go('pi-ag', 'agenda');
@@ -4055,7 +4131,9 @@ function pnPoll(){
     }catch(e){}
   }, 120000);
 }
+const RP_SECS = ['inicio', 'agenda', 'comentarios', 'alumnas'];
 function renderPanel(app){
+  if(state.pnGo){ const g = state.pnGo; state.pnGo = null; if(RP_SECS.indexOf(g) > -1){ state.view = 'admin-list'; state.panelSec = g; } }
   if(state.panelSec === 'hoy') state.panelSec = 'alumnas'; // "Alumnas hoy" quedó dentro de Alumnas
   const sec = state.panelSec || 'inicio';
   const feed = buildActivityFeed(state.adminData || {});
@@ -4091,6 +4169,7 @@ function renderPanel(app){
   if(sec === 'biblioteca'){ libRender(main); return; }
   if(sec === 'suplementos'){ supRender(main); return; }
   if(!state.adminData){ main.innerHTML = '<h1 class="pn-h1">Hola, Russ</h1><p class="pn-sub">Cargando a tus alumnas…</p>'; return; }
+  rpSync();
   const rows = pnRows().filter(r=>!r.hidden);
   const fechaTxt = new Date().toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long' });
   const detailBtns = ()=> main.querySelectorAll('[data-det]').forEach(b=> b.onclick = (e)=>{ e.stopPropagation(); state.adminSelected = b.getAttribute('data-det'); state.view = 'admin-detail'; render(); });
@@ -4110,7 +4189,7 @@ function renderPanel(app){
     const list = pnRows().filter(r=>!r.hidden).map(r=>{ const u = pnUrgent(r); return { r, items:u.items, urg:u.urg }; }).sort((a,b)=> b.urg - a.urg);
     const need = list.filter(x=>x.items.length), ok = list.filter(x=>!x.items.length);
     const card = x=>`<div class="pn-rs" data-det="${x.r.key}"><div class="pn-av">${escapeHtml(x.r.c.displayName.charAt(0))}</div>
-      <div class="pn-nm" style="flex:1"><b>${escapeHtml(x.r.c.displayName)}</b><small>${x.r.pct}% completado esta semana</small>
+      <div class="pn-nm" style="flex:1"><b>${escapeHtml(x.r.c.displayName)}</b><small>${pnWeekTxt(x.r)}${pnMediasTxt(x.r) ? ' · ' + escapeHtml(pnMediasTxt(x.r)) : ''}</small>
         ${x.items.length ? `<div class="pn-bds">${x.items.map(i=>`<span class="pn-bd ${i[0]}">${escapeHtml(i[1])}</span>`).join('')}</div>` : ''}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${x.items.length ? `<button class="pn-btn" data-rut="${x.r.key}">Editar su rutina</button>` : ''}${x.items.length ? pnWaBtn(x.r, '') : ''}</div></div>`;
     main.innerHTML = `<h1 class="pn-h1">Resumen semanal</h1><p class="pn-sub">Quién necesita algo de ti esta semana, empezando por lo más urgente</p>
@@ -4185,7 +4264,7 @@ function renderPanel(app){
         if(sm.needsNew) avisos.push('📅 Falta cargar su semana'); else if(wi && wi.daysLeft <= 3) avisos.push('📅 Semana termina en ' + wi.daysLeft + 'd');
         return `<div class="pn-row click" data-det="${r.key}" style="${r.hidden ? 'opacity:.55' : ''}"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div>
           <div class="pn-nm"><b>${escapeHtml(r.c.displayName)}</b><small>${r.hidden ? 'Inactiva · ' : ''}${lastActivityDate(r.c.data) ? 'Último entreno: ' + formatDate(lastActivityDate(r.c.data)) : 'Nunca registró'}${!r.hidden && computeStreak(r.c.data) > 1 ? ' · 🔥 ' + computeStreak(r.c.data) + ' días seguidos' : ''}</small></div>
-          <div class="pn-prog"><div class="pn-bar"><i style="width:${r.pct}%;background:${r.st.col}"></i></div><small>${r.pct}% completado esta semana</small></div>
+          <div class="pn-prog"><div class="pn-bar"><i style="width:${r.bar}%;background:${r.st.col}"></i></div><small>${pnWeekTxt(r)}</small>${pnMediasTxt(r) ? `<small style="display:block;color:#b26b00">◐ ${escapeHtml(pnMediasTxt(r))}</small>` : ''}</div>
           <div class="pn-st" style="color:${r.st.col}">● ${r.st.txt}${avisos.length ? '<div style="color:#6b7385;font-weight:500;font-size:12.5px;margin-top:3px">' + avisos.join(' · ') + '</div>' : ''}</div>
           <div style="display:flex;gap:6px">${pnWaBtn(r, '')}<button class="pn-btn" style="color:#6b7385" data-hide="${r.key}">${r.hidden ? 'Reactivar' : 'Pasar a inactiva'}</button></div></div>`;
     const rb = document.getElementById('al-retry'); if(rb) rb.onclick = async ()=>{ rb.disabled = true; rb.textContent = 'Cargando…'; await loadAdminData(); };
@@ -4405,7 +4484,7 @@ function agResumen(k){
   const c = state.adminData && state.adminData[k]; if(!c) return '';
   const last = lastActivityDate(c.data), gap = daysSince(last), parts = [];
   parts.push(last ? 'Último entreno ' + formatDate(last) + (gap === 0 ? ' (hoy)' : gap === 1 ? ' (ayer)' : ' (hace ' + gap + ' días)') : 'Todavía no entrenó');
-  const wp = pnWeekProg(k, c.data); if(wp) parts.push('Semana ' + wp.sem + ': ' + wp.pct + '% completado');
+  const wp = pnWeekProg(k, c.data); if(wp) parts.push('Semana ' + wp.sem + ': ' + wp.done + '/' + wp.total + ' días' + (wp.medias.length ? ' (' + wp.medias.map(m=> pnDiaCorto(m.d) + ' a medias: ' + m.h + ' de ' + m.n).join(', ') + ')' : ''));
   if(!String((c.data.ficha || {}).restricciones || '').trim()) parts.push('Cuidados: sin cargar');
   const rs = cxRespSinLeer(c).length; if(rs) parts.push(rs + (rs === 1 ? ' respuesta tuya sin leer' : ' respuestas tuyas sin leer'));
   return parts.join(' · ');
@@ -7507,6 +7586,11 @@ async function onUpdateWeight(){
 }
 
 async function onSaveFicha(key){
+  const b = document.getElementById('f-save-btn'); if(b){ b.disabled = true; b.textContent = 'Guardando…'; }
+  try{ await onSaveFicha2(key); }
+  catch(e){ rtToast('No se pudo guardar la ficha. Revisa tu conexión y vuelve a tocar Guardar.'); if(b){ b.disabled = false; b.textContent = 'Guardar ficha'; } }
+}
+async function onSaveFicha2(key){
   const c = state.adminData[key];
   const fresh = await loadClienta(c.displayName);
   fresh.ficha = {
@@ -7522,8 +7606,13 @@ async function onSaveFicha(key){
   fresh.vencimiento = document.getElementById('f-vencimiento').value;
   fresh.avisoPago = document.getElementById('f-avisopago').value;
   await saveClienta(c.displayName, fresh);
+  // Confirmación visible: espera a que de verdad quede guardada
+  const sk = storageKey(c.displayName);
+  for(let i = 0; i < 60 && (sk in _savePending) && !_saveFailed; i++) await new Promise(r=> setTimeout(r, 250));
   c.data = fresh;
   render();
+  if((sk in _savePending) || _saveFailed) throw new Error('no guardó');
+  rtToast('✓ Ficha de ' + c.displayName + ' guardada');
 }
 
 async function onSaveNextWeekNote(key, exerciseName, text){
@@ -7791,7 +7880,9 @@ try{
   }
 }catch(e){}
 try{ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
-try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (ev)=>{ const m = ev.data && ev.data.pausa; if(m && state.clienta && state.data){ state.pausa = null; state.pausaSel = m; state.view = 'pausa'; window.scrollTo(0,0); render(); } }); }catch(e){}
+try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (ev)=>{ const m = ev.data && ev.data.pausa; if(m && state.clienta && state.data){ state.pausa = null; state.pausaSel = m; state.view = 'pausa'; window.scrollTo(0,0); render(); } const g = ev.data && ev.data.panel; if(g && RP_SECS.indexOf(g) > -1 && (state.view === 'admin-list' || state.view === 'admin-detail')){ state.view = 'admin-list'; state.panelSec = g; window.scrollTo(0,0); render(); } }); }catch(e){}
+// Un aviso del panel abre la sección que corresponde (…/?panel=comentarios)
+try{ const g = new URLSearchParams(location.search).get('panel'); if(g){ state.pnGo = g; history.replaceState(null, '', location.pathname); } }catch(e){}
 render();
 restoreSession().then(updateOfflinePill);
 </script>

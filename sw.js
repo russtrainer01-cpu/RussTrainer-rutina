@@ -1,5 +1,5 @@
 // RussTrainer · funciona sin conexión: guarda la app y la abre aunque no haya datos.
-const V = 'rt-shell-v3';
+const V = 'rt-shell-v4';
 const SHELL = ['./', './index.html', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
   );
 });
 
-// Avisos al celular: "Russ dejó algo para ti"
+// Avisos al celular: "Russ dejó algo para ti" (alumnas) y los avisos del panel de Russ
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
   e.waitUntil(self.registration.showNotification(d.title || 'Russ dejó algo para ti', {
@@ -32,8 +32,8 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    let m = null; try { m = new URL(url, self.location.href).searchParams.get('pausa'); } catch (_) {}
-    for (const c of cs) { if ('focus' in c) { c.postMessage({ pausa: m }); return c.focus(); } }
+    let m = null, p = null; try { const q = new URL(url, self.location.href).searchParams; m = q.get('pausa'); p = q.get('panel'); } catch (_) {}
+    for (const c of cs) { if ('focus' in c) { c.postMessage({ pausa: m, panel: p }); return c.focus(); } }
     return clients.openWindow(url);
   }));
 });
