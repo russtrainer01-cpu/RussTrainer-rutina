@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
   e.waitUntil(self.registration.showNotification(d.title || 'Russ dejó algo para ti', {
-    body: d.body || 'Tómate una pausa', icon: 'apple-touch-icon.png', badge: 'apple-touch-icon.png',
+    body: d.body || 'Tómate una pausa', icon: d.icon || 'apple-touch-icon.png', badge: d.badge || 'apple-touch-icon.png',
     tag: d.tag || 'pausa', data: { url: d.url || './' }
   }));
 });
@@ -32,8 +32,8 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || './';
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    let m = null, p = null; try { const q = new URL(url, self.location.href).searchParams; m = q.get('pausa'); p = q.get('panel'); } catch (_) {}
-    for (const c of cs) { if ('focus' in c) { c.postMessage({ pausa: m, panel: p }); return c.focus(); } }
+    let m = null, p = null, a = null; try { const q = new URL(url, self.location.href).searchParams; m = q.get('pausa'); p = q.get('panel'); a = q.get('a'); } catch (_) {}
+    for (const c of cs) { if ('focus' in c) { c.postMessage({ pausa: m, panel: p, a }); return c.focus(); } }
     return clients.openWindow(url);
   }));
 });

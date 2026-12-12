@@ -4133,7 +4133,13 @@ function pnPoll(){
 }
 const RP_SECS = ['inicio', 'agenda', 'comentarios', 'alumnas'];
 function renderPanel(app){
-  if(state.pnGo){ const g = state.pnGo; state.pnGo = null; if(RP_SECS.indexOf(g) > -1){ state.view = 'admin-list'; state.panelSec = g; } }
+  if(state.pnGo){
+    const g = state.pnGo;
+    if(g === 'alumna'){
+      // Aviso "está entrenando ahora": abre su ficha cuando ya cargaron las alumnas
+      if(state.adminLoaded){ state.pnGo = null; const a = state.pnGoA; state.pnGoA = null; if(a && state.adminData && state.adminData[a]){ state.adminSelected = a; state.view = 'admin-detail'; state.panelSec = 'ficha'; state.fichaFrom = null; } }
+    } else { state.pnGo = null; if(RP_SECS.indexOf(g) > -1){ state.view = 'admin-list'; state.panelSec = g; } }
+  }
   if(state.panelSec === 'hoy') state.panelSec = 'alumnas'; // "Alumnas hoy" quedó dentro de Alumnas
   const sec = state.panelSec || 'inicio';
   const feed = buildActivityFeed(state.adminData || {});
@@ -7880,9 +7886,9 @@ try{
   }
 }catch(e){}
 try{ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
-try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (ev)=>{ const m = ev.data && ev.data.pausa; if(m && state.clienta && state.data){ state.pausa = null; state.pausaSel = m; state.view = 'pausa'; window.scrollTo(0,0); render(); } const g = ev.data && ev.data.panel; if(g && RP_SECS.indexOf(g) > -1 && (state.view === 'admin-list' || state.view === 'admin-detail')){ state.view = 'admin-list'; state.panelSec = g; window.scrollTo(0,0); render(); } }); }catch(e){}
+try{ if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (ev)=>{ const m = ev.data && ev.data.pausa; if(m && state.clienta && state.data){ state.pausa = null; state.pausaSel = m; state.view = 'pausa'; window.scrollTo(0,0); render(); } const g = ev.data && ev.data.panel; if(g && (state.view === 'admin-list' || state.view === 'admin-detail')){ if(RP_SECS.indexOf(g) > -1){ state.view = 'admin-list'; state.panelSec = g; window.scrollTo(0,0); render(); } else if(g === 'alumna' && ev.data.a){ state.pnGo = 'alumna'; state.pnGoA = ev.data.a; window.scrollTo(0,0); render(); } } }); }catch(e){}
 // Un aviso del panel abre la sección que corresponde (…/?panel=comentarios)
-try{ const g = new URLSearchParams(location.search).get('panel'); if(g){ state.pnGo = g; history.replaceState(null, '', location.pathname); } }catch(e){}
+try{ const q = new URLSearchParams(location.search), g = q.get('panel'); if(g){ state.pnGo = g; state.pnGoA = q.get('a'); history.replaceState(null, '', location.pathname); } }catch(e){}
 render();
 restoreSession().then(updateOfflinePill);
 </script>
