@@ -3647,8 +3647,24 @@ function rpSync(){
   if(!state.adminData) return;
   rpResumen();
   if(state.rpSynced) return; state.rpSynced = true;
-  if(pushOk() && Notification.permission === 'granted') rpSuscribir().catch(()=>{});
+  rpRevisar();
 }
+// Cada vez que abre el panel: si dio permiso, confirma que este celular siga anotado y, si falta, lo vuelve a guardar.
+async function rpRevisar(){
+  state.rpRevisado = Date.now();
+  if(!pushOk() || Notification.permission !== 'granted') return;
+  let ok = false;
+  for(let i = 0; i < 2 && !ok; i++){
+    try{ await rpSuscribir(); ok = true; }catch(e){ if(!i) await new Promise(r=> setTimeout(r, 4000)); }
+  }
+  const antes = !!state.rpErr;
+  state.rpErr = !ok;
+  if(!ok) localStorage.removeItem('rt_rpush');
+  if(antes !== state.rpErr && document.querySelector('#rp-msg')) render();
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible' && state.rpSynced && Date.now() - (state.rpRevisado || 0) > 3600000) rpRevisar();
+});
 function rpCardHtml(){
   const e = rpEstado();
   let t = '', b = '';
@@ -3656,12 +3672,13 @@ function rpCardHtml(){
   else if(e === 'bloqueado') t = 'Los avisos están bloqueados en este celular. Puedes permitirlos en Ajustes › Notificaciones › RussTrainer.';
   else if(e === 'activo'){ t = '🔔 Activados en este celular.'; b = '<button class="pn-btn" id="rp-probar">Enviar uno de prueba</button>'; }
   else { t = 'Te aviso cuando una alumna empieza a entrenar, cuando te escribe un comentario, tus tareas a su hora y un resumen a las 9.'; b = '<button class="pn-btn pri" id="rp-act">Activar avisos</button>'; }
-  return `<div class="pn-card pi-r" style="margin-top:16px"><h3>Avisos al celular</h3><div style="font-size:13.5px;color:#4b5266;margin:6px 0 10px">${t}</div>${b}<div id="rp-msg" style="font-size:12.5px;color:#6b7385;margin-top:6px"></div></div>`;
+  const err = state.rpErr ? '<div style="font-size:13px;color:#a86400;background:#fdf3de;border-radius:8px;padding:8px 10px;margin:0 0 10px">⚠️ No pude confirmar que este celular siga anotado, así que los avisos podrían no llegarte. Toca Activar avisos.</div>' : '';
+  return `<div class="pn-card pi-r" style="margin-top:16px"><h3>Avisos al celular</h3>${err}<div style="font-size:13.5px;color:#4b5266;margin:6px 0 10px">${t}</div>${b}<div id="rp-msg" style="font-size:12.5px;color:#6b7385;margin-top:6px"></div></div>`;
 }
 function rpBind(main){
   const msg = t=>{ const m = main.querySelector('#rp-msg'); if(m) m.textContent = t; };
   const a = main.querySelector('#rp-act');
-  if(a) a.onclick = async ()=>{ a.disabled = true; msg('Activando…'); const r = await rpActivar(); if(r === 'granted'){ render(); } else { a.disabled = false; msg(r === 'denied' ? 'No diste permiso. Puedes cambiarlo en Ajustes › Notificaciones.' : 'No se pudo activar. Prueba de nuevo.'); } };
+  if(a) a.onclick = async ()=>{ a.disabled = true; msg('Activando…'); const r = await rpActivar(); if(r === 'granted'){ state.rpErr = false; render(); } else { a.disabled = false; msg(r === 'denied' ? 'No diste permiso. Puedes cambiarlo en Ajustes › Notificaciones.' : 'No se pudo activar. Prueba de nuevo.'); } };
   const pr = main.querySelector('#rp-probar');
   if(pr) pr.onclick = async ()=>{ pr.disabled = true; msg('Enviando…'); try{ await rpSuscribir(); const j = await rpCall({ modo: 'probar' }); msg(j.enviadas ? 'Listo, debería llegarte en unos segundos.' : 'No llegó a ningún celular. Toca otra vez Activar.'); if(!j.enviadas) localStorage.removeItem('rt_rpush'); }catch(e){ msg('No se pudo enviar. Prueba de nuevo.'); } pr.disabled = false; };
 }
