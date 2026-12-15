@@ -1694,6 +1694,44 @@
   body.routine-v2 .sec-pulse{ border-color:#d4848f; animation:secPulse 1.6s ease-in-out infinite; }
   @keyframes secPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(212,132,143,.55); background:#fff; } 50%{ box-shadow:0 0 0 9px rgba(212,132,143,0); background:#fdeef0; } }
   @media (prefers-reduced-motion:reduce){ body.routine-v2 .sec-pulse{ animation:none; background:#fdeef0; } }
+  /* ===== Modo masculino: mismo diseño nuevo, en marrón y arena en vez de rosa ===== */
+  body.theme-masculine.home-v2 .hv-dd div{ border-color:#ece3da; }
+  body.theme-masculine.home-v2 .hv-dd .hoy{ border:0; }
+  body.theme-masculine.home-v2 .hv-dd .ok{ border-color:#e4f1e6; }
+  body.theme-masculine.home-v2 .hero-today-card, body.theme-masculine.home-v2 .hero-today-card.hero-done{ background:linear-gradient(135deg,#f6efe8,#ecdfd2); border-color:#e3d3c4; box-shadow:0 8px 22px rgba(122,79,53,.12); }
+  body.theme-masculine.home-v2 .hero-kicker{ color:#7a4f35; }
+  body.theme-masculine.home-v2 .stat-card{ border-color:#ece3da; }
+  body.theme-masculine.home-v2 .wk-seg{ background:#ece3da; }
+  body.theme-masculine.home-v2 .wk-seg.today{ background:#a47a5a; }
+  body.theme-masculine.home-v2 .wk-line{ background:#ece3da; } body.theme-masculine.home-v2 .wk-line.done{ background:#a9cfb2; }
+  body.theme-masculine.home-v2 .wk-dot.pending{ border-color:#d8c8bb; }
+  body.theme-masculine.home-v2 .wk-card{ border-color:#ece3da; }
+  body.theme-masculine.home-v2 .wk-card.today{ background:#f4ece4; border-color:#e3d3c4; }
+  body.theme-masculine.home-v2 .wk-sub.today{ color:#7a4f35; }
+  body.theme-masculine.home-v2 .hv-hola i{ color:#7a4f35; }
+  body.theme-masculine.routine-v2 .workout-progress-wrap{ border-bottom-color:#ece3da; }
+  body.theme-masculine.routine-v2 .workout-progress-track{ background:linear-gradient(90deg,#a47a5a,#5a3a2e); }
+  body.theme-masculine.routine-v2 .workout-progress-mask{ background:#ece3da; }
+  body.theme-masculine.routine-v2 .back{ border-color:#ece3da; color:#7a4f35; }
+  body.theme-masculine.routine-v2 .card{ border-color:#e3d3c4; box-shadow:0 8px 24px rgba(90,58,46,.07); }
+  body.theme-masculine.routine-v2 .btn-ghost, body.theme-masculine.routine-v2 .set-minus, body.theme-masculine.routine-v2 .rest-start-btn{ background:#f4ece4; color:#7a4f35; }
+  body.theme-masculine.routine-v2 .set-plus{ background:linear-gradient(135deg,#7a4a3c,#4a3228); color:#fff; }
+  body.theme-masculine.routine-v2 .feeling-btn{ background:#f4ece4; }
+  body.theme-masculine.routine-v2 .feeling-btn.selected{ background:#e3d3c4; color:inherit; }
+  body.theme-masculine.routine-v2 input, body.theme-masculine.routine-v2 select, body.theme-masculine.routine-v2 textarea{ box-shadow:inset 0 0 0 1.5px #ece3da; }
+  body.theme-masculine.routine-v2 .video-btn{ background:#f4ece4; border-color:#e3d3c4; color:#7a4f35; }
+  body.theme-masculine.routine-v2 .tip-toggle, body.theme-masculine.routine-v2 .tip-toggle[data-hide], body.theme-masculine.routine-v2 .sec-hint, body.theme-masculine.routine-v2 .sec-meta{ color:#7a4f35; }
+  body.theme-masculine.routine-v2 .sec-toggle{ border-color:#e3d3c4; }
+  body.theme-masculine.routine-v2 .tip{ background:#f8f2ec; border-left-color:#a47a5a; }
+  body.theme-masculine.routine-v2 .sec-pulse{ border-color:#a47a5a; animation-name:secPulseM; }
+  @keyframes secPulseM{ 0%,100%{ box-shadow:0 0 0 0 rgba(164,122,90,.5); background:#fff; } 50%{ box-shadow:0 0 0 9px rgba(164,122,90,0); background:#f4ece4; } }
+  @media (prefers-reduced-motion:reduce){ body.theme-masculine.routine-v2 .sec-pulse{ animation:none; background:#f4ece4; } }
+  body.theme-masculine .aud-card, body.theme-masculine .bv-card{ border-color:#e3d3c4; background:#f8f2ec; }
+  body.theme-masculine .aud-t, body.theme-masculine .bv-t, body.theme-masculine .bonus-sep{ color:#7a4f35; }
+  body.theme-masculine .aviso-ok, body.theme-masculine .bienv-ok{ background:#7a4f35; }
+  body.theme-masculine .pod-card{ background:#f4ece4; border-color:#e3d3c4; }
+  body.theme-masculine .pod-lab{ color:#7a4f35; }
+  body.theme-masculine .pod-cov{ background:linear-gradient(135deg,#a47a5a,#5a3a2e); }
   .pod-card{ margin-top:14px; background:#fdeef0; border:1px solid #efc6ce; border-radius:16px; padding:14px; }
   .pod-lab{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:#a8505f; font-weight:700; }
   .pod-row{ display:flex; gap:12px; align-items:center; margin-top:10px; }
@@ -4034,7 +4072,7 @@ function renderPerfil(app){
   app.innerHTML = `<div class="sp-wrap"><div class="sp-br">russ.trainer</div><h1 class="sp-h1">Perfil</h1>
     <div class="tb-prof"><div class="tb-av">${escapeHtml(initials)}</div><div><b>${escapeHtml(state.clienta)}</b>${monthNum ? `<span class="month-badge" style="background:${monthColor(monthNum)};margin-left:8px">Mes ${monthNum}</span>` : ''}</div></div>
     <button class="sp-btn ghost" id="pf-guide" style="margin-top:18px">Cómo usar la app</button>
-    <button class="sp-btn ghost" id="pf-out" style="margin-top:10px">Cambiar de usuaria</button></div>`;
+    <button class="sp-btn ghost" id="pf-out" style="margin-top:10px">Cambiar de usuari${isMasculino(state.clienta) ? 'o' : 'a'}</button></div>`;
   document.getElementById('pf-guide').onclick = ()=>{ state.guideStep = 0; state.view = 'guide'; window.scrollTo(0,0); render(); };
   document.getElementById('pf-out').onclick = ()=>{ rtClearSession(); state.view = 'login'; state.clienta = null; state.data = null; render(); };
 }
@@ -6510,8 +6548,8 @@ function renderMain(){
   const _gScr = state.view === 'guide' ? guideScreen() : null;
   document.body.classList.toggle('panel-wide', state.view === 'admin-list' || state.view === 'admin-detail');
   if(state.view !== 'admin-list' && typeof agFab === 'function') agFab();
-  document.body.classList.toggle('routine-v2', (state.view === 'routine-day' || _gScr === 'routine') && !_gMasc);
-  document.body.classList.toggle('home-v2', (state.view === 'dashboard' || _gScr === 'home') && !_gMasc);
+  document.body.classList.toggle('routine-v2', (state.view === 'routine-day' || _gScr === 'routine'));
+  document.body.classList.toggle('home-v2', (state.view === 'dashboard' || _gScr === 'home'));
   if(state.view !== 'guide') guideCleanup();
   if(state.view === 'session-error'){
     app.innerHTML = `
@@ -6614,7 +6652,7 @@ function renderMain(){
           <div style="width:38px; height:38px; border-radius:50%; background:var(--rose); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; flex-shrink:0;">${escapeHtml(initials)}</div>
         </div>
       </div>
-      <div class="hv-links"><button class="link-btn" id="switch-btn" style="font-size:14px; padding:10px 0;">Cambiar de usuaria</button><button class="guide-open" id="guide-btn">✨ Cómo usar la app</button></div>
+      <div class="hv-links"><button class="link-btn" id="switch-btn" style="font-size:14px; padding:10px 0;">Cambiar de usuari${isMasculino(state.clienta) ? 'o' : 'a'}</button><button class="guide-open" id="guide-btn">✨ Cómo usar la app</button></div>
 
       ${myRoutine && newHome ? `<div class="hv-wk-t">Tu semana</div><div class="hv-dd">${weekStrip}</div>` : ''}
       ${heroDay ? `
