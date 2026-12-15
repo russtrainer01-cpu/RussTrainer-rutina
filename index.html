@@ -1617,6 +1617,9 @@
     .pn-main{padding:24px 40px 60px 34px}.pn-main.pi-main{padding-top:14px}
   }
   @media(max-width:700px){.pn-side{background:linear-gradient(135deg,#a8606d,#5e2f3c)}.pn-nv.on{background:linear-gradient(135deg,#fbefdc,#f3d9c9);color:#5e2f3c}.pn-nv .bd{background:#ff4d5e}}
+  .pn-rfb.gira .pn-lupa{animation:pnGira .8s linear infinite}
+  @keyframes pnGira{to{transform:rotate(360deg)}}
+  @media(min-width:701px){ .pn-rfb{order:3} }
   /* Buscador de alumnas */
   .pn-top{display:flex;align-items:center;gap:10px}
   .pn-top .pn-logo{flex:1;min-width:0}
@@ -4238,6 +4241,7 @@ function renderPanel(app){
     <div class="pn-shell">
       <aside class="pn-side">
         <div class="pn-top"><div class="pn-logo" id="pn-logo"><span class="pn-m">R</span><span>Russ<i>Trainer</i></span><span class="pn-chev">▾</span></div>
+        <button class="pn-nv pn-sqb pn-rfb${state.pnRef ? ' gira' : ''}" id="pn-rfb" type="button" aria-label="Actualizar" title="Actualizar datos"><span>${PN_REFR}</span>Actualizar</button>
         <button class="pn-nv pn-sqb" id="pn-sqb" type="button" aria-label="Buscar alumna" title="Buscar alumna (tecla /)"><span>${PN_LUPA}</span>Buscar alumna</button></div>
         <nav class="pn-nav">${navHtml}</nav>
         <button class="pn-nv" id="pn-exit"><span>↩︎</span>Salir</button>
@@ -4253,6 +4257,7 @@ function renderPanel(app){
   const shell = app.querySelector('.pn-shell'); if(state.pnMenu) shell.classList.add('menu-open');
   document.getElementById('pn-logo').onclick = ()=>{ state.pnMenu = !state.pnMenu; shell.classList.toggle('menu-open', !!state.pnMenu); };
   document.getElementById('pn-sqb').onclick = (e)=>{ e.stopPropagation(); pnSqOpen(); };
+  document.getElementById('pn-rfb').onclick = (e)=>{ e.stopPropagation(); pnRefrescar(); };
   document.getElementById('pn-exit').onclick = ()=>{ rtClearSession(); state.view='login'; state.adminData=null; render(); };
   const main = document.getElementById('pn-main');
   agFab(); agLoad();
@@ -4698,6 +4703,40 @@ function agRenderBandeja(main){
   main.querySelectorAll('[data-man]').forEach(b=> b.onclick = ()=> agEdit(b.getAttribute('data-man'), { idea:false, fecha:agTomorrow() }));
 }
 // "+" rápido (celular y escritorio)
+// ===== Botón Actualizar: trae lo último sin recargar la página y te deja en la misma pantalla =====
+const PN_REFR = '<svg class="pn-lupa" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>';
+async function pnRefrescar(){
+  if(state.pnRef) return;
+  state.pnRef = true;
+  document.querySelectorAll('.pn-rfb').forEach(b=> b.classList.add('gira'));
+  let ok = true;
+  try{
+    const keys = Object.keys(state.adminData || {});
+    try{
+      const res = await fetch(SUPABASE_URL + '/rest/v1/clientes?nombre=like.' + encodeURIComponent('rutina:*') + '&select=nombre', { headers: await sbH() });
+      if(res.ok){ (await res.json()).forEach(r=>{ const k = String(r.nombre).slice(7); if(k && keys.indexOf(k) < 0) keys.push(k); }); } else ok = false;
+    }catch(e){ ok = false; }
+    if(ok){
+      Object.keys(ROUTINES).forEach(k=>{ if(keys.indexOf(k) < 0) keys.push(k); });
+      const ds = await Promise.all(keys.map(k=> loadClienta(k).then(d=> d, ()=> null)));
+      if(state.offline) ok = false;
+      if(!state.adminData) state.adminData = {};
+      keys.forEach((k, i)=>{
+        if(!ds[i]){ ok = false; return; }
+        const cfg = CLIENT_CONFIG[k], nm = (cfg && cfg.nombre) || (k.charAt(0).toUpperCase() + k.slice(1));
+        if(state.adminData[k]){ state.adminData[k].data = ds[i]; state.adminData[k].displayName = nm; }
+        else state.adminData[k] = { displayName:nm, data:ds[i] };
+      });
+      state.adminLoaded = true; state.adminLoadErr = !ok;
+      await agSync();
+      if(state.agSync === 'off') ok = false;
+    }
+  }catch(e){ ok = false; }
+  state.pnRef = false;
+  if(state.view === 'admin-list' || state.view === 'admin-detail'){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+  document.querySelectorAll('.pn-rfb').forEach(b=> b.classList.remove('gira'));
+  rtToast(ok ? '✓ Actualizado · ' + new Date().toLocaleTimeString('es-AR', { hour:'numeric', minute:'2-digit' }) : 'No pude actualizar todo, revisa tu conexión');
+}
 // ===== Buscador de alumnas (lupita arriba del panel) =====
 const PN_LUPA = '<svg class="pn-lupa" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 function pnSqNorm(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
