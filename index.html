@@ -1567,6 +1567,30 @@
   .pn-card h2,.pi-r h3{font-family:"Playfair Display",Georgia,serif;font-weight:700;letter-spacing:-.2px;color:#4a2f2c}
   .pn-av{background:linear-gradient(135deg,#c27280,#a8505f)}
   .pn-btn{color:#a8505f;border-color:#f1e3e4;border-radius:12px}.pn-btn:hover{background:#fbeff0}
+
+  /* Aviso de pago: tarjeta en Alumnas e interruptor en la ficha */
+  .ap-card{background:#fff;border:1px solid #f1e8e8;border-radius:20px;box-shadow:0 10px 28px rgba(120,70,70,.06);padding:16px 18px;margin:0 0 18px;max-width:860px}
+  .ap-card.on{background:#fff7f5;border:2px solid #c9707e}
+  .ap-hd{display:flex;align-items:center;gap:12px}
+  .ap-hd .ap-ic{width:34px;height:34px;border-radius:50%;background:#f6dfe2;color:#a8485a;display:flex;align-items:center;justify-content:center;flex:none}
+  .ap-hd b{font-size:15.5px;color:#2b2f3a}.ap-hd small{display:block;color:#6b7385;font-size:12.5px;margin-top:1px}
+  .ap-sw{margin-left:auto;width:46px;height:26px;border-radius:13px;border:0;background:#cfd3dd;position:relative;cursor:pointer;flex:none;padding:0}
+  .ap-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+  .ap-sw.on{background:#1f8a5b}.ap-sw.on::after{left:23px}
+  .ap-sw:disabled{opacity:.5;cursor:default}
+  .ap-tx{margin:10px 0 0;font-size:13.5px;color:#6b7385;line-height:1.45}.ap-card.on .ap-tx{color:#b3261e}
+  .ap-acc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .ap-pago{background:#70443c!important;border-color:#70443c!important;color:#fff!important;border-radius:999px!important}
+  .ap-lnk{background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:#a8485a;cursor:pointer;text-decoration:underline}
+  .ap-fe{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.ap-fe input,.ap-fe select{border:1px solid #e3e6ee;border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px}
+  .ap-li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #eceef3}
+  .ap-li:first-of-type{margin-top:12px}
+  .ap-nm{background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:15px;color:#a8485a;cursor:pointer;text-align:left}.ap-nm:hover{text-decoration:underline}
+  .ap-li small{display:block;color:#6b7385;font-size:12.5px}
+  .ap-bd{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}.ap-bd.act{background:#fde8e8;color:#b3261e}.ap-bd.prog{background:#eef0f5;color:#5b6170}
+  .ap-li .ap-r{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .ap-vacio{color:#6b7385;font-size:13.5px;margin:12px 0 0}
+  @media (max-width:600px){ .ap-li{flex-wrap:wrap}.ap-li .ap-r{margin-left:46px} }
   .pn-btn.pri{background:linear-gradient(135deg,#c97d8a,#a8505f);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(168,80,95,.26)}
   .pn-btn.pri:hover{background:linear-gradient(135deg,#d08995,#b25a69)}
   .pn-chip.on,.ag-chips button.on,.ag-sw button.on{background:#a8505f;border-color:#a8505f;color:#fff}.pn-lnk{color:#a8505f}.pn-cd.t span{background:#a8505f}
@@ -3214,6 +3238,69 @@ function dpCheck(key, c, name){
   return { why, plan, hizo, dia };
 }
 function dpList(key, c){ return Object.keys((c.data && c.data.exercises) || {}).map(n=>({ n, dp:dpCheck(key, c, n) })).filter(x=> x.dp); }
+// Aviso de pago (ventanita "Recordatorio del mes" en el inicio de la alumna).
+// Se guarda en data.avisoPago: una fecha "desde". Vacío = apagado.
+const AP_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.4-1.8h-4.8A2.5 2.5 0 0 0 12 22zm7-5.5V11c0-3.1-1.6-5.6-4.5-6.3V4a2.5 2.5 0 0 0-5 0v.7C6.6 5.4 5 7.9 5 11v5.5l-2 2V20h18v-1.5l-2-2z"/></svg>';
+function apEstado(data){
+  const f = (data && data.avisoPago) || '';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f)) return null;
+  return { desde:f, activo: todayISO() >= f };
+}
+async function apSet(key, fecha, btn){
+  const c = state.adminData[key]; if(!c) return;
+  if(btn){ btn.disabled = true; }
+  try{
+    const fresh = await loadClienta(c.displayName);
+    fresh.avisoPago = fecha || '';
+    await saveClienta(c.displayName, fresh);
+    const sk = storageKey(c.displayName);
+    for(let i = 0; i < 60 && (sk in _savePending) && !_saveFailed; i++) await new Promise(r=> setTimeout(r, 250));
+    if((sk in _savePending) || _saveFailed) throw new Error('no guardó');
+    c.data = fresh;
+    render();
+    rtToast(!fecha ? '✓ Aviso de pago quitado a ' + c.displayName : fecha > todayISO() ? '✓ A ' + c.displayName + ' le empieza a salir el ' + formatDate(fecha) : '✓ Aviso de pago prendido a ' + c.displayName);
+  }catch(e){
+    if(btn){ btn.disabled = false; }
+    rtToast('No se pudo cambiar el aviso. Revisa tu conexión y vuelve a intentar.');
+  }
+}
+function apFichaHtml(key, c){
+  const e = apEstado(c.data);
+  const k = escapeHtml(key);
+  if(e){
+    const txt = e.activo ? 'Prendido: le sale cada vez que abre la app desde el ' + formatDate(e.desde) + '.' : 'Programado: le empieza a salir el ' + formatDate(e.desde) + '.';
+    return `<div class="ap-card on" id="ap-ficha"><div class="ap-hd"><span class="ap-ic">${AP_ICO}</span><b>Aviso de pago</b><button type="button" class="ap-sw on" data-apoff="${k}" aria-label="Apagar aviso de pago" title="Apagar"></button></div>
+      <p class="ap-tx">${escapeHtml(txt)}</p><div class="ap-acc"><button type="button" class="pn-btn ap-pago" data-apoff="${k}">${e.activo ? 'Ya pagó, quitar' : 'Quitar aviso'}</button></div></div>`;
+  }
+  return `<div class="ap-card" id="ap-ficha"><div class="ap-hd"><span class="ap-ic">${AP_ICO}</span><b>Aviso de pago</b><button type="button" class="ap-sw" data-apon="${k}" aria-label="Prender aviso de pago" title="Prender"></button></div>
+    <p class="ap-tx">Apagado. Si lo prendes, le sale desde hoy.</p>
+    <div class="ap-acc"><button type="button" class="ap-lnk" id="ap-otra-fecha">Elegir otra fecha</button></div>
+    <div class="ap-fe hidden" id="ap-fe"><input type="date" id="ap-fecha-in" value="${todayISO()}" /><button type="button" class="pn-btn pri" data-apfecha="${k}">Prender desde esa fecha</button></div></div>`;
+}
+function apListaHtml(rows){
+  const con = rows.map(r=> ({ r, e: apEstado(r.c.data) })).filter(x=> x.e)
+    .sort((a, b)=> (b.e.activo - a.e.activo) || a.e.desde.localeCompare(b.e.desde) || a.r.c.displayName.localeCompare(b.r.c.displayName));
+  const sin = rows.filter(r=> !r.hidden && !apEstado(r.c.data)).sort((a, b)=> a.c.displayName.localeCompare(b.c.displayName));
+  const lis = con.map(({ r, e })=>{
+    const k = escapeHtml(r.key);
+    return `<div class="ap-li"><div class="pn-av">${escapeHtml(r.c.displayName.charAt(0))}</div><div><button type="button" class="ap-nm" data-apdet="${k}">${escapeHtml(r.c.displayName)}</button><small>${e.activo ? 'Se le muestra desde el ' + formatDate(e.desde) : 'Empieza el ' + formatDate(e.desde) + ' (programado)'}${r.hidden ? ' · inactiva' : ''}</small></div>
+      <div class="ap-r"><span class="ap-bd ${e.activo ? 'act' : 'prog'}">${e.activo ? 'Activo' : 'Programado'}</span><button type="button" class="pn-btn${e.activo ? ' ap-pago' : ''}" data-apoff="${k}">${e.activo ? 'Ya pagó, quitar' : 'Quitar aviso'}</button></div></div>`;
+  }).join('');
+  return `<div class="ap-card" id="ap-lista"><div class="ap-hd"><span class="ap-ic">${AP_ICO}</span><div><b>Avisos de pago</b><small>Lo que le sale en su app al abrirla</small></div></div>
+    ${con.length ? lis : '<p class="ap-vacio">Ninguna alumna tiene el aviso de pago prendido.</p>'}
+    ${sin.length ? `<div class="ap-acc" style="border-top:1px solid #eceef3;padding-top:12px;margin-top:${con.length ? '0' : '12px'}"><button type="button" class="pn-btn" id="ap-otra">+ Prender aviso a otra alumna</button></div>
+    <div class="ap-fe hidden" id="ap-add"><select id="ap-add-sel"><option value="">Elegir alumna…</option>${sin.map(r=>`<option value="${escapeHtml(r.key)}">${escapeHtml(r.c.displayName)}</option>`).join('')}</select><button type="button" class="pn-btn pri" id="ap-add-go">Prender desde hoy</button></div>` : ''}
+    ${con.some(x=> x.e.activo) ? '<p class="ap-vacio" style="font-size:12.5px">Al tocar "Ya pagó" se apaga al instante y no le sale más.</p>' : ''}</div>`;
+}
+function apBind(main){
+  main.querySelectorAll('[data-apoff]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); apSet(b.getAttribute('data-apoff'), '', b); });
+  main.querySelectorAll('[data-apon]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); apSet(b.getAttribute('data-apon'), todayISO(), b); });
+  main.querySelectorAll('[data-apfecha]').forEach(b=> b.onclick = ()=>{ const v = (document.getElementById('ap-fecha-in') || {}).value || ''; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ rtToast('Elige una fecha'); return; } apSet(b.getAttribute('data-apfecha'), v, b); });
+  main.querySelectorAll('[data-apdet]').forEach(b=> b.onclick = (ev)=>{ ev.stopPropagation(); const k = b.getAttribute('data-apdet'); state.fichaFrom = { key:k, sec:state.panelSec || 'alumnas' }; state.adminSelected = k; state.view = 'admin-detail'; render(); window.scrollTo(0, 0); });
+  const of = document.getElementById('ap-otra-fecha'); if(of) of.onclick = ()=>{ const fe = document.getElementById('ap-fe'); if(fe) fe.classList.toggle('hidden'); };
+  const ot = document.getElementById('ap-otra'); if(ot) ot.onclick = ()=>{ const a = document.getElementById('ap-add'); if(a) a.classList.toggle('hidden'); };
+  const go = document.getElementById('ap-add-go'); if(go) go.onclick = ()=>{ const v = (document.getElementById('ap-add-sel') || {}).value; if(!v){ rtToast('Elige una alumna'); return; } apSet(v, todayISO(), go); };
+}
 function pnFicha(main){
     main.classList.add('pn-fi');
     const key = state.adminSelected;
@@ -3246,6 +3333,7 @@ function pnFicha(main){
       <div class="pn-ftop"><div class="pn-bigav">${escapeHtml(c.displayName.charAt(0))}</div>
         <div><h1 class="pn-h1" style="margin:0">${escapeHtml(c.displayName)}</h1><p class="pn-sub" style="margin:2px 0 0">${monthNum ? 'Mes ' + monthNum : ''}${f.fechaInicio ? (monthNum ? ' · ' : '') + 'desde el ' + formatDate(f.fechaInicio) : ''}</p></div>
         <div class="pn-fbtns"><button class="pn-btn pri" id="f-edit-rutina">✏️ Editar su rutina</button><button class="pn-btn" id="f-ver-alumna" title="Ver su app como la ve ella">👁 Ver como alumna</button>${waLink ? `<a class="pn-btn" href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${grupoLink ? `<a class="pn-btn" href="${escapeHtml(grupoLink)}" target="_blank" rel="noopener">👥 Grupo</a>` : ''}</div></div>
+      ${apFichaHtml(key, c)}
       ${cxFichaTop(key, c)}
       ${alerts.map(a=>`<div class="pn-alert" style="margin-bottom:10px">${escapeHtml(a)}</div>`).join('')}
       ${dpL.length ? `<div class="dp-al"><b>${dpL.length === 1 ? '1 ejercicio distinto' : dpL.length + ' ejercicios distintos'} a lo que le pusiste</b> · ${dpL.map(x=> escapeHtml(x.n)).join(', ')} · puede que no haya entendido la consigna. Lo ves abajo en "Cómo le fue".</div>` : ''}
@@ -3267,8 +3355,6 @@ function pnFicha(main){
             <div class="row"><div><label>Fecha de inicio</label><div style="display:flex; gap:6px;"><input type="date" id="f-fechainicio" value="${escapeHtml(f.fechaInicio)}" style="flex:1;" /><button type="button" class="pn-btn" id="f-fechainicio-hoy">Hoy</button></div></div>
             <div><label>Cumpleaños</label><input type="text" id="f-cumple" value="${escapeHtml(f.cumpleanos)}" placeholder="MM-DD" /></div></div>
             <label>Vencimiento del plan</label><input type="date" id="f-vencimiento" value="${escapeHtml(c.data.vencimiento)}" />
-            <label>Aviso de pago en su inicio (mostrar desde)</label><input type="date" id="f-avisopago" value="${escapeHtml(c.data.avisoPago || '')}" />
-            <p class="pn-sub" style="margin:6px 0 12px;font-size:12.5px">Es un recurso si no te pagan: le sale una ventanita amable con el recordatorio del mes cada vez que abre la app. Déjalo vacío para quitarlo.</p>
             <label>Inicio de su semana actual</label><div style="display:flex; gap:6px;"><input type="date" id="f-semanainicio" value="${escapeHtml(f.semanaInicio)}" style="flex:1;" /><button type="button" class="pn-btn" id="f-semanainicio-hoy">Hoy</button></div>
             <p class="pn-sub" style="margin:6px 0 12px;font-size:12.5px">Actualiza esto cada vez que le armes una semana nueva: así el panel te avisa cuando está por terminar.</p>
             <button class="pn-btn pri" id="f-save-btn">Guardar ficha</button></div></details>
@@ -3291,7 +3377,7 @@ function pnFicha(main){
     document.getElementById('f-fechainicio-hoy').onclick = ()=>{ document.getElementById('f-fechainicio').value = todayISO(); };
     document.getElementById('f-semanainicio-hoy').onclick = ()=>{ document.getElementById('f-semanainicio').value = todayISO(); };
     document.getElementById('note-save-btn').onclick = ()=> onAddNote(key, 'note-input');
-    cxBind(main);
+    cxBind(main); apBind(main);
     if(state.cxScroll === 'ficha'){ state.cxScroll = null; const d = main.querySelector('details[data-dk="ficha"]'); if(d){ d.open = true; setTimeout(()=> d.scrollIntoView({ behavior:'smooth', block:'start' }), 30); } }
     document.getElementById('report-btn').onclick = ()=> onGenerateReport(key);
     if(c.data.bodyWeight.length > 1){
@@ -4347,6 +4433,7 @@ function renderPanel(app){
         <div class="pn-kp click" id="al-com"><small>Comentarios sin responder</small><b>${pending.length}</b></div>
       </div>
       <div id="pn-new"></div>
+      ${apListaHtml(all)}
       ${flt !== 'todas' ? '' : (()=>{ const sug = all.filter(r=>{ if(r.hidden) return false; const g = daysSince(lastActivityDate(r.c.data)); const ini = (r.c.data.ficha || {}).fechaInicio || ''; const di = daysSince(ini); if(ini && di !== null && di < 30) return false; return g === null || g > 60; });
         if(!sug.length) return '';
         return `<div class="pn-card" style="margin-bottom:18px"><h2>¿Pasar ${sug.length === 1 ? 'esta alumna' : 'estas ' + sug.length} a inactivas?</h2><small style="color:#6b7385">No registran nada hace más de 2 meses o nunca registraron. Tú eliges una por una: no se borra nada y puedes reactivarlas cuando quieras.</small>
@@ -4367,7 +4454,7 @@ function renderPanel(app){
     const rb = document.getElementById('al-retry'); if(rb) rb.onclick = async ()=>{ rb.disabled = true; rb.textContent = 'Cargando…'; await loadAdminData(); };
       }).join('')}</div>`;
     main.querySelectorAll('.pn-row.click').forEach(r=> r.onclick = ()=>{ state.adminSelected = r.getAttribute('data-det'); state.view='admin-detail'; render(); });
-    detailBtns(); pnNewAlumna(document.getElementById('pn-new'));
+    detailBtns(); pnNewAlumna(document.getElementById('pn-new')); apBind(main);
     main.querySelectorAll('[data-alf]').forEach(b=> b.onclick = ()=>{ const f = b.getAttribute('data-alf'); state.alFilt = (state.alFilt === f && b.classList.contains('pn-kp')) ? 'todas' : f; render(); });
     const als = document.getElementById('al-sort'); if(als) als.onchange = ()=>{ state.alSort = als.value; render(); };
     const alc = document.getElementById('al-com'); if(alc) alc.onclick = ()=>{ state.panelSec = 'comentarios'; render(); };
@@ -7783,7 +7870,6 @@ async function onSaveFicha2(key){
     semanaInicio: document.getElementById('f-semanainicio').value
   };
   fresh.vencimiento = document.getElementById('f-vencimiento').value;
-  fresh.avisoPago = document.getElementById('f-avisopago').value;
   await saveClienta(c.displayName, fresh);
   // Confirmación visible: espera a que de verdad quede guardada
   const sk = storageKey(c.displayName);
