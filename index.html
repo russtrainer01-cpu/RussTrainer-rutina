@@ -1387,6 +1387,8 @@
   .ps-mine{background:#fbf3f3;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;font-weight:300;white-space:pre-wrap}
   .ps-card{display:block;width:100%;text-align:left;border:1px solid #f0d9dc;background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;font-family:inherit;cursor:pointer;position:relative}.ps-card .ps-k{margin-bottom:4px}.ps-card b{display:block;font-family:'Playfair Display',serif;font-size:19px;color:#4a3228;font-weight:600;line-height:1.25}.ps-card small{color:#8a6d62;font-weight:300;font-size:12.5px}.ps-new{position:absolute;top:16px;right:16px;width:9px;height:9px;border-radius:50%;background:#d9667a}
   .ps-back{background:none;border:0;color:#a8505f;font-family:inherit;font-size:14px;font-weight:700;padding:0 0 14px;cursor:pointer}
+  #preg-flot{position:fixed;inset:0;z-index:9999;background:rgba(74,50,40,.45);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}.preg-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:20px 20px 16px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.3);margin:auto}.preg-top{background:#f4ece4;border-radius:18px;padding:16px 0;color:#a8505f}.preg-card h4{font-family:'Playfair Display',serif;font-weight:600;font-size:23px;color:#4a3228;margin:14px 0 2px}.preg-s{font-size:13.5px;font-weight:300;color:#8a6d62;margin:0 0 6px}.preg-q{text-align:left;font-weight:600;font-size:14.5px;color:#4a3228;margin:16px 0 10px}.preg-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}.preg-n{width:42px;height:42px;border-radius:50%;border:2px solid #e2d4cc;background:#fff;color:#4a3228;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:0}.preg-n.on{background:#a8505f;border-color:#a8505f;color:#fff}.preg-lab{display:flex;justify-content:space-between;font-size:12px;font-weight:300;color:#8a6d62;margin-top:8px}.preg-fe{display:flex;gap:10px}.preg-fe select{flex:1;min-width:0;border:2px solid #e2d4cc;border-radius:12px;padding:10px;font-family:inherit;font-size:14px;color:#4a3228;background:#fff}.preg-err{color:#b3261e;font-size:12.5px;margin:12px 0 0;min-height:1px}.preg-card .pausa-ok{margin-top:16px}
+  body.theme-masculine .preg-n.on{background:#7a4f35;border-color:#7a4f35}body.theme-masculine .preg-top{color:#7a4f35}
   #pausa-flot{position:fixed;inset:0;z-index:9999;background:rgba(74,50,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}.pausa-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.3)}.pausa-card h4{font-family:'Playfair Display',serif;font-weight:600;font-size:23px;color:#4a3228;margin:12px 0 6px}.pausa-card p{font-size:13.5px;line-height:1.55;font-weight:300;margin:0 0 16px;color:#5a463e}.pausa-ok{width:100%;border:0;border-radius:999px;background:#a8505f;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer}.pausa-no{background:none;border:0;margin-top:10px;color:#8a6d62;font-family:inherit;font-size:13px;font-weight:300;cursor:pointer}
   .pn-crumb{color:#6b7385;font-size:13.5px;margin-bottom:12px}.pn-lnk{background:none;border:0;padding:0;font:inherit;color:#3d5afe;cursor:pointer}
   .pn-ftop{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.pn-bigav{width:60px;height:60px;border-radius:50%;background:#f3d9df;color:#b04a62;display:grid;place-items:center;font-weight:700;font-size:24px}.pn-fbtns{margin-left:auto;display:flex;gap:8px}
@@ -3364,6 +3366,7 @@ function pnFicha(main){
           <details class="pn-det" data-dk="dias"${state.uiExpanded['det-dias'] ? ' open' : ''}><summary>Sus días <small>detalle por día de rutina</small></summary><div class="pn-card"><p class="pn-sub" style="margin:0 0 10px;font-size:13px">Toca un día para ver los últimos pesos y comentarios de cada ejercicio.</p><div id="admin-days"></div></div></details>
           <div class="pn-card" style="margin-top:12px"><h2>Lo último que escribió</h2>
             ${lastC ? `<div class="pn-sub" style="margin:0 0 4px;font-size:13px">${escapeHtml(lastC.exercise)} · ${formatDate(lastC.date)}${lastC.feeling ? ' · ' + escapeHtml(lastC.feeling) : ''}</div><div class="pn-say">💬 ${escapeHtml(lastC.comment)}</div>` : '<div class="pn-empty">Todavía no escribió comentarios.</div>'}</div>
+          ${pnDolorHtml(key, c)}
           <div class="pn-card" style="margin-top:18px"><h2>Tus respuestas</h2>${misResp.length ? misResp.map(r=>`<div class="pn-cm cx-rr"><div class="cx-rrh"><small>${escapeHtml(r.ej || '')}${r.date ? ' · ' + formatDate(r.date) : ''}</small>${r.leido ? '<span class="pn-bd" style="background:#e0f5e9;color:#17794a">Leída</span>' : '<span class="pn-bd ' + (daysSince(r.date) >= 7 ? 'rd' : 'am') + '">Sin leer · ' + cxDiasTxt(daysSince(r.date)) + '</span>'}</div><div class="t">“${escapeHtml(String(r.text || '').slice(0, 200))}”</div></div>`).join('') : '<div class="pn-empty">Todavía no le respondiste nada desde la app.</div>'}</div>
           <div class="pn-card" style="margin-top:18px"><h2>Resumen semanal</h2><button class="pn-btn" id="report-btn">📋 Generar resumen para copiar</button>
             <textarea id="report-output" rows="6" class="hidden" readonly style="width:100%; margin-top:10px; border:1px solid #e3e6ee; border-radius:8px; padding:10px; font-family:inherit; font-size:13px;"></textarea></div>
@@ -3928,10 +3931,10 @@ function renderPausa(app){
   };
 }
 async function mountPausaCarta(){
-  if(document.getElementById('pausa-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago')) return;
+  if(document.getElementById('pausa-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago') || document.getElementById('preg-flot')) return;
   if(state.view !== 'dashboard' || state.pausaCartaCerrada || !state.data) return;
   await pausaLoad();
-  if(state.view !== 'dashboard' || state.pausaCartaCerrada || document.getElementById('pausa-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago')) return;
+  if(state.view !== 'dashboard' || state.pausaCartaCerrada || document.getElementById('pausa-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago') || document.getElementById('preg-flot')) return;
   const av = state.data.pausaAvisada || {};
   const e = pausaNoLeidas().find(x=> !av[x.id]); if(!e) return;
   state.pausaCartaCerrada = true;
@@ -6731,6 +6734,56 @@ async function mountBienvenida(){
     if(!state.preview && state.data){ state.data.bienvenidaVista = todayISO(); saveClienta(state.clienta, state.data); }
   };
 }
+// Ventanita de preguntas al abrir la app. Se prende en la rutina: config.pregunta = { id, desde:'AAAA-MM-DD', dolor:true, cumple:true }
+// Las respuestas quedan en la alumna: preguntas[id] = fecha, dolor = [{date, ts, valor}] y ficha.cumpleanos = 'MM-DD'.
+const PREG_MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function preguntaPendiente(cfg, data){
+  const p = cfg && cfg.pregunta; if(!p || !p.id || !data) return null;
+  if(data.preguntas && data.preguntas[p.id]) return null;
+  if(todayISO() < (p.desde || '9999-12-31')) return null;
+  const pideCumple = !!p.cumple && !/^\d{2}-\d{2}$/.test((data.ficha && data.ficha.cumpleanos) || '');
+  if(!p.dolor && !pideCumple) return null;
+  return { p, dolor: !!p.dolor, cumple: pideCumple };
+}
+function mountPregunta(){
+  if(document.getElementById('preg-flot') || document.getElementById('bienv-flot') || document.getElementById('aviso-pago') || document.getElementById('pausa-flot')) return;
+  if(state.view !== 'dashboard' || state.preguntaCerrada || !state.data) return;
+  const q = preguntaPendiente(cfgDe(), state.data); if(!q) return;
+  const nq = (q.dolor ? 1 : 0) + (q.cumple ? 1 : 0);
+  const o = document.createElement('div'); o.id = 'preg-flot';
+  o.innerHTML = `<div class="preg-card" role="dialog" aria-modal="true"><div class="preg-top"><svg width="40" height="36" viewBox="0 0 24 22" fill="currentColor" aria-hidden="true"><path d="M12 21.6 10.3 20C4.2 14.5 0 10.7 0 6.2 0 2.7 2.7 0 6.2 0c2 0 3.9.9 5.1 2.4h1.4C13.9.9 15.8 0 17.8 0 21.3 0 24 2.7 24 6.2c0 4.5-4.2 8.3-10.3 13.8z"/></svg></div>
+    <h4>Antes de entrenar hoy</h4><p class="preg-s">${nq === 2 ? 'Dos preguntas cortitas de Russ' : 'Una pregunta cortita de Russ'}</p>
+    ${q.dolor ? `<div class="preg-q">Del 1 al 10, ¿cuánto te duele el cuerpo hoy?</div><div class="preg-nums">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" class="preg-n" data-n="${n}">${n}</button>`).join('')}</div><div class="preg-lab"><span>1 = nada</span><span>10 = me duele mucho</span></div>` : ''}
+    ${q.cumple ? `<div class="preg-q">¿Cuándo es tu cumpleaños?</div><div class="preg-fe"><select id="preg-dia" aria-label="Día"><option value="">Día</option>${Array.from({length:31},(x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join('')}</select><select id="preg-mes" aria-label="Mes"><option value="">Mes</option>${PREG_MESES.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join('')}</select></div>` : ''}
+    <div class="preg-err" id="preg-err"></div>
+    <button type="button" class="pausa-ok" id="preg-ok">Listo, a entrenar</button><button type="button" class="pausa-no" id="preg-no">Ahora no</button></div>`;
+  document.body.appendChild(o);
+  let sel = 0;
+  o.querySelectorAll('.preg-n').forEach(b=> b.onclick = ()=>{ sel = Number(b.getAttribute('data-n')); o.querySelectorAll('.preg-n').forEach(x=> x.classList.toggle('on', x === b)); document.getElementById('preg-err').textContent = ''; });
+  document.getElementById('preg-no').onclick = ()=>{ state.preguntaCerrada = true; o.remove(); };
+  document.getElementById('preg-ok').onclick = ()=>{
+    const err = document.getElementById('preg-err');
+    const dd = q.cumple ? document.getElementById('preg-dia').value : '', mm = q.cumple ? document.getElementById('preg-mes').value : '';
+    if(q.dolor && !sel){ err.textContent = 'Elige un número del 1 al 10'; return; }
+    if(q.cumple && (!dd || !mm)){ err.textContent = 'Elige el día y el mes de tu cumpleaños'; return; }
+    state.preguntaCerrada = true; o.remove();
+    if(state.preview) return;
+    const d = state.data, hoy = todayISO();
+    if(q.dolor){ if(!Array.isArray(d.dolor)) d.dolor = []; d.dolor.push({ date: hoy, ts: new Date().toISOString(), valor: sel }); if(d.dolor.length > 60) d.dolor = d.dolor.slice(-60); }
+    if(q.cumple){ if(!d.ficha) d.ficha = {}; d.ficha.cumpleanos = mm + '-' + dd; }
+    if(!d.preguntas) d.preguntas = {}; d.preguntas[q.p.id] = hoy;
+    saveClienta(state.clienta, d);
+    rtToast('¡Gracias! Russ ya lo ve 🤍');
+  };
+}
+function pnDolorHtml(key, c){
+  const p = (CLIENT_CONFIG[key] || {}).pregunta, l = ((c && c.data && c.data.dolor) || []).slice().reverse();
+  if(!p && !l.length) return '';
+  const resp = p && p.id && c.data.preguntas && c.data.preguntas[p.id];
+  const est = !p ? '' : resp ? 'Respondió la ventanita el ' + formatDate(resp) : (todayISO() < (p.desde || '') ? 'Le sale la ventanita al abrir la app desde el ' + formatDate(p.desde) : 'Le sale la ventanita al abrir la app. Todavía no respondió');
+  const col = v=> v >= 7 ? '#b3261e' : v >= 4 ? '#a86a00' : '#17794a';
+  return `<div class="pn-card" style="margin-top:18px"><h2>Dolor del cuerpo</h2>${est ? `<small style="color:#6b7385;display:block;margin-bottom:8px">${escapeHtml(est)}</small>` : ''}${l.length ? l.slice(0, 6).map(x=>`<div class="pn-cm" style="display:flex;justify-content:space-between;align-items:center"><span>${formatDate(x.date)}</span><b style="color:${col(x.valor)}">${Number(x.valor)} de 10</b></div>`).join('') : '<div class="pn-empty">Todavía no hay respuestas.</div>'}</div>`;
+}
 function mountAvisoPago(){
   const old = document.getElementById('aviso-pago'); if(old) old.remove();
   const f = state.data && state.data.avisoPago;
@@ -6891,7 +6944,7 @@ function renderMain(){
       ` : ''}
     `;
     mountAvisoPago();
-    Promise.resolve(mountBienvenida()).then(()=>mountPausaCarta());
+    Promise.resolve(mountBienvenida()).then(()=>mountPregunta()).then(()=>mountPausaCarta());
     pushSync();
     mountRespuestas();
     mountResumenMes();
