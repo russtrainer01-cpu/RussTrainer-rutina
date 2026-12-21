@@ -1573,6 +1573,14 @@
   /* Aviso de pago: tarjeta en Alumnas e interruptor en la ficha */
   .ap-card{background:#fff;border:1px solid #f1e8e8;border-radius:20px;box-shadow:0 10px 28px rgba(120,70,70,.06);padding:16px 18px;margin:0 0 18px;max-width:860px}
   .ap-card.on{background:#fff7f5;border:2px solid #c9707e}
+  .av-est{margin:12px 0 4px;background:#f6f1ec;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#4a3a35;line-height:1.45}.av-est.on{background:#eaf5ee;color:#1f6b45}
+  .av-lb{display:block;font-weight:700;font-size:13.5px;color:#2b2f3a;margin:12px 0 6px}
+  .av-in{width:100%;box-sizing:border-box;border:1px solid #e3e6ee;border-radius:10px;padding:9px 11px;font:inherit;font-size:14px;resize:vertical}
+  .av-rad{display:flex;gap:22px;font-size:14px}.av-rad label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .av-go{margin-top:14px;width:100%}
+  .av-sec{border-top:1px solid #eceef3;margin-top:16px;padding-top:12px}.av-sec>b{font-size:13.5px;color:#2b2f3a}
+  .av-li{display:flex;gap:12px;align-items:baseline;padding:8px 0;font-size:13.5px}.av-cu{color:#6b7385;flex:none;min-width:130px}.av-ti{flex:1;color:#2b2f3a}
+  .av-vac{margin:6px 0 0;font-size:13px;color:#8a8f9c}
   .ap-hd{display:flex;align-items:center;gap:12px}
   .ap-hd .ap-ic{width:34px;height:34px;border-radius:50%;background:#f6dfe2;color:#a8485a;display:flex;align-items:center;justify-content:center;flex:none}
   .ap-hd b{font-size:15.5px;color:#2b2f3a}.ap-hd small{display:block;color:#6b7385;font-size:12.5px;margin-top:1px}
@@ -3303,6 +3311,111 @@ function apBind(main){
   const ot = document.getElementById('ap-otra'); if(ot) ot.onclick = ()=>{ const a = document.getElementById('ap-add'); if(a) a.classList.toggle('hidden'); };
   const go = document.getElementById('ap-add-go'); if(go) go.onclick = ()=>{ const v = (document.getElementById('ap-add-sel') || {}).value; if(!v){ rtToast('Elige una alumna'); return; } apSet(v, todayISO(), go); };
 }
+// ---- Aviso al celular a UNA alumna (ahora o programado) ----
+// Lista en la fila 'admin:avisos' (data.lista). La función aviso-alumna lo manda: al tocar "Mandar" y cada 5 min los programados.
+// Si la alumna todavía no activó los avisos, el aviso queda esperando y le llega cuando los active (hasta 14 días).
+const AV_ROW = 'admin:avisos';
+const AV_DIAS = ['dom','lun','mar','mié','jue','vie','sáb'];
+function avLista(){ return (state.avisos && Array.isArray(state.avisos.lista)) ? state.avisos.lista : []; }
+function avFecha(iso){ const d = new Date(iso); if(isNaN(d)) return ''; const p = n=> String(n).padStart(2, '0'); return AV_DIAS[d.getDay()] + ' ' + p(d.getDate()) + '/' + p(d.getMonth() + 1) + ' · ' + d.getHours() + ':' + p(d.getMinutes()); }
+async function avCall(body){
+  const res = await fetch(SUPABASE_URL + '/functions/v1/aviso-alumna', { method: 'POST', headers: await sbH({ 'Content-Type': 'application/json' }), body: JSON.stringify(body) });
+  const j = await res.json().catch(()=>({})); if(!res.ok) throw new Error(j.error || 'No se pudo');
+  return j;
+}
+function avRedraw(){
+  const el = document.getElementById('av-ficha'); const k = state.adminSelected;
+  if(!el || state.view !== 'admin-detail' || !state.adminData[k]) return;
+  const t = (document.getElementById('av-tit') || {}).value, x = (document.getElementById('av-tex') || {}).value;
+  const w = document.createElement('div'); w.innerHTML = avFichaHtml(k, state.adminData[k]); el.replaceWith(w.firstElementChild);
+  if(t !== undefined){ document.getElementById('av-tit').value = t; document.getElementById('av-tex').value = x; }
+  avBind(document);
+}
+async function avCargar(){
+  if(state.avisosLoading) return;
+  state.avisosLoading = true;
+  try{ state.avisos = (await dbGet(AV_ROW)) || { lista:[] }; state.avisosErr = false; }catch(e){ state.avisosErr = true; }
+  state.avisosLoading = false;
+  avRedraw();
+}
+function avFichaHtml(key, c){
+  const k = escapeHtml(key), nm = escapeHtml(c.displayName);
+  const on = !!(c.data && c.data.pushSub && c.data.pushSub.endpoint);
+  if(!state.avisos && !state.avisosErr) setTimeout(avCargar, 0);
+  const mias = avLista().filter(a=> a && a.al === key);
+  const prog = mias.filter(a=> a.estado === 'programado').sort((a, b)=> String(a.cuando).localeCompare(String(b.cuando)));
+  const env = mias.filter(a=> a.estado !== 'programado').sort((a, b)=> String(b.enviado || b.cuando).localeCompare(String(a.enviado || a.cuando))).slice(0, 5);
+  const ahora = Date.now();
+  const hoy = todayISO();
+  const progHtml = prog.length ? prog.map(a=> `<div class="av-li"><span class="av-cu">${Date.parse(a.cuando) <= ahora ? 'Esperando que active los avisos' : escapeHtml(avFecha(a.cuando))}</span><span class="av-ti">${escapeHtml(a.titulo)}</span><button type="button" class="ap-lnk" data-avquitar="${escapeHtml(a.id)}">Quitar</button></div>`).join('') : '<p class="av-vac">Ninguno</p>';
+  const envHtml = env.length ? env.map(a=> `<div class="av-li"><span class="av-cu">${a.estado === 'enviado' ? escapeHtml(avFecha(a.enviado)) : 'No llegó'}</span><span class="av-ti">${escapeHtml(a.titulo)}${a.estado !== 'enviado' && a.motivo ? ' · ' + escapeHtml(a.motivo) : ''}</span></div>`).join('') : '<p class="av-vac">Todavía ninguno</p>';
+  return `<div class="ap-card av-card" id="av-ficha"><div class="ap-hd"><span class="ap-ic">${AP_ICO}</span><b>Avisarle al celular</b></div>
+    <div class="av-est${on ? ' on' : ''}">${on ? nm + ' tiene los avisos activados.' : nm + ' todavía no activó los avisos en su app. Le llegará cuando los active (desde Pausa o la cartita).'}</div>
+    <label class="av-lb" for="av-tit">Título</label><input class="av-in" id="av-tit" maxlength="60" placeholder="Ej.: ¡Tu semana ya está lista!" />
+    <label class="av-lb" for="av-tex">Texto</label><textarea class="av-in" id="av-tex" rows="3" maxlength="200" placeholder="Ej.: ${nm}, ya tienes cargada tu semana."></textarea>
+    <div class="av-lb">Cuándo</div>
+    <div class="av-rad"><label><input type="radio" name="av-cuando" id="av-ahora" checked /> Ahora</label><label><input type="radio" name="av-cuando" id="av-prog" /> Programar</label></div>
+    <div class="ap-fe hidden" id="av-fh"><input type="date" id="av-fecha" value="${hoy}" min="${hoy}" /><input type="time" id="av-hora" value="08:00" /></div>
+    <button type="button" class="pn-btn pri av-go" id="av-go" data-avgo="${k}">Mandar aviso</button>
+    <div class="av-sec"><b>Avisos programados</b>${progHtml}</div>
+    <div class="av-sec"><b>Enviados</b>${envHtml}</div>
+    ${state.avisosErr ? '<p class="av-vac">No pude leer los avisos guardados. Revisa tu conexión.</p>' : ''}</div>`;
+}
+async function avGuardar(key, btn){
+  const c = state.adminData[key]; if(!c) return;
+  const tit = ((document.getElementById('av-tit') || {}).value || '').trim();
+  const tex = ((document.getElementById('av-tex') || {}).value || '').trim();
+  if(!tit || !tex){ rtToast('Escribe el título y el texto'); return; }
+  const ahora = !!(document.getElementById('av-ahora') || {}).checked;
+  let cuando = new Date().toISOString();
+  if(!ahora){
+    const f = (document.getElementById('av-fecha') || {}).value || '', h = (document.getElementById('av-hora') || {}).value || '';
+    const d = new Date(f + 'T' + h);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(f) || !/^\d{2}:\d{2}$/.test(h) || isNaN(d)){ rtToast('Elige el día y la hora'); return; }
+    if(d.getTime() < Date.now() - 60000){ rtToast('Esa hora ya pasó'); return; }
+    cuando = d.toISOString();
+  }
+  btn.disabled = true;
+  const item = { id: agId(), al: key, nombre: c.displayName, titulo: tit, texto: tex, cuando, creado: new Date().toISOString(), estado: 'programado' };
+  try{
+    const fresh = (await dbGet(AV_ROW)) || {}; if(!Array.isArray(fresh.lista)) fresh.lista = [];
+    const lim = Date.now() - 60 * 86400000;
+    fresh.lista = fresh.lista.filter(a=> a && (a.estado === 'programado' || Date.parse(a.enviado || a.cuando) > lim));
+    fresh.lista.push(item);
+    await dbSet(AV_ROW, fresh);
+    state.avisos = fresh;
+    let msg = '✓ Aviso programado para el ' + avFecha(cuando);
+    if(ahora){
+      try{
+        const r = await avCall({ modo: 'ahora', id: item.id });
+        state.avisos = (await dbGet(AV_ROW)) || fresh;
+        msg = r.enviados ? '✓ Aviso enviado a ' + c.displayName : '✓ Guardado. Le llegará a ' + c.displayName + ' cuando active los avisos';
+      }catch(e){ msg = 'Guardé el aviso, pero no salió ahora. Se vuelve a intentar solo en unos minutos'; }
+    }
+    rtToast(msg);
+    const ti = document.getElementById('av-tit'), te = document.getElementById('av-tex'); if(ti) ti.value = ''; if(te) te.value = '';
+  }catch(e){ rtToast('No se pudo guardar el aviso. Revisa tu conexión y vuelve a intentar.'); }
+  btn.disabled = false;
+  avRedraw();
+}
+async function avQuitar(id, btn){
+  if(btn) btn.disabled = true;
+  try{
+    const fresh = (await dbGet(AV_ROW)) || {}; if(!Array.isArray(fresh.lista)) fresh.lista = [];
+    fresh.lista = fresh.lista.filter(a=> !(a && a.id === id && a.estado === 'programado'));
+    await dbSet(AV_ROW, fresh);
+    state.avisos = fresh;
+    rtToast('✓ Aviso quitado');
+  }catch(e){ if(btn) btn.disabled = false; rtToast('No se pudo quitar. Revisa tu conexión y vuelve a intentar.'); }
+  avRedraw();
+}
+function avBind(root){
+  const go = document.getElementById('av-go'); if(go) go.onclick = ()=> avGuardar(go.getAttribute('data-avgo'), go);
+  const a1 = document.getElementById('av-ahora'), a2 = document.getElementById('av-prog'), fh = document.getElementById('av-fh');
+  const sync = ()=>{ if(fh) fh.classList.toggle('hidden', !(a2 && a2.checked)); if(go) go.textContent = a2 && a2.checked ? 'Programar aviso' : 'Mandar aviso'; };
+  if(a1) a1.onchange = sync; if(a2) a2.onchange = sync; sync();
+  (root || document).querySelectorAll('[data-avquitar]').forEach(b=> b.onclick = ()=> avQuitar(b.getAttribute('data-avquitar'), b));
+}
 function pnFicha(main){
     main.classList.add('pn-fi');
     const key = state.adminSelected;
@@ -3336,6 +3449,7 @@ function pnFicha(main){
         <div><h1 class="pn-h1" style="margin:0">${escapeHtml(c.displayName)}</h1><p class="pn-sub" style="margin:2px 0 0">${monthNum ? 'Mes ' + monthNum : ''}${f.fechaInicio ? (monthNum ? ' · ' : '') + 'desde el ' + formatDate(f.fechaInicio) : ''}</p></div>
         <div class="pn-fbtns"><button class="pn-btn pri" id="f-edit-rutina">✏️ Editar su rutina</button><button class="pn-btn" id="f-ver-alumna" title="Ver su app como la ve ella">👁 Ver como alumna</button>${waLink ? `<a class="pn-btn" href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${grupoLink ? `<a class="pn-btn" href="${escapeHtml(grupoLink)}" target="_blank" rel="noopener">👥 Grupo</a>` : ''}</div></div>
       ${apFichaHtml(key, c)}
+      ${avFichaHtml(key, c)}
       ${cxFichaTop(key, c)}
       ${alerts.map(a=>`<div class="pn-alert" style="margin-bottom:10px">${escapeHtml(a)}</div>`).join('')}
       ${dpL.length ? `<div class="dp-al"><b>${dpL.length === 1 ? '1 ejercicio distinto' : dpL.length + ' ejercicios distintos'} a lo que le pusiste</b> · ${dpL.map(x=> escapeHtml(x.n)).join(', ')} · puede que no haya entendido la consigna. Lo ves abajo en "Cómo le fue".</div>` : ''}
@@ -3380,7 +3494,7 @@ function pnFicha(main){
     document.getElementById('f-fechainicio-hoy').onclick = ()=>{ document.getElementById('f-fechainicio').value = todayISO(); };
     document.getElementById('f-semanainicio-hoy').onclick = ()=>{ document.getElementById('f-semanainicio').value = todayISO(); };
     document.getElementById('note-save-btn').onclick = ()=> onAddNote(key, 'note-input');
-    cxBind(main); apBind(main);
+    cxBind(main); apBind(main); avBind(main);
     if(state.cxScroll === 'ficha'){ state.cxScroll = null; const d = main.querySelector('details[data-dk="ficha"]'); if(d){ d.open = true; setTimeout(()=> d.scrollIntoView({ behavior:'smooth', block:'start' }), 30); } }
     document.getElementById('report-btn').onclick = ()=> onGenerateReport(key);
     if(c.data.bodyWeight.length > 1){
