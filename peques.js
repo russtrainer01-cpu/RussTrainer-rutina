@@ -22,30 +22,30 @@
   const oso = [156,88,134,84,74,74, 144,110,150,138, 130,112,124,138, 64,104,50,138, 82,108,78,138];
   const cangrejo = [56,84,72,102,120,108, 60,120,50,138, 72,120,66,138, 146,92,158,138, 140,94,142,138];
   const P = {
-    'a bailar':      { a:baile, b:espejo(baile), ms:900, snd:'' , txt:'Muévete como quieras con la música.' },
-    'el globo':      { a:bi(F,[82,78,77,95],[93,117,90,140]), b:bi([100,34,100,56,100,90],[74,42,86,16],[93,115,90,140]), ms:2800, snd:'aire', txt:'Sube los brazos y toma aire. Bájalos y suéltalo despacio.' },
-    'rana':          { a:bi(F,[80,78,93,76],PIE), b:bi([100,62,100,84,100,115],[80,102,93,101],[70,112,78,140]), ms:1300, snd:'croac', prop:'pesa', txt:'Baja en cuclillas con la pesa en las manos y vuelve a subir.' },
-    'oso':           { lado:1, a:oso, b:swap(oso), ms:800, snd:'paso', txt:'Camina en manos y pies, con la cola arriba.' },
-    'canguro':       { lado:1, a:si([106,52,101,74,90,104],[108,88,120,80],[110,116,96,140]), b:si([102,24,99,46,96,80],[108,64,119,55],[103,101,92,121]), ms:620, snd:'boing', txt:'Da saltitos suaves y cae con las rodillas dobladas.' },
-    'cangrejo':      { lado:1, a:cangrejo, b:swap(cangrejo), ms:800, snd:'paso', txt:'Panza arriba, camina con las manos y los pies.' },
-    'flamenco':      { a:[100,36,100,58,100,92, 70,60,46,54, 130,60,154,54, 78,106,97,118, 102,116,101,140], b:[97,37,98,59,100,92, 70,64,46,66, 128,56,152,42, 77,105,97,117, 102,116,101,140], ms:1700, snd:'', txt:'Equilibrio en una pierna. En la segunda vuelta cambia de pierna.' },
-    'tiro y rana':   { lado:1, a:[62,50,58,72,50,102, 52,88,42,96, 66,90,76,100, 68,114,56,140, 68,114,56,140], b:[66,36,62,58,60,92, 80,64,97,57, 56,76,52,92, 64,116,58,140, 64,116,58,140], ms:1400, snd:'aro', prop:'aro', txt:'Lanza un aro al poste y haz 3 sentadillas.' },
-    'tiro flamenco': { lado:1, a:[60,37,58,59,58,92, 50,76,40,88, 68,76,78,88, 78,104,66,120, 58,116,55,140], b:[66,36,62,58,60,92, 80,64,97,57, 54,74,44,84, 80,106,66,120, 59,116,56,140], ms:1500, snd:'aro', prop:'aro', txt:'Lanza los aros parada en una sola pierna.' },
-    'carrera de aros':{ lado:1, a:corre, b:swap(corre), ms:460, snd:'paso', prop:'aromano', txt:'Corre a buscar un aro, tráelo y ponlo en el poste.' },
-    'puente':        { lado:1, a:si([40,126,62,131,102,134],[80,139,96,139],[134,110,138,139]), b:si([40,126,62,127,104,108],[80,137,96,139],[136,103,138,139]), ms:1500, snd:'sube', prop:'aropiso', txt:'Acuéstate, sube la cola y pasa el aro por debajo.' },
-    'tiro sentada':  { lado:1, a:si([40,125,60,130,94,133],[72,118,86,124],[118,111,132,139]), b:si([92,72,88,95,92,130],[104,90,121,84],[118,109,132,139]), ms:1500, snd:'aro', prop:'aro', txt:'Acuéstate, siéntate y lanza el aro.' },
-    'la forzuda':    { a:bi(F,[78,76,76,62],PIE), b:bi(F,[76,42,76,18],PIE), ms:1500, snd:'sube', prop:'barra', txt:'Levanta la barra sobre tu cabeza y bájala despacito.' },
-    'cuerda floja':  { a:cuerda, b:espejo(cuerda), ms:1300, snd:'paso', prop:'barra', linea:1, txt:'Camina por una línea del piso con la barra en las manos.' },
-    'la grua':       { lado:1, a:si([100,36,98,58,95,92],[101,76,107,92],[99,116,95,140]), b:si([134,60,113,73,82,92],[114,90,115,109],[97,115,95,140]), ms:1600, snd:'baja', prop:'discos', txt:'Espalda recta: baja la barra al piso y vuelve a subir.' },
-    'payaso saltarin':{ a:bi(F,[82,77,80,93],[95,117,94,140]), b:bi([100,31,100,53,100,87],[73,42,80,19],[84,109,72,132]), ms:600, snd:'boing', txt:'Salta abriendo y cerrando brazos y piernas.' },
-    'la estatua':    { lado:1, a:si([153,84,130,97,88,109],[131,137,153,138],[60,123,31,138]), b:si([153,82,130,95,88,107],[131,137,153,138],[60,122,31,138]), ms:1800, snd:'', txt:'Cuerpo recto como una tabla. ¡Que nadie te mueva!' },
-    'cohete':        { a:bi([100,62,100,84,100,115],[72,100,71,82],[70,112,78,140]), b:bi([100,32,100,54,100,88],[74,42,72,18],[92,113,89,137]), ms:1200, snd:'cohete', prop:'mancuernas', txt:'Baja en cuclillas y despega con los brazos arriba.' },
-    'superfuerza':   { a:bi(F,[78,79,70,97],PIE), b:bi(F,[78,79,66,62],PIE), ms:1200, snd:'sube', prop:'mancuernas', txt:'Dobla los brazos con las mancuernas y bájalas despacio.' },
-    'a volar':       { lado:1, a:si([146,119,122,130,82,134],[146,134,166,137],[58,136,32,138]), b:si([146,100,122,118,82,133],[148,106,172,98],[57,129,32,114]), ms:1500, snd:'viento', txt:'Panza abajo, sube los brazos y las piernas a la vez.' },
-    'escudo':        { lado:1, a:[152,74,130,88,86,108, 131,112,132,138, 132,112,136,138, 60,122,31,138, 60,122,31,138], b:[152,73,130,87,86,107, 131,112,132,138, 144,108,127,92, 60,122,31,138, 60,122,31,138], ms:1000, snd:'toc', txt:'En plancha, toca un hombro y después el otro.' },
-    'supervelocidad':{ lado:1, a:corre, b:swap(corre), ms:360, snd:'paso', txt:'Corre en el lugar con las rodillas arriba.' },
-    'paseo con la pesa':{ lado:1, a:pasea, b:[...pasea.slice(0,10), 108,76,114,90, 90,116,81,137, 107,115,113,139], ms:900, snd:'paso', prop:'pesalado', txt:'Pasea por la casa con la pesa. En la segunda vuelta cambia de mano.' },
-    'baila y estatua':{ a:baile, b:espejo(baile), ms:900, snd:'', txt:'Baila y, cuando pare la música, quédate como estatua.' }
+    'a bailar':      { a:baile, b:espejo(baile), ms:900, snd:'' , txt:'Baila como quieras.' },
+    'el globo':      { a:bi(F,[82,78,77,95],[93,117,90,140]), b:bi([100,34,100,56,100,90],[74,42,86,16],[93,115,90,140]), ms:2800, snd:'aire', txt:'Sube los brazos y toma aire. Bájalos y sopla.' },
+    'rana':          { a:bi(F,[80,78,93,76],PIE), b:bi([100,62,100,84,100,115],[80,102,93,101],[70,112,78,140]), ms:1300, snd:'croac', prop:'pesa', txt:'Baja con la pesa y vuelve a subir.' },
+    'oso':           { lado:1, a:oso, b:swap(oso), ms:800, snd:'paso', txt:'Camina en manos y pies.' },
+    'canguro':       { lado:1, a:si([106,52,101,74,90,104],[108,88,120,80],[110,116,96,140]), b:si([102,24,99,46,96,80],[108,64,119,55],[103,101,92,121]), ms:620, snd:'boing', txt:'Salta suave y dobla las rodillas.' },
+    'cangrejo':      { lado:1, a:cangrejo, b:swap(cangrejo), ms:800, snd:'paso', txt:'Camina con la panza arriba.' },
+    'flamenco':      { a:[100,36,100,58,100,92, 70,60,46,54, 130,60,154,54, 78,106,97,118, 102,116,101,140], b:[97,37,98,59,100,92, 70,64,46,66, 128,56,152,42, 77,105,97,117, 102,116,101,140], ms:1700, snd:'', txt:'Quédate en una pierna. Después cambia.' },
+    'tiro y rana':   { lado:1, a:[62,50,58,72,50,102, 52,88,42,96, 66,90,76,100, 68,114,56,140, 68,114,56,140], b:[66,36,62,58,60,92, 80,64,97,57, 56,76,52,92, 64,116,58,140, 64,116,58,140], ms:1400, snd:'aro', prop:'aro', txt:'Lanza un aro y haz 3 sentadillas.' },
+    'tiro flamenco': { lado:1, a:[60,37,58,59,58,92, 50,76,40,88, 68,76,78,88, 78,104,66,120, 58,116,55,140], b:[66,36,62,58,60,92, 80,64,97,57, 54,74,44,84, 80,106,66,120, 59,116,56,140], ms:1500, snd:'aro', prop:'aro', txt:'Lanza los aros en una pierna.' },
+    'carrera de aros':{ lado:1, a:corre, b:swap(corre), ms:460, snd:'paso', prop:'aromano', txt:'Corre, trae un aro y ponlo en el poste.' },
+    'puente':        { lado:1, a:si([40,126,62,131,102,134],[80,139,96,139],[134,110,138,139]), b:si([40,126,62,127,104,108],[80,137,96,139],[136,103,138,139]), ms:1500, snd:'sube', prop:'aropiso', txt:'Sube la cola y pasa el aro por debajo.' },
+    'tiro sentada':  { lado:1, a:si([40,125,60,130,94,133],[72,118,86,124],[118,111,132,139]), b:si([92,72,88,95,92,130],[104,90,121,84],[118,109,132,139]), ms:1500, snd:'aro', prop:'aro', txt:'Acuéstate, siéntate y lanza.' },
+    'la forzuda':    { a:bi(F,[78,76,76,62],PIE), b:bi(F,[76,42,76,18],PIE), ms:1500, snd:'sube', prop:'barra', txt:'Sube la barra y bájala despacito.' },
+    'cuerda floja':  { a:cuerda, b:espejo(cuerda), ms:1300, snd:'paso', prop:'barra', linea:1, txt:'Camina por la línea con la barra.' },
+    'la grua':       { lado:1, a:si([100,36,98,58,95,92],[101,76,107,92],[99,116,95,140]), b:si([134,60,113,73,82,92],[114,90,115,109],[97,115,95,140]), ms:1600, snd:'baja', prop:'discos', txt:'Espalda recta. Baja la barra y sube.' },
+    'payaso saltarin':{ a:bi(F,[82,77,80,93],[95,117,94,140]), b:bi([100,31,100,53,100,87],[73,42,80,19],[84,109,72,132]), ms:600, snd:'boing', txt:'Salta y abre brazos y piernas.' },
+    'la estatua':    { lado:1, a:si([153,84,130,97,88,109],[131,137,153,138],[60,123,31,138]), b:si([153,82,130,95,88,107],[131,137,153,138],[60,122,31,138]), ms:1800, snd:'', txt:'Recta como una tabla. ¡No te muevas!' },
+    'cohete':        { a:bi([100,62,100,84,100,115],[72,100,71,82],[70,112,78,140]), b:bi([100,32,100,54,100,88],[74,42,72,18],[92,113,89,137]), ms:1200, snd:'cohete', prop:'mancuernas', txt:'Baja y despega con los brazos arriba.' },
+    'superfuerza':   { a:bi(F,[78,79,70,97],PIE), b:bi(F,[78,79,66,62],PIE), ms:1200, snd:'sube', prop:'mancuernas', txt:'Sube las pesas y bájalas despacio.' },
+    'a volar':       { lado:1, a:si([146,119,122,130,82,134],[146,134,166,137],[58,136,32,138]), b:si([146,100,122,118,82,133],[148,106,172,98],[57,129,32,114]), ms:1500, snd:'viento', txt:'Panza abajo. Sube brazos y piernas.' },
+    'escudo':        { lado:1, a:[152,74,130,88,86,108, 131,112,132,138, 132,112,136,138, 60,122,31,138, 60,122,31,138], b:[152,73,130,87,86,107, 131,112,132,138, 144,108,127,92, 60,122,31,138, 60,122,31,138], ms:1000, snd:'toc', txt:'Toca un hombro y después el otro.' },
+    'supervelocidad':{ lado:1, a:corre, b:swap(corre), ms:360, snd:'paso', txt:'Corre en tu lugar, rodillas arriba.' },
+    'paseo con la pesa':{ lado:1, a:pasea, b:[...pasea.slice(0,10), 108,76,114,90, 90,116,81,137, 107,115,113,139], ms:900, snd:'paso', prop:'pesalado', txt:'Pasea con la pesa. Después cambia de mano.' },
+    'baila y estatua':{ a:baile, b:espejo(baile), ms:900, snd:'', txt:'Baila. Si para la música, ¡estatua!' }
   };
   const DADO = [['rana'],['canguro'],['paseo con la pesa'],['baila y estatua'],['a volar'],['rana','oso','flamenco','payaso saltarin']];
   const TIT = { 'rana':'Rana','oso':'Oso','canguro':'Canguro','flamenco':'Flamenco','paseo con la pesa':'Paseo con la pesa','baila y estatua':'Baila y estatua','a volar':'A volar','payaso saltarin':'Payaso saltarín' };
@@ -160,16 +160,6 @@
     compas(); m.id = setInterval(compas, 700);
   }
   function musicaOff(){ const m = musica; if(!m) return; musica = null; clearInterval(m.id); try{ m.g.gain.setTargetAtTime(.0001, ac.currentTime, .05); setTimeout(()=>{ try{ m.g.disconnect(); }catch(e){} }, 500); }catch(e){} }
-  // Voz del teléfono: lee el nombre y la explicación
-  function callar(){ try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){} }
-  function habla(t){
-    if(mudo) return; try{
-      if(!window.speechSynthesis || !window.SpeechSynthesisUtterance) return; speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices().filter(v=> /^es/i.test(v.lang));
-      const v = vs.find(x=> /AR|UY|419|MX|US/i.test(x.lang.slice(3))) || vs[0]; if(v) u.voice = v; u.lang = v ? v.lang : 'es-MX'; u.rate = .95; u.pitch = 1.1; speechSynthesis.speak(u);
-    }catch(e){}
-  }
-
   // ---------- Pantallas ----------
   let cx = null, ui = null, raiz = null, raf = 0, luz = null;
   const seg = r=>{ const m = String(r || '').match(/(\d+(?:[.,]\d+)?)\s*(min|seg)?/i); if(!m) return 40; const n = parseFloat(m[1].replace(',', '.')); return Math.max(5, Math.round(/min/i.test(m[2] || '') ? n*60 : n)); };
@@ -186,7 +176,7 @@
   const discosDe = s=>{ if(s.dias.length === 5) return s.dias.map(s.ok); const n = Math.round(s.dias.filter(s.ok).length * 5 / (s.dias.length || 5)); return [0,1,2,3,4].map(i=> i < n); };
   function color(i){ const c = COLOR[((i % 5) + 5) % 5]; ['--f','--m','--b','--t','--a'].forEach((k, j)=> raiz.style.setProperty(k, c[j])); }
   function pinta(html, clase){ raiz.className = 'pq ' + (clase || ''); raiz.innerHTML = `<button type="button" class="pq-son" id="pq-son" aria-label="${mudo ? 'Prender sonidos' : 'Apagar sonidos'}" aria-pressed="${!mudo}">${icoSon()}</button><div class="pq-in">${html}</div>`; raiz.scrollTop = 0;
-    const s = $('pq-son'); s.onclick = ()=>{ mudo = !mudo; try{ localStorage.setItem('rt_pq_mudo', mudo ? '1' : '0'); }catch(e){} if(mudo){ callar(); musicaOff(); } if(sal) sal.gain.value = mudo ? 0 : .9; s.innerHTML = icoSon(); s.setAttribute('aria-pressed', String(!mudo)); s.setAttribute('aria-label', mudo ? 'Prender sonidos' : 'Apagar sonidos'); if(!mudo){ suena('pop'); if(ui && ui.fase === 'juega' && bailable()) musicaOn(); } }; }
+    const s = $('pq-son'); s.onclick = ()=>{ mudo = !mudo; try{ localStorage.setItem('rt_pq_mudo', mudo ? '1' : '0'); }catch(e){} if(mudo){ musicaOff(); } if(sal) sal.gain.value = mudo ? 0 : .9; s.innerHTML = icoSon(); s.setAttribute('aria-pressed', String(!mudo)); s.setAttribute('aria-label', mudo ? 'Prender sonidos' : 'Apagar sonidos'); if(!mudo){ suena('pop'); if(ui && ui.fase === 'juega' && bailable()) musicaOn(); } }; }
   const icoSon = ()=> `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/>${mudo ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9a4 4 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/>'}</svg>`;
   const $ = id=> raiz.querySelector('#' + id);
 
@@ -205,7 +195,7 @@
     const m = its.find(x=> x.tipo === 'mensaje'); if(!m || !(m.texto || m.audio)) return juego();
     const nom = nombreDia(d); para();
     pinta(`${atras()}<div class="pq-mid"><div class="pq-emo" aria-hidden="true">${TEMAS[norm(nom)] || '⭐'}</div><h1>${esc(nom)}</h1><p class="pq-txt">${esc(m.texto || '')}</p>${/^https:\/\//.test(m.audio || '') ? `<audio controls preload="none" src="${esc(m.audio)}"></audio>` : ''}</div><button type="button" class="pq-btn" id="pq-ok">¡Lista!</button>`);
-    volver(); $('pq-ok').onclick = ()=>{ suena('pop'); juego(); }; habla(nom + '. ' + (m.texto || ''));
+    volver(); $('pq-ok').onclick = ()=>{ suena('pop'); juego(); };
   }
   const atras = ()=> '<button type="button" class="pq-atras" id="pq-atras" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>';
   const volver = ()=>{ $('pq-atras').onclick = ()=>{ suena('pop'); inicio(); }; };
@@ -222,33 +212,33 @@
   }
   function dado(){
     ui.fase = 'dado'; pinta(`${cabeza()}<div class="pq-mid"><h1>${esc(actual().it.ejercicio)}</h1><p class="pq-txt" id="pq-dt">Toca el dado y mira qué juego te toca.</p><button type="button" class="pq-dado" id="pq-dado" aria-label="Tirar el dado">${dadoSvg(5)}</button><div id="pq-op" class="pq-op" aria-live="polite"></div></div>`); volver();
-    const b = $('pq-dado'); habla('Toca el dado'); b.onclick = ()=>{
-      b.disabled = true; callar(); suena('dado'); b.classList.add('gira'); const mio = ui, k = ui.k; let v = 0; const gira = setInterval(()=>{ b.innerHTML = dadoSvg(1 + (v++ * 5 + 2) % 6); }, 90); ui.tirando = gira;
+    const b = $('pq-dado'); b.onclick = ()=>{
+      b.disabled = true; suena('dado'); b.classList.add('gira'); const mio = ui, k = ui.k; let v = 0; const gira = setInterval(()=>{ b.innerHTML = dadoSvg(1 + (v++ * 5 + 2) % 6); }, 90); ui.tirando = gira;
       let n = 1 + Math.floor(Math.random()*6); if(n === ui.ultimo) n = 1 + n % 6; ui.ultimo = n;
       setTimeout(()=>{ clearInterval(gira); if(ui !== mio || ui.k !== k || ui.fase !== 'dado') return; b.classList.remove('gira'); b.innerHTML = dadoSvg(n); const op = DADO[n-1];
         const va = id=>{ ui.pose = id; pantallaJuego(TIT[id], P[id].txt); };
-        if(op.length === 1){ $('pq-dt').textContent = '¡Salió ' + n + '! ' + TIT[op[0]]; habla('¡Salió ' + n + '! ' + TIT[op[0]]); $('pq-op').innerHTML = '<button type="button" class="pq-btn" id="pq-va">¡Vamos!</button>'; $('pq-va').onclick = ()=>{ suena('pop'); va(op[0]); }; }
-        else { $('pq-dt').textContent = '¡Salió 6! Tú eliges el juego.'; habla('¡Salió seis! Tú eliges'); $('pq-op').innerHTML = op.map(x=> `<button type="button" data-x="${x}">${TIT[x]}</button>`).join(''); raiz.querySelectorAll('[data-x]').forEach(z=> z.onclick = ()=>{ suena('pop'); va(z.getAttribute('data-x')); }); }
+        if(op.length === 1){ $('pq-dt').textContent = '¡Salió ' + n + '! ' + TIT[op[0]]; $('pq-op').innerHTML = '<button type="button" class="pq-btn" id="pq-va">¡Vamos!</button>'; $('pq-va').onclick = ()=>{ suena('pop'); va(op[0]); }; }
+        else { $('pq-dt').textContent = '¡Salió 6! Tú eliges el juego.'; $('pq-op').innerHTML = op.map(x=> `<button type="button" data-x="${x}">${TIT[x]}</button>`).join(''); raiz.querySelectorAll('[data-x]').forEach(z=> z.onclick = ()=>{ suena('pop'); va(z.getAttribute('data-x')); }); }
       }, 1100); };
   }
   function pantallaJuego(tit, txt){
     ui.fase = 'listo'; ui.left = ui.seg;
     pinta(`${cabeza()}<div class="pq-dib"><svg viewBox="0 -12 200 164" id="pq-m" role="img" aria-label="${esc(tit)}">${muneca(pose(), 1, .5)}</svg><div class="pq-321" id="pq-321" aria-live="assertive"></div></div>
-      <h1>${esc(tit)}</h1><p class="pq-txt">${esc(txt)}</p><button type="button" class="pq-oye" id="pq-oye">Escuchar</button>
+      <div class="pq-nom">${esc(tit)}</div><p class="pq-fra" id="pq-fra">${esc(txt)}</p>
       <div class="pq-rel"><span id="pq-t">${reloj(ui.seg)}</span><small id="pq-v">${ui.vueltas > 1 ? 'Vuelta 1 de ' + ui.vueltas : ''}</small><div class="pq-bar"><b id="pq-b" style="width:100%"></b></div></div>
       <button type="button" class="pq-btn" id="pq-ok">¡Empezar!</button><button type="button" class="pq-pausa" id="pq-pausa" style="visibility:hidden">Pausa</button>`, 'pq-jue');
-    volver(); const oir = ()=> habla(tit + '. ' + txt); $('pq-oye').onclick = oir; oir();
-    $('pq-ok').onclick = ()=>{ if(ui.fase === 'listo') arranca(); else if(ui.fase === 'desc'){ ui.pausa = false; $('pq-pausa').textContent = 'Pausa'; ui.vuelta++; suena('ya'); callar(); corre1(); } else if(ui.fase !== 'cuenta' && ui.fase !== 'fin') hecho(); };
+    volver();
+    $('pq-ok').onclick = ()=>{ if(ui.fase === 'listo') arranca(); else if(ui.fase === 'desc'){ ui.pausa = false; $('pq-pausa').textContent = 'Pausa'; ui.vuelta++; suena('ya'); corre1(); } else if(ui.fase !== 'cuenta' && ui.fase !== 'fin') hecho(); };
     $('pq-pausa').onclick = ()=>{ if(ui.pausa){ ui.pausa = false; ui.ult = Date.now(); if(ui.fase === 'juega' && bailable()) musicaOn(); } else { ui.pausa = true; musicaOff(); } suena('pop'); $('pq-pausa').textContent = ui.pausa ? 'Seguir' : 'Pausa'; };
-    ui.pausa = false; ui.t0 = Date.now(); ui.lado = 0; anda();
+    ui.pausa = false; ui.frase = txt; ui.t0 = Date.now(); ui.lado = 0; anda();
   }
   const reloj = s=>{ s = Math.max(0, Math.ceil(s)); return s >= 60 ? Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0') : String(s); };
-  function arranca(){ callar(); audio(); ui.fase = 'cuenta'; ui.n = 3; $('pq-ok').textContent = 'Prepárate…'; prendeLuz(); const mio = ui, k = ui.k;
+  function arranca(){ audio(); ui.fase = 'cuenta'; ui.n = 3; $('pq-ok').textContent = 'Prepárate…'; prendeLuz(); const mio = ui, k = ui.k;
     const paso = ()=>{ if(ui !== mio || ui.k !== k || ui.fase !== 'cuenta') return; const e = $('pq-321'); if(ui.n > 0){ e.innerHTML = `<span>${ui.n}</span>`; suena('cuenta'); ui.n--; ui.tm = setTimeout(paso, 800); } else { e.innerHTML = ''; suena('ya'); corre1(); } }; paso(); }
-  function corre1(){ ui.fase = 'juega'; ui.left = ui.seg; ui.tot = ui.seg; ui.ult = Date.now(); ui.t0 = Date.now(); ui.lado = 0; ui.tic = 0; $('pq-ok').textContent = '¡Lo hice!'; $('pq-pausa').style.visibility = 'visible'; raiz.classList.remove('desc'); $('pq-v').textContent = ui.vueltas > 1 ? 'Vuelta ' + ui.vuelta + ' de ' + ui.vueltas : ''; if(bailable()) musicaOn(); }
-  function descansa(){ musicaOff(); ui.fase = 'desc'; ui.left = ui.tot = 20; ui.ult = Date.now(); ui.tic = 0; suena('descanso'); habla('Descansa y toma agua'); raiz.classList.add('desc'); $('pq-ok').textContent = '¡Ya puedo seguir!'; $('pq-v').textContent = 'Descansa y toma agua'; }
+  function corre1(){ ui.fase = 'juega'; ui.left = ui.seg; ui.tot = ui.seg; ui.ult = Date.now(); ui.t0 = Date.now(); ui.lado = 0; ui.tic = 0; $('pq-ok').textContent = '¡Lo hice!'; $('pq-pausa').style.visibility = 'visible'; raiz.classList.remove('desc'); $('pq-fra').textContent = ui.frase; $('pq-v').textContent = ui.vueltas > 1 ? 'Vuelta ' + ui.vuelta + ' de ' + ui.vueltas : ''; if(bailable()) musicaOn(); }
+  function descansa(){ musicaOff(); ui.fase = 'desc'; ui.left = ui.tot = 20; ui.ult = Date.now(); ui.tic = 0; suena('descanso'); raiz.classList.add('desc'); $('pq-ok').textContent = '¡Ya puedo seguir!'; $('pq-fra').textContent = 'Descansa y toma agua.'; $('pq-v').textContent = 'Ya viene la vuelta ' + (ui.vuelta + 1); }
   function hecho(){
-    if(ui.fase === 'fin') return; ui.fase = 'fin'; musicaOff(); callar(); cancelAnimationFrame(raf); clearTimeout(ui.tm); const hoy = cx.hoy(), ts = new Date().toISOString(), c = cx.data.completados[ui.d] || (cx.data.completados[ui.d] = {});
+    if(ui.fase === 'fin') return; ui.fase = 'fin'; musicaOff(); cancelAnimationFrame(raf); clearTimeout(ui.tm); const hoy = cx.hoy(), ts = new Date().toISOString(), c = cx.data.completados[ui.d] || (cx.data.completados[ui.d] = {});
     c[actual().i] = { done:true, date:hoy, ts };
     const ultimo = ui.k === ui.juegos.length - 1;
     if(ultimo){ c.fin = { done:true, date:hoy, ts, pct:100 }; (cx.data.pqHist || (cx.data.pqHist = [])).push({ d:ui.d, date:hoy }); cx.guardar(); return premio(); }
@@ -259,7 +249,7 @@
     para(); const s = semana(), n = s.dias.filter(s.ok).length, g = discosDe(s), cae = s.dias.length === 5 ? ui.di + 1 : g.lastIndexOf(true) + 1, falta = s.dias.length - n, cual = NOMBRES[Math.max(0, cae - 1)]; ui = { scr:'premio' }; color(4);
     let conf = ''; for(let i = 0; i < 40; i++) conf += `<i style="left:${(i*37) % 100}%;background:${DISCOS[i % 5]};animation-delay:${(i % 10) * .18}s;animation-duration:${2.4 + (i % 7) * .3}s"></i>`;
     pinta(`<div class="pq-conf" aria-hidden="true">${conf}</div><div class="pq-mid"><h1>¡Bravo, ${esc(cx.nombre)}!</h1><p class="pq-sub">Ganaste ${cual}</p><div class="pq-pesa pq-gr">${pesaGrande(g, cae)}</div><p class="pq-txt">${falta > 0 ? (falta === 1 ? 'Te falta 1 para armar tu pesa completa' : 'Te faltan ' + falta + ' para armar tu pesa completa') : '¡Armaste tu pesa completa!'}</p></div><button type="button" class="pq-btn" id="pq-ok">Listo</button>`);
-    suena('premio'); setTimeout(()=> suena('disco'), 500); setTimeout(()=>{ if(ui && ui.scr === 'premio') habla('¡Bravo, ' + cx.nombre + '! Ganaste ' + cual); }, 2100); $('pq-ok').onclick = ()=>{ suena('pop'); callar(); inicio(); };
+    suena('premio'); setTimeout(()=> suena('disco'), 500); $('pq-ok').onclick = ()=>{ suena('pop'); inicio(); };
   }
   const quieta = ()=>{ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
   function anda(){
@@ -270,7 +260,7 @@
       if(ui.fase === 'juega' && !ui.pausa){ const h2 = Math.floor(((f + .25) % 1) * 2); const cada2 = g.snd === 'paso' || g.snd === 'toc'; if(cada2 ? h2 !== ui.lado : h2 === 1 && ui.lado === 0) suena(g.snd); ui.lado = h2; }
       if((ui.fase === 'juega' || ui.fase === 'desc') && !ui.pausa){
         ui.left -= (ah - ui.ult) / 1000; ui.ult = ah;
-        if(id === 'baila y estatua' && ui.fase === 'juega'){ const q = Math.floor((ui.tot - ui.left) / 8) % 2 === 1; if(q !== !!ui.quieta){ ui.quieta = q; if(q){ musicaOff(); $('pq-v').textContent = '¡Estatua!'; suena('descanso'); } else { $('pq-v').textContent = '¡A bailar!'; musicaOn(); } } } else ui.quieta = false;
+        if(id === 'baila y estatua' && ui.fase === 'juega'){ const q = Math.floor((ui.tot - ui.left) / 8) % 2 === 1; if(q !== !!ui.quieta){ ui.quieta = q; if(q){ musicaOff(); $('pq-fra').textContent = '¡Estatua!'; suena('descanso'); } else { $('pq-fra').textContent = '¡A bailar!'; musicaOn(); } } } else ui.quieta = false;
         const s = Math.ceil(ui.left); $('pq-t').textContent = reloj(ui.left); $('pq-b').style.width = Math.max(0, ui.left / ui.tot * 100) + '%';
         if(s <= 3 && s > 0 && s !== ui.tic){ ui.tic = s; suena('tic'); }
         if(ui.left <= 0){ ui.quieta = false; if(ui.fase === 'desc'){ ui.vuelta++; suena('ya'); corre1(); } else if(ui.vuelta < ui.vueltas) descansa(); else hecho(); }
@@ -278,8 +268,8 @@
     }; raf = requestAnimationFrame(paso);
   }
   async function prendeLuz(){ try{ if(navigator.wakeLock && !luz){ luz = await navigator.wakeLock.request('screen'); luz.addEventListener('release', ()=>{ luz = null; }); } }catch(e){ luz = null; } }
-  function para(){ cancelAnimationFrame(raf); if(ui){ clearTimeout(ui.tm); clearInterval(ui.tirando); } callar(); musicaOff(); if(luz){ try{ luz.release(); }catch(e){} luz = null; } }
-  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState !== 'hidden' || !raiz || !ui) return; callar(); musicaOff(); const b = raiz.querySelector('#pq-pausa'); if((ui.fase === 'juega' || ui.fase === 'desc') && !ui.pausa && b) b.click(); });
+  function para(){ cancelAnimationFrame(raf); if(ui){ clearTimeout(ui.tm); clearInterval(ui.tirando); } musicaOff(); if(luz){ try{ luz.release(); }catch(e){} luz = null; } }
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState !== 'hidden' || !raiz || !ui) return; musicaOff(); const b = raiz.querySelector('#pq-pausa'); if((ui.fase === 'juega' || ui.fase === 'desc') && !ui.pausa && b) b.click(); });
   function cerrar(){ if(!raiz) return; para(); ui = null; cx = null; raiz.remove(); raiz = null; document.body.classList.remove('pq-on'); }
 
   const CSS = `body.pq-on{overflow:hidden}
@@ -299,14 +289,15 @@
 .pq-lab{font-size:16px;font-weight:500;color:var(--a);margin:0 54px;min-height:28px;padding-top:4px}.pq-est{display:flex;justify-content:center;gap:5px;min-height:34px}.pq-est i{font-style:normal;font-size:26px;line-height:34px;color:#fff;-webkit-text-stroke:1.5px var(--m)}.pq-est i.on{color:#FFC42E;-webkit-text-stroke-color:#E0A200}.pq-est i.nuevo{animation:pqEst .8s}
 .pq-dib{position:relative;background:#fff;border-radius:28px;margin:6px 0 8px;padding:6px}.pq-dib svg{display:block;width:100%;max-height:36vh}
 .pq-321{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.pq-321 span{font-size:120px;font-weight:600;color:var(--a);background:rgba(255,255,255,.75);width:170px;height:170px;border-radius:50%;display:grid;place-items:center;line-height:1;animation:pqNum .8s}
-.pq-txt{font-size:19px;margin:2px auto 6px;max-width:22em}.pq-oye{align-self:center;background:none;font-size:15.5px;font-weight:500;text-decoration:underline;padding:8px 14px}.pq .pq-oye,.pq .pq-pausa{color:var(--a)}
+.pq-nom{font-size:21px;font-weight:500;color:var(--a);margin:4px 0 2px}.pq-fra{font-size:33px;font-weight:600;line-height:1.16;margin:0 auto;max-width:12em;text-wrap:balance;min-height:2.32em;display:grid;place-items:center}
+.pq-mid .pq-txt{font-size:26px;font-weight:500;line-height:1.22}.pq-txt{font-size:19px;margin:2px auto 6px;max-width:22em}.pq .pq-pausa{color:var(--a)}
 .pq-rel{margin:auto 0 12px}.pq-rel span{font-size:46px;font-weight:600;line-height:1.05;display:block;font-variant-numeric:tabular-nums}.pq-rel small{display:block;font-size:16px;min-height:21px}.pq-bar{height:14px;border-radius:7px;background:#fff;overflow:hidden;margin-top:6px}.pq-bar b{display:block;height:14px;border-radius:7px;background:var(--m)}
 .pq-btn{width:100%;min-height:62px;border-radius:31px;background:var(--b);font-size:23px;font-weight:600;flex:none}.pq .pq-btn{color:var(--t)}.pq-btn:active,.pq-dias button:active{transform:scale(.97)}
 .pq-pausa{background:none;font-size:16px;padding:12px;align-self:center}.pq-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:56px 0 16px}.pq-emo{font-size:92px;line-height:1.1}
 .pq-mid audio{width:100%;margin-top:14px}.pq-dado{background:none;padding:10px;width:200px;margin:14px 0}.pq-dado svg{display:block;width:100%}.pq-dado.gira svg{animation:pqGira .45s linear infinite}
 .pq-op{display:grid;gap:10px;grid-template-columns:1fr 1fr;width:100%;min-height:62px}.pq-op .pq-btn{grid-column:1/-1}.pq-op button:not(.pq-btn){background:#fff;border-radius:20px;min-height:56px;font-size:18px;font-weight:500;padding:6px}
 .pq-conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}.pq-conf i{position:absolute;top:-20px;width:11px;height:11px;border-radius:3px;animation:pqCae linear infinite}.pq-cae{animation:pqDisco .7s cubic-bezier(.3,1.5,.6,1) .1s backwards}
-@media (max-height:720px){.pq-in{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}.pq h1{font-size:27px;margin:2px 0}.pq-jue .pq-dib svg{max-height:29vh}.pq-txt{font-size:17px;margin-bottom:2px}.pq-oye{padding:5px 12px}.pq-rel{margin-bottom:8px}.pq-rel span{font-size:36px}.pq-btn{min-height:54px;font-size:21px}.pq-pausa{padding:7px 12px}.pq-pesa svg{width:128px}.pq-gr svg{width:190px;margin:10px auto}.pq-dias{gap:7px}.pq-dias button{min-height:50px}.pq-dias button.hoy{min-height:74px}.pq-salir{padding:9px;margin-top:4px}.pq-mid{padding:50px 0 8px}.pq-dado{width:160px}}
+@media (max-height:720px){.pq-in{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}.pq h1{font-size:27px;margin:2px 0}.pq-jue .pq-dib svg{max-height:27vh}.pq-nom{font-size:18px;margin:2px 0 0}.pq-fra{font-size:27px}.pq-mid .pq-txt{font-size:22px}.pq-txt{font-size:17px;margin-bottom:2px}.pq-rel{margin-bottom:8px}.pq-rel span{font-size:36px}.pq-btn{min-height:54px;font-size:21px}.pq-pausa{padding:7px 12px}.pq-pesa svg{width:128px}.pq-gr svg{width:190px;margin:10px auto}.pq-dias{gap:7px}.pq-dias button{min-height:50px}.pq-dias button.hoy{min-height:74px}.pq-salir{padding:9px;margin-top:4px}.pq-mid{padding:50px 0 8px}.pq-dado{width:160px}}
 @keyframes pqLate{50%{transform:scale(1.02)}}@keyframes pqEst{40%{transform:scale(2) rotate(20deg)}}@keyframes pqNum{0%{transform:scale(.4)}40%{transform:scale(1.1)}}@keyframes pqGira{to{transform:rotate(360deg)}}@keyframes pqCae{to{transform:translateY(105vh) rotate(500deg)}}@keyframes pqDisco{0%{transform:translateY(-160px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pq *{animation:none!important}.pq-conf{display:none}}`;
   function estilo(){ if(document.getElementById('pq-css')) return; const s = document.createElement('style'); s.id = 'pq-css'; s.textContent = CSS; document.head.appendChild(s);
