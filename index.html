@@ -540,7 +540,8 @@
   body.theme-masculine .tb-i.on{ color:#8a5a3b; }
   body.theme-masculine #tb-sheet h4{ color:#8a5a3b; }
   body.theme-masculine .lg-bg .b1{ background:#8a5a3b; }
-  body.theme-masculine .lg-title i, body.theme-masculine .lg-help a{ color:#7a4f35; }
+  body.theme-masculine .lg-help a{ color:#7a4f35; }
+  body.theme-masculine .login-v2 input{ border-color:#e3d3c4; }
   body.theme-masculine .login-v2 input:focus{ border-color:#7a4f35; }
   body.theme-masculine .hero-today-card{ background:linear-gradient(135deg,#4a2f22 0%,#7a4f35 55%,#a47a5a 100%); }
   body.theme-masculine .hero-today-card.hero-done{ background:linear-gradient(135deg,#4a2f22,#7a4f35); }
@@ -556,17 +557,17 @@
   .lg-bg .b3{ left:15%; top:34%; width:75%; height:55%; background:#e9c9bd; opacity:.7; }
   .lg-bg .fade{ position:absolute; left:0; bottom:0; width:100%; height:38%; background:linear-gradient(to bottom,rgba(252,252,247,0),#FCFCF7); }
   .login-v2 > *:not(.lg-bg){ position:relative; z-index:1; }
-  .lg-hero{ flex:1 1 auto; min-height:170px; max-height:330px; display:flex; align-items:center; justify-content:center; padding-top:24px; }
-  .lg-name{ text-align:center; white-space:nowrap; }
-  .lg-kicker{ font-size:13px; font-weight:700; letter-spacing:.42em; margin-right:-.42em; color:#4a2f27; }
-  .lg-title{ margin-top:8px; font-family:'Playfair Display',Georgia,serif; font-size:56px; line-height:1; font-weight:700; color:#3b2a24; }
-  .lg-title i{ font-style:italic; color:#a85c68; }
-  .lg-hi{ display:flex; align-items:center; justify-content:center; gap:8px; font-size:17px; font-weight:600; color:#6e655d; }
-  .login-v2 label{ margin:28px 0 10px; font-size:16px; font-weight:900; color:#2b2521; }
-  .login-v2 input{ height:58px; border-radius:29px; border:2px solid #4a2f27; background:#fff; padding:0 24px; font-size:17px; font-weight:600; margin:0; }
+  .lg-hero{ flex:none; height:150px; display:flex; align-items:center; justify-content:center; }
+  /* mismo logo que adentro de la app, más grande */
+  .lg-logo{ gap:14px; }
+  .lg-logo .hv-mono{ width:49px; height:49px; border-radius:13px; font-size:26px; }
+  .lg-logo .hv-word{ font-size:32px; line-height:1.2; }
+  .lg-logo .hv-word i{ margin-left:6px; }
+  .login-v2 label{ margin:28px 0 10px; font-size:16px; font-weight:700; color:#2b2521; }
+  .login-v2 input{ height:58px; border-radius:29px; border:1.5px solid #e8c7ce; background:#fff; padding:0 24px; font-size:17px; font-weight:600; margin:0; }
   .login-v2 input:focus{ border-color:#a85c68; }
   .login-v2 .error{ margin:10px 4px 0; }
-  .lg-btn{ background:#4a2f27; color:#FCFCF7; margin-top:16px; height:58px; border-radius:29px; font-size:18px; font-weight:900; padding:0; }
+  .lg-btn{ background:#4a2f27; color:#FCFCF7; margin-top:16px; height:58px; border-radius:29px; font-size:18px; font-weight:800; padding:0; }
   .lg-help{ margin-top:22px; text-align:center; font-size:14px; font-weight:600; color:#6e655d; }
   .lg-help a{ color:#a85c68; font-weight:800; }
   .login-wrap{
@@ -7085,8 +7086,7 @@ function renderMain(){
     app.innerHTML = `
       <div class="login-wrap login-v2">
         <div class="lg-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><span class="fade"></span></div>
-        <div class="lg-hero"><div class="lg-name"><div class="lg-kicker">RUSS TRAINER</div><div class="lg-title">Mi <i>Rutina</i></div></div></div>
-        <div class="lg-hi">Qué bueno verte</div>
+        <div class="lg-hero"><div class="hv-logo lg-logo"><span class="hv-mono">R</span><span class="hv-word">Russ<i>Trainer</i></span></div></div>
         <label for="name-input">¿Cómo te llamas?</label>
         <input id="name-input" placeholder="Escribe tu nombre" autocomplete="username" autocapitalize="none" />
         <label for="pass-input" style="margin-top:12px;display:block;">Tu clave</label>
