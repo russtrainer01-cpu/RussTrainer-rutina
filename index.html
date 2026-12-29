@@ -1389,6 +1389,9 @@
   .ps-back{background:none;border:0;color:#a8505f;font-family:inherit;font-size:14px;font-weight:700;padding:0 0 14px;cursor:pointer}
   #preg-flot{position:fixed;inset:0;z-index:9999;background:rgba(74,50,40,.45);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}.preg-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:20px 20px 16px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.3);margin:auto}.preg-top{background:#f4ece4;border-radius:18px;padding:16px 0;color:#a8505f}.preg-card h4{font-family:'Playfair Display',serif;font-weight:600;font-size:23px;color:#4a3228;margin:14px 0 2px}.preg-s{font-size:13.5px;font-weight:300;color:#8a6d62;margin:0 0 6px}.preg-q{text-align:left;font-weight:600;font-size:14.5px;color:#4a3228;margin:16px 0 10px}.preg-nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}.preg-n{width:42px;height:42px;border-radius:50%;border:2px solid #e2d4cc;background:#fff;color:#4a3228;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:0}.preg-n.on{background:#a8505f;border-color:#a8505f;color:#fff}.preg-lab{display:flex;justify-content:space-between;font-size:12px;font-weight:300;color:#8a6d62;margin-top:8px}.preg-fe{display:flex;gap:10px}.preg-fe select{flex:1;min-width:0;border:2px solid #e2d4cc;border-radius:12px;padding:10px;font-family:inherit;font-size:14px;color:#4a3228;background:#fff}.preg-err{color:#b3261e;font-size:12.5px;margin:12px 0 0;min-height:1px}.preg-card .pausa-ok{margin-top:16px}
   body.theme-masculine .preg-n.on{background:#7a4f35;border-color:#7a4f35}body.theme-masculine .preg-top{color:#7a4f35}
+  /* Cuestionario de pesos: ocupa toda la pantalla antes de la rutina */
+  #cuest-flot{position:fixed;inset:0;z-index:9998;background:#fcfcf7;overflow-y:auto;-webkit-overflow-scrolling:touch}.cq2{--cu:#a8505f;--cus:#f6e9e8;max-width:440px;min-height:100%;margin:0 auto;box-sizing:border-box;padding:calc(26px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;color:#2b2521}.cq2 h4{font-family:'Playfair Display',serif;font-weight:600;font-size:27px;margin:0;color:#2b2521}.cq2-bar{display:flex;gap:8px;margin-bottom:26px}.cq2-bar i{flex:1;height:5px;border-radius:3px;background:#e6ded6}.cq2-bar i.on{background:var(--cu)}.cq2-s{font-size:14px;color:#756b63;margin:6px 0 10px}.cq2 .cq2-row{display:flex;align-items:center;gap:12px;margin:0;padding:11px 0;border-top:1px solid #e6ded6}.cq2 .cq2-row:first-of-type{border-top:0}.cq2-n{flex:1;min-width:0;color:#2b2521;font-weight:600;font-size:16px;line-height:1.25}.cq2-n small{display:block;font-weight:400;font-size:13.5px;color:#756b63;margin-top:2px}.cq2-in{display:flex;align-items:center;width:116px;box-sizing:border-box;border:1.5px solid #e0d6cd;border-radius:12px;background:#fff;padding:0 11px}.cq2-in:focus-within,.cq2-in.on{border-color:var(--cu)}.cq2 .cq2-in input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;padding:10px 0;margin:0;border-radius:0;font-family:inherit;font-weight:700;color:#2b2521}.cq2-in span{font-size:13px;color:#756b63}.cq2-ta{width:100%;box-sizing:border-box;min-height:220px;border:1.5px solid #e0d6cd;border-radius:16px;background:#fff;padding:14px;margin:8px 0 0;font-family:inherit;font-size:16px;line-height:1.55;color:#2b2521;resize:vertical;outline:0}.cq2-ta:focus{border-color:var(--cu)}.cq2-end{margin-top:auto;padding-top:18px;text-align:center}.cq2-hint{font-size:13.5px;color:#756b63;margin:0 0 12px}.cq2-err{color:#b3261e;font-size:13.5px;margin:0 0 10px}.cq2-ok{width:100%;border:0;border-radius:999px;background:var(--cu);color:#fff;font-family:inherit;font-weight:700;font-size:16px;padding:16px;cursor:pointer}.cq2-back{background:none;border:0;margin-top:12px;color:#756b63;font-family:inherit;font-weight:400;font-size:14px;cursor:pointer;padding:6px 14px}.cq2-hi{margin:auto 0;text-align:center;padding:30px 0}.cq2-ic{width:88px;height:88px;border-radius:50%;background:var(--cus);color:var(--cu);display:flex;align-items:center;justify-content:center;margin:0 auto 26px}.cq2-hi p{font-size:17px;line-height:1.6;color:#756b63;margin:16px auto 22px;max-width:290px}.cq2-hi b{color:var(--cu);font-size:15px}
+  body.theme-masculine .cq2{--cu:#7a4f35;--cus:#f1e6db}
   #pausa-flot{position:fixed;inset:0;z-index:9999;background:rgba(74,50,40,.45);display:flex;align-items:center;justify-content:center;padding:24px}.pausa-card{width:100%;max-width:340px;background:#fff;border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 12px 34px rgba(74,50,40,.3)}.pausa-card h4{font-family:'Playfair Display',serif;font-weight:600;font-size:23px;color:#4a3228;margin:12px 0 6px}.pausa-card p{font-size:13.5px;line-height:1.55;font-weight:300;margin:0 0 16px;color:#5a463e}.pausa-ok{width:100%;border:0;border-radius:999px;background:#a8505f;color:#fff;font-family:inherit;font-weight:700;font-size:15px;padding:12px;cursor:pointer}.pausa-no{background:none;border:0;margin-top:10px;color:#8a6d62;font-family:inherit;font-size:13px;font-weight:300;cursor:pointer}
   .pn-crumb{color:#6b7385;font-size:13.5px;margin-bottom:12px}.pn-lnk{background:none;border:0;padding:0;font:inherit;color:#3d5afe;cursor:pointer}
   .pn-ftop{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}.pn-bigav{width:60px;height:60px;border-radius:50%;background:#f3d9df;color:#b04a62;display:grid;place-items:center;font-weight:700;font-size:24px}.pn-fbtns{margin-left:auto;display:flex;gap:8px}
@@ -3488,6 +3491,7 @@ function pnFicha(main){
           <details class="pn-det" data-dk="dias"${state.uiExpanded['det-dias'] ? ' open' : ''}><summary>Sus días <small>detalle por día de rutina</small></summary><div class="pn-card"><p class="pn-sub" style="margin:0 0 10px;font-size:13px">Toca un día para ver los últimos pesos y comentarios de cada ejercicio.</p><div id="admin-days"></div></div></details>
           <div class="pn-card" style="margin-top:12px"><h2>Lo último que escribió</h2>
             ${lastC ? `<div class="pn-sub" style="margin:0 0 4px;font-size:13px">${escapeHtml(lastC.exercise)} · ${formatDate(lastC.date)}${lastC.feeling ? ' · ' + escapeHtml(lastC.feeling) : ''}</div><div class="pn-say">💬 ${escapeHtml(lastC.comment)}</div>` : '<div class="pn-empty">Todavía no escribió comentarios.</div>'}</div>
+          ${pnCuestHtml(key, c)}
           ${pnDolorHtml(key, c)}
           <div class="pn-card" style="margin-top:18px"><h2>Tus respuestas</h2>${misResp.length ? misResp.map(r=>`<div class="pn-cm cx-rr"><div class="cx-rrh"><small>${escapeHtml(r.ej || '')}${r.date ? ' · ' + formatDate(r.date) : ''}</small>${r.leido ? '<span class="pn-bd" style="background:#e0f5e9;color:#17794a">Leída</span>' : '<span class="pn-bd ' + (daysSince(r.date) >= 7 ? 'rd' : 'am') + '">Sin leer · ' + cxDiasTxt(daysSince(r.date)) + '</span>'}</div><div class="t">“${escapeHtml(String(r.text || '').slice(0, 200))}”</div></div>`).join('') : '<div class="pn-empty">Todavía no le respondiste nada desde la app.</div>'}</div>
           <div class="pn-card" style="margin-top:18px"><h2>Resumen semanal</h2><button class="pn-btn" id="report-btn">📋 Generar resumen para copiar</button>
@@ -6906,6 +6910,89 @@ function pnDolorHtml(key, c){
   const col = v=> v >= 7 ? '#b3261e' : v >= 4 ? '#a86a00' : '#17794a';
   return `<div class="pn-card" style="margin-top:18px"><h2>Dolor del cuerpo</h2>${est ? `<small style="color:#6b7385;display:block;margin-bottom:8px">${escapeHtml(est)}</small>` : ''}${l.length ? l.slice(0, 6).map(x=>`<div class="pn-cm" style="display:flex;justify-content:space-between;align-items:center"><span>${formatDate(x.date)}</span><b style="color:${col(x.valor)}">${Number(x.valor)} de 10</b></div>`).join('') : '<div class="pn-empty">Todavía no hay respuestas.</div>'}</div>`;
 }
+// Cuestionario de pesos: sale en lugar de la rutina hasta que la alumna lo manda.
+// Se prende en la rutina: config.cuestionario = { id, texto, nota:{ t, s } }. Con nota suma una pantalla final para escribir libre.
+// La respuesta queda en data.cuestionarioPesos = { id, date, resp:[{ g, n, l, u, v }], nota }.
+const CUEST_PESOS = [
+  { g:'Básicos', l:[['Sentadilla con barra','por lado'],['Peso muerto rumano','en cada mano'],['Hip thrust con barra','por lado'],['Press de banca','por lado'],['Press militar','en cada mano'],['Remo con barra','por lado']] },
+  { g:'Semibásicos', l:[['Prensa 45°','por lado'],['Sentadilla goblet','la mancuerna'],['Búlgaras','en cada mano'],['Zancadas caminando','en cada mano'],['Jalón abierto','máquina'],['Remo con máquina','máquina'],['Remo a una mano','la mancuerna']] },
+  { g:'Aislados', l:[['Curl alternado','en cada mano'],['Curl martillo','en cada mano'],['Elevaciones laterales','en cada mano'],['Tríceps tras la cabeza','la mancuerna'],['Tríceps en polea','máquina'],['Sillón de cuádriceps','máquina'],['Camilla femoral','máquina'],['Abducción','máquina']] }
+];
+function cuestUnidad(l){ return l === 'máquina' ? 'bloques' : 'kg'; }
+function cuestPendiente(cfg, data){
+  const c = cfg && cfg.cuestionario; if(!c || !c.id || !data) return null;
+  return data.cuestionarioPesos && data.cuestionarioPesos.id === c.id ? null : c;
+}
+function mountCuestionario(){
+  if(document.getElementById('cuest-flot')) return true;
+  if(state.view !== 'dashboard' || !state.data) return false;
+  const c = cuestPendiente(cfgDe(), state.data); if(!c) return false;
+  const ckey = storageKey(state.clienta) + '|' + c.id + (state.preview ? '|previa' : ''); if(state.cuestCerrado === ckey) return false;
+  const quien = state.clienta, dkey = 'rt_cuest_' + storageKey(quien) + '_' + c.id, total = CUEST_PESOS.reduce((a, g)=> a + g.l.length, 0);
+  const pasos = CUEST_PESOS.length + (c.nota ? 1 : 0), NOTA = '_nota';
+  let vals = {}, paso = 0;
+  if(!state.preview){ try{ vals = JSON.parse(localStorage.getItem(dkey) || '{}') || {}; }catch(e){ vals = {}; } }
+  const o = document.createElement('div'); o.id = 'cuest-flot'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Cuestionario de pesos');
+  document.body.appendChild(o);
+  const cerrar = ()=>{ state.cuestCerrado = ckey; o.remove(); render(); };
+  const salir = state.preview ? '<button type="button" class="cq2-back" id="cuest-x">Cerrar vista previa</button>' : '';
+  const enviar = ()=>{
+    const resp = [];
+    CUEST_PESOS.forEach(g=> g.l.forEach(x=>{ if(vals[x[0]]) resp.push({ g:g.g, n:x[0], l:x[1], u:cuestUnidad(x[1]), v:vals[x[0]] }); }));
+    const nota = String(vals[NOTA] || '').trim();
+    if(!resp.length && !nota){ document.getElementById('cuest-err').textContent = 'Anota al menos un peso para enviarlo'; return; }
+    if(!state.preview){
+      state.data.cuestionarioPesos = { id:c.id, date:todayISO(), resp, nota };
+      saveClienta(quien, state.data);
+      try{ localStorage.removeItem(dkey); }catch(e){}
+      rtToast('¡Gracias! Russ ya lo ve 🤍');
+    }
+    cerrar();
+  };
+  const guardar = ()=>{ if(!state.preview){ try{ localStorage.setItem(dkey, JSON.stringify(vals)); }catch(e){} } };
+  const barra = ()=> `<div class="cq2-bar">${Array.from({ length:pasos }, (x, i)=> `<i class="${i < paso ? 'on' : ''}"></i>`).join('')}</div>`;
+  const pie = hint=> `<div class="cq2-end"><p class="cq2-hint">${hint}</p><p class="cq2-err" id="cuest-err"></p><button type="button" class="cq2-ok" id="cuest-ok">${paso === pasos ? 'Enviar a Russ' : 'Seguir'}</button><button type="button" class="cq2-back" id="cuest-back">Volver</button>${salir}</div>`;
+  const pintar = ()=>{
+    if(!paso){
+      const nom = cfgDe().nombre || quien;
+      o.innerHTML = `<div class="cq2"><div class="cq2-hi"><div class="cq2-ic"><svg width="50" height="34" viewBox="0 0 50 34" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="5" height="20" rx="2.5"/><rect x="7" y="1" width="6" height="32" rx="3"/><rect x="13" y="14.5" width="24" height="5"/><rect x="37" y="1" width="6" height="32" rx="3"/><rect x="45" y="7" width="5" height="20" rx="2.5"/></svg></div>
+        <h4>¡Hola, ${escapeHtml(nom)}!</h4><p>${escapeHtml(c.texto || 'Antes de armar tu rutina, cuéntame con cuánto peso entrenas hoy.')}</p><b>Son ${total} ejercicios</b></div>
+        <div class="cq2-end"><button type="button" class="cq2-ok" id="cuest-ok">Empezar</button>${salir}</div></div>`;
+    } else if(paso > CUEST_PESOS.length){
+      o.innerHTML = `<div class="cq2">${barra()}<h4>${escapeHtml(c.nota.t || 'Cuéntame lo que quieras')}</h4><div class="cq2-s">${escapeHtml(c.nota.s || '')}</div>
+        <textarea class="cq2-ta" id="cuest-nota" maxlength="2000" aria-label="${escapeHtml(c.nota.t || 'Cuéntame lo que quieras')}" placeholder="Escribe aquí...">${escapeHtml(vals[NOTA] || '')}</textarea>${pie('Si no quieres escribir nada, déjalo vacío')}</div>`;
+      const ta = document.getElementById('cuest-nota');
+      ta.oninput = ()=>{ vals[NOTA] = ta.value; document.getElementById('cuest-err').textContent = ''; guardar(); };
+    } else {
+      const g = CUEST_PESOS[paso - 1];
+      o.innerHTML = `<div class="cq2">${barra()}<h4>${g.g}</h4><div class="cq2-s">El peso con el que haces 12 repeticiones</div>
+        <div>${g.l.map((x, i)=> `<label class="cq2-row"><span class="cq2-n">${x[0]}<small>${x[1]}</small></span><span class="cq2-in${vals[x[0]] ? ' on' : ''}"><input type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-i="${i}" value="${escapeHtml(vals[x[0]] || '')}"><span>${cuestUnidad(x[1])}</span></span></label>`).join('')}</div>
+        ${pie('Si no haces alguno, déjalo vacío')}</div>`;
+      o.querySelectorAll('input').forEach(inp=> inp.oninput = ()=>{
+        const v = inp.value.replace(/[^\d.,]/g, ''); if(v !== inp.value) inp.value = v;
+        const n = g.l[Number(inp.getAttribute('data-i'))][0]; if(/\d/.test(v)) vals[n] = v; else delete vals[n];
+        inp.parentNode.classList.toggle('on', !!vals[n]); document.getElementById('cuest-err').textContent = ''; guardar();
+      });
+    }
+    if(paso) document.getElementById('cuest-back').onclick = ()=>{ paso--; pintar(); };
+    o.scrollTop = 0;
+    document.getElementById('cuest-ok').onclick = ()=>{ if(paso === pasos) enviar(); else { paso++; pintar(); } };
+    const x = document.getElementById('cuest-x'); if(x) x.onclick = cerrar;
+  };
+  pintar();
+  return true;
+}
+function pnCuestHtml(key, c){
+  const q = (CLIENT_CONFIG[key] || {}).cuestionario, r = c && c.data && c.data.cuestionarioPesos;
+  if(!q && !r) return '';
+  const falta = q && q.id && !(r && r.id === q.id);
+  const filas = r && Array.isArray(r.resp) ? CUEST_PESOS.map(g=>{
+    const l = r.resp.filter(x=> x.g === g.g); if(!l.length) return '';
+    return `<div style="font-weight:700;margin:12px 0 4px">${g.g}</div>` + l.map(x=> `<div class="pn-cm" style="display:flex;justify-content:space-between;align-items:center"><span>${escapeHtml(x.n)} <small style="color:#6b7385">${escapeHtml(x.l)}</small></span><b>${escapeHtml(x.v)} ${escapeHtml(x.u)}</b></div>`).join('');
+  }).join('') : '';
+  const nota = r && r.nota ? `<div style="font-weight:700;margin:14px 0 4px">Lo que te escribió</div><div class="pn-cm" style="white-space:pre-wrap">${escapeHtml(r.nota)}</div>` : '';
+  return `<div class="pn-card" style="margin-top:18px"><h2>Cuestionario de pesos</h2><small style="color:#6b7385;display:block;margin-bottom:8px">${falta ? 'Le sale al abrir la app. Todavía no respondió' : 'Respondió el ' + formatDate(r.date) + '. Lo que no aparece lo dejó vacío'}</small>${filas}${nota}</div>`;
+}
 // ---- Cartel "¿Permites que Russ te mande avisos por acá?" en el inicio de la alumna ----
 // Sale solo si su celular puede recibir avisos, todavía no dio permiso ni lo negó, y no respondió antes.
 // Al responder (Sí o No) se guarda en data.avisosResp y no vuelve a salir.
@@ -7104,7 +7191,7 @@ function renderMain(){
     `;
     mountAvisoPago();
     apgBind();
-    Promise.resolve(mountBienvenida()).then(()=>mountPregunta()).then(()=>mountPausaCarta());
+    if(!mountCuestionario()) Promise.resolve(mountBienvenida()).then(()=>mountPregunta()).then(()=>mountPausaCarta());
     pushSync();
     mountRespuestas();
     mountResumenMes();
