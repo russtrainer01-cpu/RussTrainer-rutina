@@ -1,5 +1,5 @@
 // RussTrainer · funciona sin conexión: guarda la app y la abre aunque no haya datos.
-const V = 'rt-shell-v7';
+const V = 'rt-shell-v8';
 const SHELL = ['./', './index.html', './apple-touch-icon.png', './peques.js', './mensajes.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

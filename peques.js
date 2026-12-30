@@ -112,6 +112,13 @@
     if(ac.state !== 'running'){ try{ const p = ac.resume(); if(p && p.catch) p.catch(()=>{}); }catch(e){} }
     return ac;
   }
+  // iPhone: solo deja sonar si el audio se prende dentro de un toque. Si había uno dormido, se cierra y se abre otro en el toque;
+  // lo que suena se programa recién cuando de verdad está andando.
+  function despierta(luego){
+    if(ac && ac.state !== 'running'){ musicaOff(); try{ const v = ac.close(); if(v && v.catch) v.catch(()=>{}); }catch(e){} ac = null; ruidoBuf = null; }
+    const a = audio(); if(!a) return; let ya = false; const va = ()=>{ if(!ya && ac === a && a.state === 'running'){ ya = true; luego(); } };
+    va(); if(ya) return; try{ const p = a.resume(); if(p && p.then) p.then(va, ()=>{}); }catch(e){} a.addEventListener('statechange', va); [120, 400, 900].forEach(t=> setTimeout(va, t));
+  }
   function tono(f0, f1, at, dur, tipo, vol, dest){
     if(!ac) return; const t = Math.max(ac.currentTime, at), o = ac.createOscillator(), g = ac.createGain();
     o.type = tipo; o.frequency.setValueAtTime(f0, t); if(f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -149,17 +156,17 @@
   let sono = 0;
   function suena(k){ sono = performance.now(); if(mudo || !SON[k]) return; try{ if(audio()) SON[k](ac.currentTime + .01); }catch(e){} }
   // Música propia para bailar: 4 compases que se repiten
-  // suave: la musiquita del inicio, bajita, que se apaga sola a los 8 compases
+  // suave: la musiquita del inicio, bajita, que se apaga sola a los 16 compases (unos 40 segundos)
   function musicaOn(suave){
     if(musica || mudo || !audio()) return;
-    const g = ac.createGain(); g.gain.value = suave ? .34 : .55; g.connect(sal);
+    const g = ac.createGain(); g.gain.value = suave ? .9 : .55; g.connect(sal);
     const m = musica = { g, t: ac.currentTime + .08, c: 0, id: 0, suave: !!suave }, paso = suave ? .3 : .24;
     const bajo = [131,196,110,175], mel = [[523,0,659,784,0,659,784,1047],[988,0,784,587,0,784,988,784],[880,0,659,523,0,659,880,1047],[698,0,880,1047,880,698,784,988]];
     const compas = ()=>{
       if(!musica || musica !== m) return; if(m.t < ac.currentTime) m.t = ac.currentTime + .05;
       while(m.t < ac.currentTime + 2.2){
-        const k = m.c % 4; if(suave && m.c >= 8){ clearInterval(m.id); setTimeout(()=>{ if(musica === m) musica = null; }, 2600); return; }
-        if(suave){ for(let i = 0; i < 8; i++){ const at = m.t + i*paso; if(mel[k][i]) tono(mel[k][i], mel[k][i], at, .45, 'triangle', .12, g); if(i % 4 === 0) tono(bajo[k]*2, bajo[k]*2, at, .9, 'sine', .14, g); } m.t += 8*paso; m.c++; continue; }
+        const k = m.c % 4; if(suave && m.c >= 16){ clearInterval(m.id); setTimeout(()=>{ if(musica === m) musica = null; }, 2600); return; }
+        if(suave){ for(let i = 0; i < 8; i++){ const at = m.t + i*paso; if(mel[k][i]) { tono(mel[k][i], mel[k][i], at, .5, 'triangle', .19, g); tono(mel[k][i]*2, mel[k][i]*2, at, .25, 'sine', .05, g); } if(i % 2 === 0) tono(bajo[k]*2, bajo[k]*2, at, .5, 'sine', .13, g); } m.t += 8*paso; m.c++; continue; }
         for(let i = 0; i < 8; i++){ const at = m.t + i*paso; if(mel[k][i]) tono(mel[k][i], mel[k][i], at, .2, 'triangle', .13, g); if(i % 2 === 0) tono(bajo[k]*(i % 4 ? 1.5 : 1), bajo[k]*(i % 4 ? 1.5 : 1), at, .2, 'sine', .28, g); if(i % 4 === 0) tono(130, 48, at, .14, 'sine', .45, g); if(i % 2) ruido(at, .05, 7000, 6000, .12, g); }
         m.t += 8*paso; m.c++;
       }
@@ -202,10 +209,13 @@
     para(); const h = hora(), m = MOMENTO[h >= 5 && h < 12 ? 'dia' : h >= 12 && h < 20 ? 'tarde' : 'noche']; color(2); const mio = ui = { scr:'saludo', pose:'a bailar', fase:'saludo', t0:Date.now() };
     pinta(`<h1>${m[0]},<br>${esc(cx.nombre)}!</h1><p class="pq-ql">¡Qué lindo verte!</p><div class="pq-gran"><svg viewBox="0 8 200 144" id="pq-m" aria-hidden="true">${muneca('a bailar', 0, 0)}</svg></div><button type="button" class="pq-btn pq-bri" id="pq-go"><span>¡A jugar!</span></button>`, 'pq-sal', cielo(m[3](), m[2]));
     raiz.style.setProperty('--t0', m[1]); anda();
-    // El celular solo deja sonar después de un toque: si ya puede, suena al abrir; si no, con el primer toque
-    let ya = false; const son = ()=>{ if(ya || mudo || ui !== mio || !ac || ac.state !== 'running') return; ya = true; suena('hola'); };
-    if(!mudo){ audio(); setTimeout(son, 350); }
-    $('pq-go').onclick = ()=>{ if(!ya) suena('hola'); else suena('pop'); const nueva = !cx.data.pqGuia; setTimeout(()=>{ if(raiz && ui && (ui.scr === 'guia' || ui.scr === 'inicio')) musicaOn(true); }, 1900); if(nueva) guia(0); else inicio(); };
+    // Si venía de tocar algo (entrar con su clave), suena al abrir. Si no, el celular solo deja con el primer toque, en cualquier parte
+    let ya = false; const son = ()=>{ if(ya || mudo) return; ya = true; suena('hola'); setTimeout(()=>{ if(raiz && ui && /^(saludo|guia|inicio)$/.test(ui.scr)) musicaOn(true); }, 1500); };
+    let act = false; try{ act = !!(ac && ac.state === 'running') || !!(navigator.userActivation && navigator.userActivation.isActive); }catch(e){}
+    if(!mudo && act){ audio(); [60, 400].forEach(t=> setTimeout(()=>{ if(ui === mio && ac && ac.state === 'running') son(); }, t)); }
+    const toque = ()=>{ if(ui !== mio){ if(raiz) ['touchend','click'].forEach(k=> raiz.removeEventListener(k, toque, true)); return; } if(!ya && !mudo){ sono = performance.now(); despierta(son); } };
+    ['touchend','click'].forEach(k=> raiz.addEventListener(k, toque, true));
+    $('pq-go').onclick = ()=>{ if(ya) suena('pop'); if(!cx.data.pqGuia) guia(0); else inicio(true); };
   }
   // ---------- Guía: cómo se juega ----------
   const tarjeta = (nom, i, hoy, ya, tag)=>{ const l = LUZ[i % 5], c = COLOR[i % 5], e = TEMAS[norm(nom)] || '⭐';
@@ -406,10 +416,11 @@
   // ctx: { clave, nombre, rutina, data, guardar(), hoy(), salir(), salirTxt, chat }
   function montar(ctx){
     if(raiz && cx && cx.clave === ctx.clave && raiz.isConnected){ cx = Object.assign(ctx, {}); return; } // ya está abierto: no corta el juego
-    cerrar(); if(!ctx.data.completados) ctx.data.completados = {}; estilo(); cx = ctx; raiz = document.createElement('div'); document.body.appendChild(raiz); document.body.classList.add('pq-on');
+    cerrar(); if(!ctx.data.completados) ctx.data.completados = {}; estilo(); cx = ctx; raiz = document.createElement('div'); document.body.appendChild(raiz); document.body.classList.add('pq-on'); try{ localStorage.setItem('rt_pq', '1'); }catch(e){}
     // Cada botón suena: si el suyo no sonó, suena este. Menos los de grabar y escuchar
     raiz.addEventListener('click', e=>{ const b = e.target.closest && e.target.closest('button'); if(b && !b.disabled && performance.now() - sono > 60 && !b.matches('.pq-mic,.pq-son,[data-au],.pq-dado') && !(ui && ui.g)) suena('pop'); });
     saludo();
   }
+  if(lee('rt_pq') === '1') document.addEventListener('click', ()=>{ if(!raiz && !mudo) audio(); }, { once:true, capture:true });
   window.PQ = { montar, cerrar, muneca, poses:P, _ui:()=> ui };
 })();
