@@ -1852,6 +1852,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script src="peques.js"></script>
+<script src="mensajes.js"></script>
 <script>
 let audioCtx = null;
 async function ensureAudioContext(){
@@ -3493,6 +3494,7 @@ function pnFicha(main){
           <details class="pn-det" data-dk="dias"${state.uiExpanded['det-dias'] ? ' open' : ''}><summary>Sus días <small>detalle por día de rutina</small></summary><div class="pn-card"><p class="pn-sub" style="margin:0 0 10px;font-size:13px">Toca un día para ver los últimos pesos y comentarios de cada ejercicio.</p><div id="admin-days"></div></div></details>
           <div class="pn-card" style="margin-top:12px"><h2>Lo último que escribió</h2>
             ${lastC ? `<div class="pn-sub" style="margin:0 0 4px;font-size:13px">${escapeHtml(lastC.exercise)} · ${formatDate(lastC.date)}${lastC.feeling ? ' · ' + escapeHtml(lastC.feeling) : ''}</div><div class="pn-say">💬 ${escapeHtml(lastC.comment)}</div>` : '<div class="pn-empty">Todavía no escribió comentarios.</div>'}</div>
+          ${(CLIENT_CONFIG[key] || {}).chat ? '<div id="ms-ficha" data-k="' + escapeHtml(key) + '"></div>' : ''}
           ${pnCuestHtml(key, c)}
           ${pnDolorHtml(key, c)}
           <div class="pn-card" style="margin-top:18px"><h2>Tus respuestas</h2>${misResp.length ? misResp.map(r=>`<div class="pn-cm cx-rr"><div class="cx-rrh"><small>${escapeHtml(r.ej || '')}${r.date ? ' · ' + formatDate(r.date) : ''}</small>${r.leido ? '<span class="pn-bd" style="background:#e0f5e9;color:#17794a">Leída</span>' : '<span class="pn-bd ' + (daysSince(r.date) >= 7 ? 'rd' : 'am') + '">Sin leer · ' + cxDiasTxt(daysSince(r.date)) + '</span>'}</div><div class="t">“${escapeHtml(String(r.text || '').slice(0, 200))}”</div></div>`).join('') : '<div class="pn-empty">Todavía no le respondiste nada desde la app.</div>'}</div>
@@ -3503,6 +3505,7 @@ function pnFicha(main){
     main.querySelectorAll('details.pn-det').forEach(d=> d.addEventListener('toggle', ()=>{ const k = 'det-' + d.getAttribute('data-dk'); if(d.open) state.uiExpanded[k] = true; else delete state.uiExpanded[k]; }));
     document.getElementById('back-btn').onclick = ()=>{ state.view='admin-list'; state.panelSec = fichaDesde ? fichaDesde.sec : 'alumnas'; state.fichaFrom = null; render(); };
     document.getElementById('f-ver-alumna').onclick = ()=> pvEnter(key);
+    { const ms = document.getElementById('ms-ficha'); if(ms && window.MS) MS.panel(ms, { solo:key, nombre: ()=> c.displayName }); }
     document.getElementById('f-edit-rutina').onclick = ()=>{ state.edKey = key; state.ed = null; state.view='admin-list'; state.panelSec='rutinas'; render(); };
     document.getElementById('f-save-btn').onclick = ()=> onSaveFicha(key);
     document.getElementById('f-fechainicio-hoy').onclick = ()=>{ document.getElementById('f-fechainicio').value = todayISO(); };
@@ -4263,7 +4266,8 @@ function esPeque(){ return !!(cfgDe().peques && window.PQ && state.data); }
 function pequeRender(){
   const quien = state.clienta, prev = !!state.preview;
   PQ.montar({ clave: storageKey(quien) + (prev ? '|previa' : ''), nombre: cfgDe().nombre || pnCap(quien), rutina: ROUTINES[routineKey(quien)] || {}, data: state.data,
-    guardar: ()=> saveClienta(quien, state.data), hoy: todayISO, salirTxt: prev ? 'Volver al panel' : 'Cambiar de usuaria',
+    guardar: ()=> saveClienta(quien, state.data), hoy: todayISO,
+    chat: cfgDe().chat && window.MS ? MS.paraAlumna(routineKey(quien), { foto: cfgDe().foto, previa: prev, dia: ()=>{ const c = state.data.completados || {}, h = todayISO(), d = Object.keys(c).filter(x=> c[x].fin && c[x].fin.date === h).sort((a, b)=> String(c[a].fin.ts).localeCompare(String(c[b].fin.ts))).pop(); return d ? d.split(' - ').pop() : ''; } }) : null, salirTxt: prev ? 'Volver al panel' : 'Cambiar de usuaria',
     salir: ()=>{ if(prev){ pvExit(); return; } rtClearSession(); state.view = 'login'; state.clienta = null; state.data = null; render(); } });
 }
 function cfgDe(){ try{ return (state.clienta && CLIENT_CONFIG[routineKey(state.clienta)]) || {}; }catch(e){ return {}; } }
@@ -4414,6 +4418,7 @@ function pnInicio(main, pending, feed){
           <div>${delta ? `<span class="pi-pl">+${delta} desde tu última visita</span>` : ''}</div>${quienes.length ? `<div class="pi-qn">${quienes.map(q=>`<div><b>${escapeHtml(q.n)}</b><span>${q.t ? escapeHtml(q.t) + ' h' : ''}</span></div>`).join('')}</div>` : ''}</div>
         <div class="pi-bt"><button class="pn-btn pri" id="pi-rut">Armar rutina</button><button class="pn-btn" id="pi-new">+ Nueva alumna</button><button class="pn-btn" id="pi-al">Ver alumnas</button></div></div>
         <div class="pi-hoy"><h4>Hoy les toca</h4>${planHtml}</div></div>
+      <div id="ms-panel" style="margin-top:16px"></div>
       <div class="pn-card" style="margin-top:16px"><h2>Por atender</h2><small>Lo que necesita algo de ti esta semana</small>
         ${urg.length ? urg.slice(0, 6).map(x=>`<div class="pn-rs" data-det="${x.r.key}"><div class="pn-av">${escapeHtml(x.r.c.displayName.charAt(0))}</div><div class="pn-nm" style="flex:1"><b>${escapeHtml(x.r.c.displayName)}</b><div class="pn-bds">${x.u.items.map(i=>`<span class="pn-bd ${i[0]}">${escapeHtml(i[1])}</span>`).join('')}</div></div></div>`).join('') : '<div class="pn-empty">Todas están al día 🎉</div>'}</div>
     </div><div>
@@ -4424,6 +4429,7 @@ function pnInicio(main, pending, feed){
         <div class="pi-wk">${sem.map((x, i)=>`<div class="${x.fut ? 'f' : ''}${x.hoy ? ' t' : ''}"><i style="height:${x.fut ? 8 : 8 + Math.round(x.n / mx * 64)}px"></i>${LET[i]}</div>`).join('')}</div></div>
     </div></div>`;
   main.classList.add('pi-main');
+  { const ms = document.getElementById('ms-panel'); if(ms && window.MS) MS.panel(ms, { nombre: k=> (state.adminData[k] || {}).displayName || pnCap(k), abrir: k=>{ if(!state.adminData[k]) return; state.adminSelected = k; state.view = 'admin-detail'; render(); } }); }
   rpBind(main);
   main.querySelectorAll('[data-det]').forEach(b=> b.onclick = ()=>{ state.adminSelected = b.getAttribute('data-det'); state.view = 'admin-detail'; render(); });
   const go = (id, sec)=>{ const b = document.getElementById(id); if(b) b.onclick = ()=>{ state.view = 'admin-list'; state.panelSec = sec; render(); }; };
